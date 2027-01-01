@@ -6,7 +6,7 @@ use clap::{Args, Subcommand};
 use rs_pass_crypto::{DataKey, UserPublicKey};
 use rs_pass_devsecrets::{Error, KeyRing, Result};
 use rs_pass_model::VaultId;
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 use rs_pass_vault::ServiceAccount;
 use secrecy::ExposeSecret as _;
 use zeroize::Zeroizing;
@@ -106,7 +106,7 @@ struct ReferenceBudget {
 }
 
 impl ServiceRing {
-    #[cfg(unix)]
+    #[cfg(any(unix, windows))]
     pub(crate) fn for_agent(account: ServiceAccount) -> Self {
         Self {
             reader: RefCell::new(Reader::from_account(account)),

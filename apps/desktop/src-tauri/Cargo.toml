@@ -58,6 +58,7 @@ tauri-plugin-dialog.workspace = true
 # only, no `opener:*` permission in any capability.
 tauri-plugin-opener.workspace = true
 tauri-specta.workspace = true
+tempfile.workspace = true
 tracing.workspace = true
 # `rt-multi-thread` (already enabled by Tauri): `block_in_place` while a signature waits for unlock.
 tokio = { workspace = true, features = ["rt-multi-thread"] }
@@ -75,7 +76,6 @@ rs-pass-secret-staging.workspace = true
 rs-pass-ssh-agent.workspace = true
 ssh-key.workspace = true
 system-idle-time.workspace = true
-tempfile.workspace = true
 # Quick Access hotkey; registered from Rust only, no `global-shortcut:*` permission.
 tauri-plugin-global-shortcut.workspace = true
 # macOS menu bar panel under the tray icon; called from Rust only, no `positioner:*` permission.
@@ -115,7 +115,6 @@ windows = { workspace = true, features = [
 [dev-dependencies]
 rs-pass-server.workspace = true
 rs-pass-vault = { workspace = true, features = ["test-util"] }
-tempfile.workspace = true
 tauri = { workspace = true, features = ["test"] }
 tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "macros"] }
 tracing-subscriber.workspace = true
