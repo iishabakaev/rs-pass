@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use rs_pass_model::{DeviceId, VaultId};
 use rs_pass_sync_proto::server::{Head, MAX_CHUNK};
@@ -10,7 +10,6 @@ use crate::store::{Append, Appended, CreateVault, NewFrame, RegisterDevice, Sqli
 const VAULT: VaultId = VaultId::from_bytes([1; 16]);
 const DEVICE: DeviceId = DeviceId::from_bytes([2; 16]);
 const FRAME: usize = 1024 * 1024;
-const PULLS: u32 = 4;
 
 async fn file_store(dir: &tempfile::TempDir) -> anyhow::Result<Sqlite> {
     Sqlite::open(SqliteTarget::File(dir.path().join("server.sqlite3"))).await
@@ -130,52 +129,46 @@ async fn pooled_connections_open_the_file_read_only() -> anyhow::Result<()> {
     Ok(())
 }
 
-#[tokio::test(flavor = "multi_thread")]
-async fn health_stays_fast_during_a_full_chunk_pull() -> anyhow::Result<()> {
+#[tokio::test]
+async fn health_completes_while_a_full_chunk_pull_is_blocked() -> anyhow::Result<()> {
+    use rusqlite::hooks::{AuthAction, AuthContext, Authorization};
+
     let dir = tempfile::tempdir()?;
     let store = file_store(&dir).await?;
     full_log(&store).await?;
-    // Two open read connections, as on a server that has served requests before.
-    if let Some(pool) = &store.readers {
-        let _warm = (pool.get().await?, pool.get().await?);
-    }
-    // A first ping prepares its statement; under load a fast pull leaves room for one ping only.
-    store.ping().await?;
+    // Pause the only pooled reader inside SQLite while it prepares the frame query.
+    // A ping queued behind that reader cannot finish before we release it.
+    let (ready, reading) = oneshot::channel();
+    let (release, resume) = oneshot::channel();
+    let mut gate = Some((ready, resume));
+    store
+        .read(move |conn| {
+            conn.authorizer(Some(move |ctx: AuthContext<'_>| {
+                if matches!(
+                    ctx.action,
+                    AuthAction::Read {
+                        table_name: "frames",
+                        ..
+                    }
+                ) && let Some((ready, resume)) = gate.take()
+                {
+                    let _ = ready.send(());
+                    let _ = resume.blocking_recv();
+                }
+                Authorization::Allow
+            }))
+        })
+        .await?;
     let pull = {
         let store = store.clone();
-        tokio::spawn(async move {
-            let start = Instant::now();
-            for _ in 0..PULLS {
-                let chunk = store.read_chunk(VAULT, DEVICE, 0, MAX_CHUNK).await?;
-                assert_eq!(chunk.map(|c| c.frames.len()), Some(MAX_CHUNK));
-            }
-            anyhow::Ok(start.elapsed() / PULLS)
-        })
+        tokio::spawn(async move { store.read_chunk(VAULT, DEVICE, 0, MAX_CHUNK).await })
     };
-    let mut pings = Vec::new();
-    while !pull.is_finished() {
-        let start = Instant::now();
-        store.ping().await?;
-        pings.push(start.elapsed());
-    }
-    let per_pull = pull.await??;
-    pings.sort();
-    let at = |q: usize| {
-        *pings
-            .get(pings.len() * q / 100)
-            .expect("pinged during the pull")
-    };
-    let (median, p99) = (at(50), at(99));
-    eprintln!(
-        "ping during 32 MiB pulls ({per_pull:?} each): {} pings, median {median:?}, p99 {p99:?}",
-        pings.len()
-    );
-    // Idle machine: p99 < 10 ms. Asserted relative to the pull, robust to test load: a ping
-    // queued behind pulls would wait half a pull on average.
-    assert!(
-        median * 4 < per_pull,
-        "ping median {median:?}, pull {per_pull:?}"
-    );
+    let timeout = Duration::from_secs(5);
+    tokio::time::timeout(timeout, reading).await??;
+    tokio::time::timeout(timeout, store.ping()).await??;
+    release.send(()).expect("reader still holds its connection");
+    let chunk = tokio::time::timeout(timeout, pull).await???;
+    assert_eq!(chunk.map(|c| c.frames.len()), Some(MAX_CHUNK));
     Ok(())
 }
 

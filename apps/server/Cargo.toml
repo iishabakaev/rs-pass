@@ -58,6 +58,7 @@ zeroize.workspace = true
 assert_cmd.workspace = true
 figment = { workspace = true, features = ["test"] }
 rcgen.workspace = true
+rusqlite = { workspace = true, features = ["hooks"] }
 tempfile.workspace = true
 zip.workspace = true
 
