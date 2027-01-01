@@ -180,11 +180,10 @@ impl Store {
         path: &Path,
         write: impl FnOnce(Self) -> Result<T>,
     ) -> Result<T> {
-        let destination = profile::destination(path)?;
-        profile::vacant(&destination)?;
+        let destination = Self::new_destination(path)?;
         // A V2 creator reserves this same name while delivering its kit, before
         // the destination file exists. Once create_new succeeds the file suffices.
-        let creating = profile::Reservation::new(&destination)?;
+        let creating = profile::Reservation::new(&destination, path)?;
         let mut options = std::fs::OpenOptions::new();
         options.write(true).create_new(true);
         #[cfg(unix)]

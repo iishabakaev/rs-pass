@@ -41,13 +41,16 @@ fn backup_file(vault: &Path, to: &Path) -> Result<VaultFile> {
             ),
         });
     }
-    let target = to.to_str().ok_or(Error::Format)?;
+    let destination = Store::new_destination(to)?;
+    let target = destination.to_str().ok_or(Error::Format)?;
     store.conn().execute("VACUUM INTO ?1", [target])?;
-    restrict(to)?;
-    let copy = Store::open(to)?;
+    restrict(&destination)?;
+    let copy = Store::open(&destination)?;
     crate::store::set_meta(copy.conn(), HOTP_BACKUP, &true)?;
     crate::travel::clear(copy.conn())?;
-    Vault::peek(to)
+    let mut file = Vault::peek(&destination)?;
+    file.path = to.to_path_buf();
+    Ok(file)
 }
 
 /// Put the backup `from` at `to`. An existing file at `to` is kept as

@@ -4,7 +4,7 @@ Keep an independent encrypted backup before a large import or cleanup. Sync shar
 
 ## Back up
 
-In Settings → Vaults, choose **Back up** (drive icon) for the vault and pick a new file. The app preserves any existing file at that location. The CLI command is `rs-pass backup create <file>`. Keep the copy separate from the live vault and the Emergency Kit. You need the master password and Secret Key that opened the vault when you made the copy.
+In Settings → Vaults, choose **Back up** (drive icon) for the vault and pick a new file. The folder can be a symbolic link. Choose an unused filename, since the app preserves existing files and links. The CLI command is `rs-pass backup create <file>`. Keep the copy separate from the live vault and the Emergency Kit. You need the master password and Secret Key that opened the vault when you made the copy.
 
 ## Restore on desktop
 

@@ -34,6 +34,14 @@ fn migrate(conn: &mut Connection, steps: &Migrations<'_>) -> Result<()> {
 }
 
 impl Store {
+    /// Resolve parent links before SQLite opens a new file with NOFOLLOW.
+    /// This checks the name, without reserving it for the caller.
+    pub(crate) fn new_destination(path: &Path) -> Result<PathBuf> {
+        let destination = destination(path)?;
+        vacant(&destination, path)?;
+        Ok(destination)
+    }
+
     /// Read the on-disk profile without creating, configuring or migrating a database.
     pub(crate) fn inspect_profile(path: &Path) -> Result<Profile> {
         inspect_path(path, None)
@@ -78,10 +86,10 @@ impl Store {
     }
 
     pub(crate) fn v2_copy_source(path: &Path) -> Result<PathBuf> {
-        let path = destination(path)?;
-        absent(&sibling(&path, CREATING), &path)?;
-        no_journals(&path)?;
-        Ok(path)
+        let source = destination(path)?;
+        absent(&sibling(&source, CREATING), path)?;
+        no_journals(&source, path)?;
+        Ok(source)
     }
 
     /// Only for a checked source or our private staging file. Never run
@@ -90,7 +98,7 @@ impl Store {
         path: &Path,
         read: impl FnOnce(&Connection) -> Result<T>,
     ) -> Result<T> {
-        no_journals(path)?;
+        no_journals(path, path)?;
         let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NOFOLLOW;
         let mut conn = Connection::open_with_flags(path, flags)?;
         // Even a read-only WAL connection can create sidecars on first read.
@@ -119,10 +127,9 @@ impl Store {
         write: impl FnOnce(&Connection) -> Result<T>,
         verify: impl FnOnce(&Path, &T) -> Result<()>,
     ) -> Result<(Self, T)> {
-        let destination = destination(path)?;
-        vacant(&destination)?;
-        let reservation = Reservation::new(&destination)?;
-        vacant(&destination)?;
+        let destination = Self::new_destination(path)?;
+        let reservation = Reservation::new(&destination, path)?;
+        vacant(&destination, path)?;
         let stage = tempfile::Builder::new()
             .suffix(CREATING)
             .tempfile_in(&reservation.0)
@@ -141,7 +148,7 @@ impl Store {
             return Err(error);
         }
         let (identity, value) = written?;
-        vacant(&destination)?;
+        vacant(&destination, path)?;
         stage
             .persist_noclobber(&destination)
             .map_err(|e| reserve_error(path, e.error))?;
@@ -151,7 +158,7 @@ impl Store {
             .and_then(|dir| dir.sync_all())
             .map_err(io_error("flush vault directory"))?;
 
-        no_journals(&destination)?;
+        no_journals(&destination, path)?;
         let store = Self::open_v2(&destination)?;
         if v2::identity(store.conn())? != identity {
             return Err(Error::Format);
@@ -366,7 +373,7 @@ fn check_v2_tables(conn: &Connection) -> Result<()> {
 
 // Anchor relative names and symlinked parents before invoking a delivery callback.
 // Keep the last component literal, including a dangling symlink or SQLite URI syntax.
-pub(super) fn destination(path: &Path) -> Result<PathBuf> {
+fn destination(path: &Path) -> Result<PathBuf> {
     let name = path.file_name().ok_or(Error::Format)?;
     // Never install a vault where another connection can create its journal.
     // Staging files retain the reservation suffix right up to publication.
@@ -400,14 +407,14 @@ fn sibling(path: &Path, suffix: &str) -> PathBuf {
     name.into()
 }
 
-pub(super) fn vacant(path: &Path) -> Result<()> {
-    absent(path, path)?;
-    no_journals(path)
+fn vacant(destination: &Path, path: &Path) -> Result<()> {
+    absent(destination, path)?;
+    no_journals(destination, path)
 }
 
-fn no_journals(path: &Path) -> Result<()> {
+fn no_journals(destination: &Path, path: &Path) -> Result<()> {
     for suffix in JOURNALS {
-        absent(&sibling(path, suffix), path)?;
+        absent(&sibling(destination, suffix), path)?;
     }
     Ok(())
 }
@@ -425,8 +432,8 @@ fn absent(candidate: &Path, path: &Path) -> Result<()> {
 pub(super) struct Reservation(PathBuf);
 
 impl Reservation {
-    pub(super) fn new(path: &Path) -> Result<Self> {
-        let dir = sibling(path, CREATING);
+    pub(super) fn new(destination: &Path, path: &Path) -> Result<Self> {
+        let dir = sibling(destination, CREATING);
         let builder = &mut fs::DirBuilder::new();
         #[cfg(unix)]
         std::os::unix::fs::DirBuilderExt::mode(builder, 0o700);

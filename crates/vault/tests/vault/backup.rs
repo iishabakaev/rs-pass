@@ -65,6 +65,32 @@ fn restored_backup_gets_later_changes_back_from_sync() -> Result<()> {
     Ok(())
 }
 
+#[cfg(unix)]
+#[test]
+fn backup_resolves_parent_links_only() -> Result<(), Box<dyn std::error::Error>> {
+    use std::os::unix::fs::symlink;
+
+    let dir = tempfile::tempdir()?;
+    let source = dir.path().join("vault.rspass");
+    let (vault, _) = Vault::create_for_tests(&source, &SecretString::from("pw"))?;
+    let alias = dir.path().join("alias");
+    symlink(dir.path(), &alias)?;
+    let target = alias.join("backup.rspass");
+    let copy = backup(&source, &target)?;
+    assert_eq!(copy.path, target);
+    assert_eq!(Vault::peek(&target)?.id, vault.id());
+    let saved = std::fs::read(&target)?;
+    assert!(matches!(backup(&source, &target), Err(Error::Exists(_))));
+    assert_eq!(std::fs::read(&target)?, saved);
+
+    let missing = dir.path().join("missing");
+    let link = alias.join("link");
+    symlink(&missing, &link)?;
+    assert!(matches!(backup(&source, &link), Err(Error::Exists(p)) if p == link));
+    assert!(!missing.try_exists()?);
+    Ok(())
+}
+
 #[test]
 fn restore_requires_a_separate_copy_of_the_same_vault() -> Result<()> {
     let dir = tempfile::tempdir().map_err(io)?;
