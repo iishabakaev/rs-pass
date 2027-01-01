@@ -245,13 +245,15 @@ fn cancelling_after_editor_exit_preserves_original_while_writer_is_busy() -> any
 
 #[cfg(unix)]
 #[test]
-fn interrupted_commands_remove_private_directory() {
+fn interrupted_commands_remove_private_directory() -> anyhow::Result<()> {
+    use rustix::process::{Pid, Signal, kill_process_group, test_kill_process_group};
+
     let vault = Vault::init();
     let file = write(&vault, "edit.ini", "user=original\n");
     vault.out(&["secrets", "encrypt", &file, "--in-place"], &[]);
     for (signal, args) in [
         (
-            "-INT",
+            Signal::INT,
             vec![
                 "secrets",
                 "exec-file",
@@ -264,24 +266,24 @@ fn interrupted_commands_remove_private_directory() {
                 "{}",
             ],
         ),
-        ("-TERM", vec!["secrets", "edit", &file]),
+        (Signal::TERM, vec!["secrets", "edit", &file]),
     ] {
         let (mut child, path) = waiting_child(&vault, &args);
-        let group = format!("-{}", child.id());
-        let send = |signal: &str| {
-            std::process::Command::new("/bin/kill")
-                .args([signal, &group])
-                .output()
-                .unwrap()
-                .status
-                .success()
-        };
-        assert!(send(signal));
-        let _keep_open = child.stdin.take();
-        let status = child.wait().unwrap();
-        assert!(!status.success());
-        assert!(!send("-0"), "child still running");
+        let group = Pid::from_raw(i32::try_from(child.id())?).expect("process group");
+        kill_process_group(group, signal)?;
+        // Keep stdin open until the signal ends the command. EOF would mask a missed signal.
+        let input = child.stdin.take();
+        let (send, receive) = std::sync::mpsc::channel();
+        let waiter = std::thread::spawn(move || {
+            let _ = send.send(child.wait());
+        });
+        let status = receive.recv_timeout(std::time::Duration::from_secs(5));
+        drop(input);
+        assert!(!status??.success());
+        waiter.join().expect("command waiter");
+        assert_eq!(test_kill_process_group(group), Err(rustix::io::Errno::SRCH));
         assert!(!path.exists());
         assert!(!path.parent().unwrap().exists());
     }
+    Ok(())
 }
