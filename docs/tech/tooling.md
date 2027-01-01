@@ -176,6 +176,8 @@ GitHub Actions runs CI on release tags and by request from the Actions tab. Push
 
 Most CI jobs use `actions/checkout`, the composite action `.github/actions/setup` and a `mise run` task. The setup action checks the source boundary. Depending on the job, it installs Linux system packages, pinned tools and pnpm dependencies with the frozen lockfile. It can cache mise tools and Rust dependencies. Android skips saving the large SDK cache. Desktop release builds also use this setup. The dist jobs select their tools separately, and the isolated APK signing job uses a sparse checkout with caching disabled.
 
+The Windows MSVC build embeds the Common Controls v6 dependency in each desktop executable through the linker. The library test executable needs it before nextest can list tests. Tauri still supplies the application icon and version resources.
+
 ## Release
 
 `release-plz` (version and changelog), `cargo-dist` (CLI and standalone server), `mise run desktop:build` (desktop), `cargo-auditable` (SBOM in binaries). End-user side: `docs/product/install.md`.

@@ -11,8 +11,22 @@ fn main() {
     // `tauri android`); cargo does not track it on its own.
     println!("cargo:rerun-if-env-changed=TAURI_ANDROID_PROJECT_PATH");
     let manifest = tauri_build::AppManifest::new().commands(app_commands());
-    tauri_build::try_build(tauri_build::Attributes::new().app_manifest(manifest))
-        .expect("tauri build script failed");
+    let mut attributes = tauri_build::Attributes::new().app_manifest(manifest);
+    if std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows")
+        && std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc")
+    {
+        // Tauri's .res targets only binaries. The library test harness also imports
+        // TaskDialogIndirect via rfd, so let MSVC embed the same dependency once per executable.
+        attributes = attributes
+            .windows_attributes(tauri_build::WindowsAttributes::new_without_app_manifest());
+        println!("cargo:rustc-link-arg=/MANIFEST:EMBED");
+        println!(
+            "cargo:rustc-link-arg=/MANIFESTDEPENDENCY:type='win32' \
+             name='Microsoft.Windows.Common-Controls' version='6.0.0.0' \
+             processorArchitecture='*' publicKeyToken='6595b64144ccf1df' language='*'"
+        );
+    }
+    tauri_build::try_build(attributes).expect("tauri build script failed");
 }
 
 /// `allow-vault-status` → `vault_status`; plugin permissions carry a prefix (`core:…`).
