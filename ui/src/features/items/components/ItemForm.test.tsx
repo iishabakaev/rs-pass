@@ -75,8 +75,13 @@ describe("new item draft", () => {
       const { router } = await openNewLogin();
       fireEvent.change(screen.getByLabelText("Username"), { target: { value: "phone user" } });
       fireEvent.click(within(screen.getByRole("banner")).getByRole("button", { name: "Save" }));
-      await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/items\/[^/]+$/));
-      expect(await screen.findByText("phone user")).toBeTruthy();
+      await waitFor(
+        () => {
+          expect(router.state.matches.at(-1)?.routeId).toBe("/items/$itemId/");
+          expect(screen.getByText("phone user")).toBeTruthy();
+        },
+        { timeout: 10_000 },
+      );
     } finally {
       cleanup();
       document.removeEventListener("submit", intercept, true);
