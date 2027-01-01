@@ -1,5 +1,5 @@
 use super::account::pick;
-use rs_pass_crypto::{SuggestKey, SymmetricKey};
+use rs_pass_crypto::{Kek, SuggestKey, SymmetricKey};
 use rs_pass_ffi::{FfiError, LockedAccount, UnlockedAccount};
 use rs_pass_vault::{ActivityAction, ActivitySource, Vault, travel};
 use secrecy::SecretString;
@@ -9,15 +9,29 @@ use crate::{TestResult, login, web};
 #[test]
 fn replacing_personal_invalidates_both_cached_provider_views() -> TestResult {
     let dir = tempfile::tempdir()?;
-    let data = dir.path().to_str().ok_or("test path")?;
-    let path = dir.path().join("vault.rspass");
+    let profile = dir.path().join("current");
+    #[cfg(not(windows))]
+    std::fs::create_dir(&profile)?;
+    // Windows keeps open SQLite files in place. Switch a directory junction so both
+    // provider objects retain their open handles while the active profile changes.
+    #[cfg(windows)]
+    {
+        std::fs::create_dir(dir.path().join("original"))?;
+        let link = std::process::Command::new("cmd.exe")
+            .current_dir(dir.path())
+            .args(["/d", "/c", "mklink", "/J", "current", "original"])
+            .status()?;
+        assert!(link.success());
+    }
+    let data = profile.to_str().ok_or("test path")?;
+    let path = profile.join("vault.rspass");
     let (mut a, _) = Vault::create_for_tests(&path, &SecretString::from("a"))?;
     let item = login("Mail", "https://example.test", "alice", "old");
     let id = item.id;
     a.put(item)?;
     let target = web("https://example.test");
     let key = SuggestKey::generate()?;
-    a.store_locked_index(dir.path(), &key)?;
+    a.store_locked_index(&profile, &key)?;
     let locked = LockedAccount::open(data, key.to_bytes().to_vec())?;
     let open = UnlockedAccount::with_kek(data.into(), a.kek().to_bytes().to_vec())?;
     assert_eq!(locked.suggestions(&target).len(), 1);
@@ -33,8 +47,15 @@ fn replacing_personal_invalidates_both_cached_provider_views() -> TestResult {
     )?;
     let before = a.human_activity()?;
     assert_eq!(before.len(), 1);
-    let old = rs_pass_vault::set_aside(dir.path(), &path, rs_pass_model::Timestamp(1))?
+    #[cfg(not(windows))]
+    let old = rs_pass_vault::set_aside(&profile, &path, rs_pass_model::Timestamp(1))?
         .join("vault.rspass");
+    #[cfg(windows)]
+    let old = {
+        std::fs::remove_dir(&profile)?;
+        std::fs::create_dir(&profile)?;
+        dir.path().join("original/vault.rspass")
+    };
     assert_eq!(rs_pass_ffi::personal_vault_id(data)?, None);
     assert_eq!(open.personal_vault_id(), None);
     assert_eq!(locked.suggestions(&target), []);
@@ -188,7 +209,7 @@ fn personal_targets(hidden: bool, count: usize) -> TestResult {
     let data = dir.path().to_str().ok_or("test path")?;
     let path = dir.path().join("vault.rspass");
     let (personal, _) = Vault::create_for_tests(&path, &SecretString::from("pw"))?;
-    let kek = personal.kek();
+    let kek = &Kek::from_bytes(&personal.kek().to_bytes());
     let mut shared = Vec::new();
     for name in ["Family", "Work"].into_iter().take(count) {
         let v = personal.create_vault(kek, dir.path(), name)?;
@@ -204,6 +225,7 @@ fn personal_targets(hidden: bool, count: usize) -> TestResult {
     if hidden {
         travel::enable(dir.path(), kek, &[personal.id()])?;
     } else {
+        drop(personal);
         std::fs::rename(&path, &absent)?;
     }
     if !hidden && count == 0 {

@@ -137,6 +137,7 @@ fn refresh_replaces_only_eligible_identities_with_the_passkeys_own_metadata() ->
     refresh()?;
     assert!(app.empty());
     travel::disable(&s.data_dir, writer.kek())?;
+    drop(writer);
     s.lock();
     vault::unlock(&s, &pw, None)?;
     refresh()?;

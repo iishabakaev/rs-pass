@@ -326,10 +326,15 @@ fn restored_backup_gets_later_own_records_back_from_a_peer() -> Result<()> {
     a.vault.sync_with_node(&a.node)?;
     a.source.serve(&a.vault)?;
     assert_eq!(titles(&a.vault)?, ["after backup", "from a"]);
+    // The running endpoint also holds its own SQLite reader. Restore after locking B.
+    b.node.shutdown();
+    drop(b.source);
     drop(b.vault);
     rs_pass_vault::restore(&copy, &b_path)?;
     let mut restored = Vault::unlock(&b_path, &pw(), &key)?;
     assert_eq!(titles(&restored)?, ["from a"]);
+    b.source = VaultSource::new();
+    b.node = restored.start_p2p_node(&b.source)?;
     let report = restored.sync_with_node(&b.node)?;
     assert!(report.errors.is_empty());
     assert_eq!(titles(&restored)?, ["after backup", "from a"]);

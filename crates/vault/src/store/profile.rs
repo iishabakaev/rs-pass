@@ -475,19 +475,21 @@ mod tests {
         let id = v2::tests::sample_identity()?;
         let dir = tempfile::tempdir()?;
         let path = dir.path().join("new");
-        let mut reader = None;
-        let failure = Store::create_v2_exclusive(&path, |tx| {
-            v2::initialize(tx, &id)?;
-            tx.busy_timeout(Duration::ZERO)?;
-            let other = Connection::open_with_flags(
-                tx.path().ok_or(Error::Format)?,
-                OpenFlags::SQLITE_OPEN_READ_ONLY,
-            )?;
-            other.execute_batch("BEGIN; SELECT * FROM devices")?;
-            reader = Some(other);
-            Ok(())
-        });
-        drop(reader);
+        let failure = Store::create_v2_checked(
+            &path,
+            |tx| {
+                v2::initialize(tx, &id)?;
+                tx.busy_timeout(Duration::ZERO)?;
+                let other = Connection::open_with_flags(
+                    tx.path().ok_or(Error::Format)?,
+                    OpenFlags::SQLITE_OPEN_READ_ONLY,
+                )?;
+                other.execute_batch("BEGIN; SELECT * FROM devices")?;
+                // Keep the read lock through COMMIT, then release it before the stage is removed.
+                Ok(other)
+            },
+            |_, _| panic!("uncommitted database reached verification"),
+        );
         assert!(
             matches!(failure, Err(Error::Storage(e)) if e.sqlite_error_code() == Some(ErrorCode::DatabaseBusy))
         );
