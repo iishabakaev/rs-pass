@@ -3,7 +3,7 @@ import { Browser, detectBrowserPlatform, install } from "@puppeteer/browsers";
 import { launch, type Browser as Session } from "puppeteer-core";
 import { FIREFOX_EXTENSION_DIR, FIREFOX_EXTENSION_ID, installFirefoxHost, ROOT } from "./harness";
 
-/** Pinned Firefox release, downloaded once into `target/e2e-browsers`. */
+/** Pinned Firefox release for the browser integration tests. */
 const FIREFOX_BUILD = "stable_158.0";
 /** Fixed `moz-extension://` host (Firefox picks a random one per profile otherwise). */
 export const FIREFOX_UUID = "5c3f6a43-4d0b-4b8e-9b55-2c1f3e0f9a11";
@@ -19,7 +19,8 @@ export async function launchFirefox(scratch: string, data: string): Promise<Sess
     browser: Browser.FIREFOX,
     buildId: FIREFOX_BUILD,
     platform,
-    cacheDir: join(ROOT, "target/e2e-browsers"),
+    // Rust cache pruning can restore a Firefox directory without its executable.
+    cacheDir: join(process.env.RUNNER_TEMP || join(ROOT, "target"), "e2e-browsers"),
   });
   const home = join(scratch, "home");
   installFirefoxHost(home);
