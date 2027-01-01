@@ -6,10 +6,11 @@ An offline-first password manager. Create an encrypted vault on your device, use
 
 **Pre-release and unaudited.** Try it with sample data. Keep an independent backup and avoid storing your only copy of important credentials here.
 
-[Downloads](https://github.com/iishabakaev/rs-pass/releases) · [Installation](docs/product/install.md) · [User guide](docs/product/guide/README.md) · [Features](docs/product/features.md) · [Get help](.github/SUPPORT.md)
-<!-- After publication and verification, add [Website](https://iishabakaev.github.io/rs-pass/) above. -->
+[Website](https://iishabakaev.github.io/rs-pass/) · [Downloads](https://github.com/iishabakaev/rs-pass/releases) · [Installation](docs/product/install.md) · [User guide](docs/product/guide/README.md) · [Features](docs/product/features.md) · [Get help](.github/SUPPORT.md)
 
 ## Downloads
+
+If there is no release for your platform yet, [build from source](docs/product/install.md#from-source) or try a [preview](docs/tech/release-validation.md#manual-preview-builds) with sample data. Sign in to GitHub and open a recent run of [Preview builds](https://github.com/iishabakaev/rs-pass/actions/workflows/preview.yml) or [Desktop release](https://github.com/iishabakaev/rs-pass/actions/workflows/desktop-release.yml). Test artifacts expire after three days.
 
 Choose a version on [GitHub Releases](https://github.com/iishabakaev/rs-pass/releases). Use the platform links in its description or expand **Assets**. [Verify the download](docs/product/install.md#verify-a-download) against `SHA256SUMS` from the same release before installing. Older releases may have only macOS files or individual checksums. Release candidates omit the Android and Wear OS APKs.
 
