@@ -427,9 +427,9 @@ pub(super) struct Reservation(PathBuf);
 impl Reservation {
     pub(super) fn new(path: &Path) -> Result<Self> {
         let dir = sibling(path, CREATING);
-        let mut builder = fs::DirBuilder::new();
+        let builder = &mut fs::DirBuilder::new();
         #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
+        std::os::unix::fs::DirBuilderExt::mode(builder, 0o700);
         builder.create(&dir).map_err(|e| reserve_error(path, e))?;
         Ok(Self(dir))
     }

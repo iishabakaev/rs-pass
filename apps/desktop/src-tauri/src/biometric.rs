@@ -91,6 +91,7 @@ pub struct StoreFailure {
     pub cause: Option<Cause>,
 }
 
+#[cfg(any(target_os = "macos", windows, mobile, test))]
 impl StoreError {
     #[must_use]
     pub fn with_status(self, source: &'static str, status: i32) -> StoreFailure {
