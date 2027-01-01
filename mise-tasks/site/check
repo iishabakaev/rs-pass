@@ -16,6 +16,7 @@ const published = "https://iishabakaev.github.io" + base;
 const repository = "https://github.com/iishabakaev/rs-pass";
 const releases = repository + "/releases";
 const sourceRoot = repository + "/blob/main/";
+const downloads = sourceRoot + "README.md#downloads";
 const types = { png: "image/png", xml: "application/xml", html: "text/html", css: "text/css", svg: "image/svg+xml", js: "text/javascript" };
 const files = new Map();
 const requests = new Set();
@@ -101,7 +102,7 @@ async function openSite(browser, origin, locale, width, javaScriptEnabled) {
 }
 
 async function checkDownloads(page, locale) {
-  assert.equal(await page.locator(".actions a").first().getAttribute("href"), releases);
+  assert.equal(await page.locator(".actions a").first().getAttribute("href"), downloads);
   assert.equal(await page.locator(".actions a").last().getAttribute("href"), "#download");
   for (const link of [sourceRoot + "docs/product/install.md", sourceRoot + "docs/product/browser-extension.md#setup"]) {
     assert.equal(await page.locator(`#download a[href="${link}"]:visible`).count(), 1, link);
@@ -112,7 +113,9 @@ async function checkDownloads(page, locale) {
     Object.fromEntries(rows.map(row => [row.querySelector("dt").innerText, row.querySelector("dd").innerText])));
   const russian = locale === "ru";
   const instructions = await page.locator("#download > div").first().innerText();
-  for (const term of ["SHA256SUMS", "SHA-256", "Assets"]) assert(instructions.includes(term), term);
+  for (const term of ["SHA256SUMS", "SHA-256", "Assets", russian ? "три дня" : "three days"]) {
+    assert(instructions.includes(term), term);
+  }
   const formats = {
     macOS: ["DMG"], Windows: ["MSI"], Linux: ["AppImage", "DEB", "RPM"],
     Android: ["APK", russian ? "телефона" : "phone", "ARM", "x86", "-rc.", "Wear OS"],
@@ -135,7 +138,8 @@ async function checkDownloads(page, locale) {
 
 async function checkResourceLinks(page) {
   const links = await page.locator("section a:visible, footer a:visible").evaluateAll(nodes => nodes.map(n => n.href));
-  assert.equal(links[0], releases);
+  assert.equal(links[0], downloads);
+  assert(links.includes(releases));
   for (const link of [
     repository, sourceRoot + "docs/product/server.md", sourceRoot + "docs/product/guide/README.md",
     sourceRoot + ".github/SUPPORT.md", sourceRoot + "CONTRIBUTING.md", sourceRoot + "SECURITY.md#report-a-vulnerability-privately",
@@ -288,7 +292,7 @@ async function checkLinks(page, origin) {
     } else if (link !== repository && link !== releases) {
       assert(link.startsWith(sourceRoot), link);
       const file = url.pathname.split("/blob/main/")[1];
-      assert(file.startsWith("docs/") || ["LICENSE", "CONTRIBUTING.md", "SECURITY.md", ".github/SUPPORT.md"].includes(file), link);
+      assert(link === downloads || file.startsWith("docs/") || ["LICENSE", "CONTRIBUTING.md", "SECURITY.md", ".github/SUPPORT.md"].includes(file), link);
       assert.equal(fs.realpathSync(file), path.resolve(file), link);
       assert(fs.statSync(file).isFile(), link);
       if (url.hash) {

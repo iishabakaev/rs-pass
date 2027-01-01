@@ -6,13 +6,16 @@ An offline-first password manager. Create an encrypted vault on your device, use
 
 **Pre-release and unaudited.** Try it with sample data. Keep an independent backup and avoid storing your only copy of important credentials here.
 
-[Website](https://iishabakaev.github.io/rs-pass/) · [Downloads](https://github.com/iishabakaev/rs-pass/releases) · [Installation](docs/product/install.md) · [User guide](docs/product/guide/README.md) · [Features](docs/product/features.md) · [Get help](.github/SUPPORT.md)
+[Website](https://iishabakaev.github.io/rs-pass/) · [Downloads](#downloads) · [Installation](docs/product/install.md) · [User guide](docs/product/guide/README.md) · [Features](docs/product/features.md) · [Get help](.github/SUPPORT.md)
 
 ## Downloads
 
-If there is no release for your platform yet, [build from source](docs/product/install.md#from-source) or try a [preview](docs/tech/release-validation.md#manual-preview-builds) with sample data. Sign in to GitHub and open a recent run of [Preview builds](https://github.com/iishabakaev/rs-pass/actions/workflows/preview.yml) or [Desktop release](https://github.com/iishabakaev/rs-pass/actions/workflows/desktop-release.yml). Test artifacts expire after three days.
+The first public release is in preparation. [Build from source](docs/product/install.md#from-source) or try a [preview](docs/tech/release-validation.md#manual-preview-builds) with sample data. Sign in to GitHub, open a successful manual run and scroll to **Artifacts**. Test downloads expire after three days and lack release signing.
 
-Choose a version on [GitHub Releases](https://github.com/iishabakaev/rs-pass/releases). Use the platform links in its description or expand **Assets**. [Verify the download](docs/product/install.md#verify-a-download) against `SHA256SUMS` from the same release before installing. Older releases may have only macOS files or individual checksums. Release candidates omit the Android and Wear OS APKs.
+- [Desktop release](https://github.com/iishabakaev/rs-pass/actions/workflows/desktop-release.yml) builds the macOS, Windows and Linux apps.
+- [Preview builds](https://github.com/iishabakaev/rs-pass/actions/workflows/preview.yml) includes the CLI and SQLite server, Android and Wear OS debug APKs, Safari for macOS and the iOS Simulator app. The simulator archive cannot be installed on an iPhone.
+
+Once a version is published on [GitHub Releases](https://github.com/iishabakaev/rs-pass/releases), use the platform links in its description or expand **Assets**. [Verify the download](docs/product/install.md#verify-a-download) against `SHA256SUMS` from the same release before installing. Release candidates omit the Android and Wear OS APKs.
 
 - **Desktop** — open the universal macOS DMG, run the matching Windows MSI or choose AppImage, DEB or RPM for Linux. Windows and Linux support x64 and ARM64.
 - **CLI and server** — unpack each tool separately for macOS or Linux (x64 or ARM64) or Windows x64. Both work without a hosted account.

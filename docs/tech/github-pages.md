@@ -2,8 +2,11 @@
 
 The GitHub Pages workflow stages selected files from `apps/site/public/` under
 `https://iishabakaev.github.io/rs-pass/`. Publication requires the owner's approval.
-The site requires no build. Both languages link to the project's **Releases**
-list, including pre-releases. Direct visitors to the platform links in the
+The site requires no build. Before the first public release, direct both
+languages to [source and preview instructions](../../README.md#downloads).
+On the first release, update the README, both locales and the navigation
+checks together. Verify the project's **Releases** list, including
+pre-releases. Direct visitors to the platform links in the
 selected release notes, with **Assets** as the fallback. Older releases can
 omit the download menu or a package. Never assume a latest release or a
 particular asset exists. Match the package table to [Install](../product/install.md)
@@ -12,7 +15,7 @@ Distinguish the universal Android APK from the Wear OS generator. Neither
 ships in release candidates. Check store availability separately. Point
 iPhone, iPad and Apple Watch users to the App Store or an active TestFlight
 build when available. Do not promise invitations or link to a device IPA.
-Keep CI previews out of the download options. The page makes no API calls
+Keep temporary CI artifacts out of the release package list. The page makes no API calls
 to discover releases or identify the visitor's device. The app privacy policy
 applies to the software. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages#data-collection)
 logs visitor IP addresses.
