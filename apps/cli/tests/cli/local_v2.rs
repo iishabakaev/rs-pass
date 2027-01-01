@@ -70,29 +70,27 @@ fn unchanged(path: &Path, original: &[u8]) -> bool {
     fs::read(path).expect("vault file") == original
 }
 
-fn invoke(cmd: &mut Command, lines: &[&str], stdout: Stdio, close: bool) -> Output {
-    let mut child = cmd
-        .stdin(Stdio::piped())
+fn invoke(cmd: &mut Command, lines: &[&str], stdout: Stdio) -> Output {
+    // Path checks can exit before the first read. Queue the small fixture before spawn.
+    let (input, mut writer) = std::io::pipe().expect("input pipe");
+    assert!(lines.iter().map(|line| line.len() + 1).sum::<usize>() <= 512);
+    for line in lines {
+        writeln!(writer, "{line}").expect("input");
+    }
+    drop(writer);
+    let output = cmd
+        .stdin(input)
         .stdout(stdout)
         .stderr(Stdio::piped())
-        .spawn()
+        .output()
         .expect("start client");
-    if close {
-        drop(child.stdout.take());
-    }
-    if !lines.is_empty() {
-        let mut stdin = child.stdin.take().expect("stdin");
-        stdin.write_all(lines.join("\n").as_bytes()).expect("input");
-        stdin.write_all(b"\n").expect("end of input");
-    }
-    let output = child.wait_with_output().expect("wait for client");
     check_private(&String::from_utf8_lossy(&output.stderr));
     output
 }
 
 #[track_caller]
 fn run(cmd: &mut Command, lines: &[&str], code: i32) -> String {
-    let output = invoke(cmd, lines, Stdio::piped(), false);
+    let output = invoke(cmd, lines, Stdio::piped());
     assert_eq!(output.status.code(), Some(code));
     if code != 0 {
         assert!(output.stdout.is_empty(), "failed command disclosed data");
@@ -282,7 +280,7 @@ fn copy_refuses_occupied_names_and_preserves_interrupted_creations() {
     for mut cmd in copies(root, "source", "new") {
         run(&mut cmd, &credentials, 1);
     }
-    let blocked = invoke(local(root, &source).arg("list"), &[], Stdio::piped(), false);
+    let blocked = invoke(local(root, &source).arg("list"), &[], Stdio::piped());
     assert_eq!(blocked.status.code(), Some(1));
     assert!(blocked.stdout.is_empty(), "pending creation disclosed data");
     assert!(String::from_utf8_lossy(&blocked.stderr).contains("-creating"));
@@ -338,12 +336,14 @@ fn failed_kit_output_prevents_publication() {
     let root = dir.path();
     let vault = root.join("new");
     let check = |stdout| {
-        let output = invoke(local(root, &vault).arg("init"), &[PASSWORD], stdout, true);
+        let output = invoke(local(root, &vault).arg("init"), &[PASSWORD], stdout);
         assert_eq!(output.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&output.stderr).contains("deliver kit"));
         assert_eq!(fs::read_dir(root).expect("entries").count(), 0);
     };
-    check(Stdio::piped());
+    let (reader, writer) = std::io::pipe().expect("output pipe");
+    drop(reader);
+    check(writer.into());
     #[cfg(unix)]
     check(super::flow::read_only_stdout());
 }
