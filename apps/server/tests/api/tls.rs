@@ -24,6 +24,7 @@ fn https_serves_api_with_configured_certificate() -> TestResult {
     // Liveness accepts the local self-signed certificate and stays silent even at trace level.
     let output = assert_cmd::cargo::cargo_bin_cmd!("rs-pass-server")
         .env_clear()
+        .envs(std::env::var_os("SystemRoot").map(|root| ("SystemRoot", root)))
         .arg("healthcheck")
         .env("RUST_LOG", "trace")
         .env("RS_PASS_SERVER_LISTEN", server.addr.to_string())

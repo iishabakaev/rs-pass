@@ -13,6 +13,7 @@ fn command(config: &Path) -> Command {
     let mut command = cargo_bin_cmd!("rs-pass-server");
     command
         .env_clear()
+        .envs(std::env::var_os("SystemRoot").map(|root| ("SystemRoot", root)))
         .env("RUST_LOG", "debug")
         .arg("--config")
         .arg(config);
@@ -101,7 +102,14 @@ fn healthcheck_status_reaches_stderr_log_and_report_without_response_text() -> a
     let server = std::thread::spawn(move || -> std::io::Result<()> {
         let (mut stream, _) = listener.accept()?;
         stream.set_read_timeout(Some(Duration::from_secs(5)))?;
-        stream.read_exact(&mut [0; 4])?;
+        // Consume the headers before closing so Windows does not reset the response.
+        let mut request = Vec::new();
+        while !request.ends_with(b"\r\n\r\n") {
+            let mut byte = [0];
+            stream.read_exact(&mut byte)?;
+            request.push(byte[0]);
+            assert!(request.len() < 8192);
+        }
         stream.write_all(
             b"HTTP/1.1 503 private-response\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
         )
