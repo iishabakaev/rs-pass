@@ -18,6 +18,7 @@ pub fn write<W: Write + Seek>(writer: W, reviewed: &str) -> io::Result<W> {
     let options = SimpleFileOptions::default()
         .compression_method(zip::CompressionMethod::Deflated)
         .last_modified_time(zip::DateTime::default())
+        .system(zip::System::Unix)
         .unix_permissions(0o600);
     archive.start_file("report.txt", options)?;
     archive.write_all(reviewed.as_bytes())?;
