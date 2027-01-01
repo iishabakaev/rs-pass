@@ -1,0 +1,23 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="dev.rs_pass.autofill.fill.WebFormActivity" android:exported="false" />
+        <service
+            android:name="dev.rs_pass.autofill.fill.WebFormProbe"
+            android:permission="android.permission.BIND_AUTOFILL_SERVICE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.autofill.AutofillService" />
+            </intent-filter>
+        </service>
+        <provider
+            android:name="dev.rs_pass.autofill.ImportDocumentProvider"
+            android:authorities="dev.rs_pass.autofill.test.import"
+            android:exported="false" />
+        <provider
+            android:name="dev.rs_pass.autofill.SyncFixtureProvider"
+            android:authorities="dev.rs_pass.autofill.test.sync"
+            android:exported="true"
+            android:grantUriPermissions="true"
+            android:permission="android.permission.MANAGE_DOCUMENTS" />
+    </application>
+</manifest>

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-item-icons"
+description = "Enables the item_icons command without any pre-configured scope."
+commands.allow = ["item_icons"]
+
+[[permission]]
+identifier = "deny-item-icons"
+description = "Denies the item_icons command without any pre-configured scope."
+commands.deny = ["item_icons"]

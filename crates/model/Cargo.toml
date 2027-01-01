@@ -1,0 +1,26 @@
+[package]
+name = "rs-pass-model"
+description = "rs-pass item types, tiers and record encoding"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+wifi-qr = ["dep:qrcode"]
+
+[dependencies]
+qrcode = { workspace = true, optional = true }
+minicbor.workspace = true
+percent-encoding.workspace = true
+secrecy.workspace = true
+thiserror.workspace = true
+uuid.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

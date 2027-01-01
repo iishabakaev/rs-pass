@@ -1,0 +1,33 @@
+#!/usr/bin/env bash
+#MISE description="Android autofill E2E: emulator, rs-pass debug APK, UiAutomator test in native/android-autofill/e2e"
+#MISE depends=[{task="mobile:android:emulator", env={EMULATOR_HEADLESS="1"}}]
+#MISE extends="android"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/e2e/android-avd.sh"
+unset ANDROID_SERIAL
+serial=$(rs_pass_avd)
+if [[ -z $serial ]]; then
+  echo "No running rs-pass AVD" >&2
+  exit 1
+fi
+# Gradle's connected tests use ANDROID_SERIAL. Pin the build to it too.
+export ANDROID_SERIAL=$serial
+mise run mobile:android:build -- --debug
+
+check_target() {
+  local current
+  current=$(rs_pass_avd)
+  if [[ $current != "$serial" ]]; then
+    echo "The rs-pass AVD changed during the test" >&2
+    exit 1
+  fi
+}
+
+cd apps/desktop/src-tauri/gen/android
+# Fresh rs-pass: no vault, no keys.
+check_target
+adb -s "$serial" uninstall dev.rs_pass.desktop >/dev/null 2>&1 || true
+check_target
+adb -s "$serial" install app/build/outputs/apk/universal/debug/app-universal-debug.apk
+check_target
+./gradlew --console=plain :rs-pass-e2e:connectedDebugAndroidTest

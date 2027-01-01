@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE description="Check browser versions, packaging paths and deploy key rotation with synthetic inputs"
+set -euo pipefail
+exec node --test --test-concurrency=1 mise-tasks/{extension,preview,apple}/tests/*.test.mjs

@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Installs the aarch64 debug build of mobile:ios:device on the connected iPhone or IOS_DEVICE (devicectl name or id)"
+#MISE hide=true
+#MISE extends="xcode"
+set -euo pipefail
+dev=${IOS_DEVICE:-}
+if [ -z "$dev" ]; then
+  json=$(mktemp)
+  xcrun devicectl list devices --quiet --json-output "$json"
+  dev=$(jq -r 'first(.result.devices[] | .hardwareProperties as $h
+    | select($h.platform == "iOS" and $h.reality != "simulated") | .identifier) // empty' "$json")
+  rm -f "$json"
+  [ -n "$dev" ] || { echo "no iPhone connected (xcrun devicectl list devices)" >&2; exit 1; }
+fi
+ipa="$MISE_PROJECT_ROOT/apps/desktop/src-tauri/gen/apple/build/arm64/rs-pass.ipa"
+out=$(mktemp -d)
+trap 'rm -rf "$out"' EXIT
+unzip -q "$ipa" -d "$out"
+xcrun devicectl device install app --device "$dev" "$out/Payload/rs-pass.app"

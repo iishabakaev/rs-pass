@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a vulnerability privately
+    url: https://github.com/iishabakaev/rs-pass/blob/main/SECURITY.md
+    about: Read the security policy before sharing any details.
+  - name: Help and troubleshooting
+    url: https://github.com/iishabakaev/rs-pass/blob/main/.github/SUPPORT.md
+    about: Find setup instructions, troubleshooting steps and error codes.

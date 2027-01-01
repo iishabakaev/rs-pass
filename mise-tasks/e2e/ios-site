@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="Serve the local Safari password and WebAuthn fixture at http://localhost:8765 without resetting the Simulator"
+set -euo pipefail
+exec node <<'JS'
+const fs = require("node:fs");
+const http = require("node:http");
+http.createServer((_, response) => {
+  response.setHeader("content-type", "text/html; charset=utf-8");
+  response.end(fs.readFileSync("native/ios-autofill/e2e/login.html"));
+}).listen(8765, "127.0.0.1", () => console.log("iOS AutoFill fixture: http://localhost:8765"));
+JS

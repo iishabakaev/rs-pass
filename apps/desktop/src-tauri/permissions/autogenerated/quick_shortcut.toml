@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-quick-shortcut"
+description = "Enables the quick_shortcut command without any pre-configured scope."
+commands.allow = ["quick_shortcut"]
+
+[[permission]]
+identifier = "deny-quick-shortcut"
+description = "Denies the quick_shortcut command without any pre-configured scope."
+commands.deny = ["quick_shortcut"]

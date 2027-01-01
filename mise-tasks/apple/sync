@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Installs Apple certificates and profiles from the match repo, read-only (any Mac, CI); developer_id also writes target/apple/tauri.signed.conf.json"
+#MISE tools={ruby="4.0.7"}
+#USAGE arg "[types]" default="development,appstore,developer_id" help="Comma-separated match types"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/apple/env.sh"
+match_password
+fastlane sync "types:$usage_types"

@@ -1,0 +1,8 @@
+@import "../../../ui/src/index.css" source(none);
+
+@source "../../../ui/src/components/ui";
+@source "../../entrypoints";
+@source "../../features";
+@source "../../lib";
+@source not "../../**/*.test.*";
+@source not "../../**/*.spec.*";

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-totp-setup-pending"
+description = "Enables the totp_setup_pending command without any pre-configured scope."
+commands.allow = ["totp_setup_pending"]
+
+[[permission]]
+identifier = "deny-totp-setup-pending"
+description = "Denies the totp_setup_pending command without any pre-configured scope."
+commands.deny = ["totp_setup_pending"]

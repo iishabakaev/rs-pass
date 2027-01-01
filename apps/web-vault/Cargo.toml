@@ -1,0 +1,34 @@
+[package]
+name = "rs-pass-web-vault"
+description = "Browser-local decryption and verification of the rs-pass shared vault"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[package.metadata.cargo-shear]
+# Select JavaScript randomness for crypto and model on the browser target.
+ignored = ["getrandom", "uuid"]
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+base64ct.workspace = true
+minicbor.workspace = true
+rs-pass-crypto.workspace = true
+rs-pass-model.workspace = true
+rs-pass-sync-proto.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+wasm-bindgen.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom = { workspace = true, features = ["wasm_js"] }
+uuid = { workspace = true, features = ["js"] }
+
+[lints]
+workspace = true

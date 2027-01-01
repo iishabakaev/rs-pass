@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+#MISE description="Regenerates every app, extension and favicon icon from assets/brand/*.svg, incl. the generated iOS/Android projects (docs/tech/brand.md)"
+#MISE sources=["assets/brand/*"]
+#MISE outputs=["apps/desktop/src-tauri/icons/icon.icns", "extension/public/icon/128x128.png"]
+#MISE tools={oxipng="9.1.5"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+brand=assets/brand
+tauri=apps/desktop/src-tauri
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+# Desktop (macOS .icns, Windows .ico and Store logos, Linux PNGs): rounded square on the macOS grid.
+cargo tauri icon "$brand/icon.svg" -o "$tmp/desktop"
+cp "$tmp"/desktop/*.png "$tmp"/desktop/icon.icns "$tmp"/desktop/icon.ico "$tauri/icons/"
+
+# iOS (full-bleed, opaque) and Android (adaptive layers + monochrome) from mobile.json.
+cargo tauri icon "$brand/mobile.json" -o "$tmp/mobile"
+rm -rf "$tauri/icons/ios" "$tauri/icons/android"
+cp -R "$tmp/mobile/ios" "$tmp/mobile/android" "$tauri/icons/"
+# The generated Xcode/Gradle projects keep their own copies; `cargo tauri ios|android init`
+# resets them to Tauri's defaults, so this task re-applies the set.
+cp "$tauri"/icons/ios/*.png "$tauri/gen/apple/Assets.xcassets/AppIcon.appiconset/"
+res=$tauri/gen/android/app/src/main/res
+rm -rf "$res"/mipmap-* "$res/drawable/ic_launcher_background.xml" "$res/drawable-v24/ic_launcher_foreground.xml"
+cp -R "$tauri"/icons/android/mipmap-* "$res/"
+find "$res" -type d -empty -delete
+
+# Menu bar (macOS template image): tray-icon draws it 18 pt high, so 18 pt @2x.
+cargo tauri icon "$brand/glyph.svg" -p 36 -o "$tmp/tray"
+cp "$tmp/tray/36x36.png" "$tauri/icons/tray.png"
+
+# Browser extension: manifest icons (WXT discovers public/icon/<size>x<size>.png) and the
+# grayscale Safari toolbar icon.
+rm -rf extension/public/icon extension/public/toolbar
+cargo tauri icon "$brand/tile.svg" -p 16,32,48,96,128 -o extension/public/icon
+cargo tauri icon "$brand/glyph.svg" -p 16,19,32,38 -o extension/public/toolbar
+
+# Safari containing app, UI favicon.
+cp "$tauri/icons/icon.icns" native/safari-extension/App/AppIcon.icns
+mkdir -p ui/public
+cp "$brand/tile.svg" ui/public/favicon.svg
+
+# Lossless; also drops the alpha channel of opaque images (App Store rejects it on iOS icons).
+# tray.png stays RGBA: `tauri::include_image!` accepts nothing else.
+find "$tauri/icons" "$tauri/gen/apple/Assets.xcassets" "$res" extension/public/icon extension/public/toolbar \
+  -name '*.png' ! -name tray.png -print0 | xargs -0 oxipng -q -o 4 --strip safe

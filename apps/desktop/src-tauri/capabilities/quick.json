@@ -1,0 +1,32 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "quick",
+  "description": "Quick Access window: unlock, list, index-tier details and copy items, hide itself. No item reveal or changes.",
+  "windows": ["quick"],
+  "platforms": ["macOS", "windows", "linux"],
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "core:window:allow-start-dragging",
+    "allow-vault-status",
+    "allow-vault-unlock",
+    "allow-vault-reauth",
+    "allow-vault-lock",
+    "allow-vault-activity",
+    "allow-biometric-status",
+    "allow-biometric-unlock",
+    "allow-hardware-key-status",
+    "allow-hardware-key-unlock",
+    "allow-settings-get",
+    "allow-app-set-locale",
+    "allow-autofill-info",
+    "allow-item-list",
+    "allow-item-search",
+    "allow-item-copy",
+    "allow-clipboard-copy",
+    "allow-quick-detail",
+    "allow-quick-hide",
+    "allow-quick-is-presented",
+    "allow-quick-open-main"
+  ]
+}

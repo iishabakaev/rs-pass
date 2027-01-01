@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Android SDK packages (platform 36, build-tools, NDK; emulator + system image of the host ABI unless ANDROID_SDK_NO_EMULATOR=1) and the rs-pass AVD"
+#MISE extends="android"
+#MISE env={ABI="{{ arch(arm64='arm64-v8a', x64='x86_64') }}"}
+# cmdline-tools 23 replaced `sdkmanager` with `android sdk`, which pins every package as
+# `<path>@<version>`.
+set -euo pipefail
+android --no-metrics sdk install platform-tools@37.0.1 platforms/android-36@2.0.0 \
+  build-tools/36.1.0@36.1.0 ndk/29.0.14206865@29.0.14206865
+[ -n "${ANDROID_SDK_NO_EMULATOR:-}" ] && exit 0
+# Emulator image of the host ABI (ABI): arm64 on Apple Silicon, x86_64 (KVM) on Linux CI.
+android --no-metrics sdk install emulator@37.2.12 "system-images/android-36/google_apis/$ABI@7.0.0"
+if ! avdmanager list avd -c | grep -qx rs-pass; then
+  echo no | avdmanager create avd -n rs-pass -k "system-images;android-36;google_apis;$ABI" -d pixel_7
+fi

@@ -1,0 +1,53 @@
+[package]
+name = "rs-pass-import-export"
+description = "rs-pass import (Bitwarden, KeePass, 1Password, browser CSV, CXF) and export (CSV, CXF, encrypted native)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+test-util = ["rs-pass-crypto/test-util"]
+
+[dependencies]
+argon2.workspace = true
+base64ct.workspace = true
+getrandom.workspace = true
+hex.workspace = true
+hmac.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+credential-exchange-format.workspace = true
+csv.workspace = true
+ed25519-dalek = { workspace = true, features = ["pkcs8"] }
+jiff.workspace = true
+keepass.workspace = true
+minicbor.workspace = true
+p256.workspace = true
+p384.workspace = true
+p521.workspace = true
+quick-xml.workspace = true
+rs-pass-crypto.workspace = true
+rs-pass-model.workspace = true
+rs-pass-otp.workspace = true
+sec1.workspace = true
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ssh-key = { workspace = true, features = ["p256", "p384", "p521"] }
+thiserror.workspace = true
+tracing.workspace = true
+url.workspace = true
+zeroize.workspace = true
+zip.workspace = true
+
+[dev-dependencies]
+keepass = { workspace = true, features = ["save_kdbx4"] }
+proptest.workspace = true
+rs-pass-crypto = { workspace = true, features = ["test-util"] }
+rs-pass-passkey.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

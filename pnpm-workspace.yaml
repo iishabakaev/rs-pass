@@ -1,0 +1,37 @@
+packages:
+  - ui
+  - ui/e2e
+  - extension
+  - apps/desktop/e2e
+
+minimumReleaseAge: 1440
+savePrefix: ""
+
+# Versions shared by ui and extension: `"<name>": "catalog:"` in both package.json files.
+catalog:
+  "@base-ui/react": 1.9.0
+  "@lingui/cli": 6.10.0
+  "@lingui/conf": 6.10.0
+  "@lingui/core": 6.10.0
+  "@lingui/react": 6.10.0
+  "@lingui/vite-plugin": 6.10.0
+  "@tailwindcss/vite": 4.3.3
+  "@tanstack/react-query": 5.104.4
+  "@types/react": 19.3.0
+  "@types/react-dom": 19.3.0
+  "class-variance-authority": 0.7.1
+  "cn": 0.5.0
+  "jsdom": 30.1.3
+  "license-checker-rseidelsohn": 5.0.1
+  "react": 19.3.1
+  "react-dom": 19.3.1
+  "tailwindcss": 4.3.3
+  "typescript": 7.0.2
+  "vite": 8.3.4
+  "vitest": 5.0.5
+
+# Install scripts not needed: drivers come from tauri-driver/Playwright, esbuild ships per-platform packages.
+allowBuilds:
+  edgedriver: false
+  esbuild: false
+  geckodriver: false

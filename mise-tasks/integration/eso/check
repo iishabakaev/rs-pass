@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Test the native provider against ESO registration and local services"
+#MISE depends=["integration:eso:prepare"]
+#MISE tools={go="1.27.5"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT/target/eso-rspass"
+export GOWORK=off GOTOOLCHAIN=local
+grep -q 'rsPass:' config/crds/bases/external-secrets.io_secretstores.yaml
+grep -q 'rsPass:' config/crds/bases/external-secrets.io_clustersecretstores.yaml
+exec go test -mod=mod -tags rspass ./pkg/register github.com/external-secrets/external-secrets/providers/v1/rspass

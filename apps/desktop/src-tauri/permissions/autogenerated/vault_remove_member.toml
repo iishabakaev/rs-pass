@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vault-remove-member"
+description = "Enables the vault_remove_member command without any pre-configured scope."
+commands.allow = ["vault_remove_member"]
+
+[[permission]]
+identifier = "deny-vault-remove-member"
+description = "Denies the vault_remove_member command without any pre-configured scope."
+commands.deny = ["vault_remove_member"]

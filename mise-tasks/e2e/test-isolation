@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE description="Check mobile device selection and Docker inputs using local fixtures and stub commands"
+set -euo pipefail
+exec node --test --test-concurrency=1 mise-tasks/e2e/tests/*.test.mjs

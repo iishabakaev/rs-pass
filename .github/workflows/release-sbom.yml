@@ -1,0 +1,47 @@
+name: Release SBOMs
+on:
+  workflow_call:
+    outputs:
+      hashes:
+        description: Digest of the package and target checksums
+        value: ${{ jobs.sbom.outputs.hashes }}
+    inputs:
+      plan:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sbom:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      hashes: ${{ steps.checksums.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mise-tools: rust node cargo-binstall
+          tauri-libs: "false"
+          pnpm: "false"
+          rust-cache: "false"
+      - id: sbom
+        env:
+          RELEASE_PLAN: ${{ inputs.plan }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: mise run release:sbom
+      - id: checksums
+        shell: bash
+        run: |
+          digest=$(cd target/distrib && export LC_ALL=C && sha256sum -- *.cdx.xml | sha256sum | cut -d' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: artifacts-release-sbom
+          path: ${{ steps.sbom.outputs.paths }}
+          if-no-files-found: error
+          overwrite: true

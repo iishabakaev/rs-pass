@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vault-join-shared-icloud"
+description = "Enables the vault_join_shared_icloud command without any pre-configured scope."
+commands.allow = ["vault_join_shared_icloud"]
+
+[[permission]]
+identifier = "deny-vault-join-shared-icloud"
+description = "Denies the vault_join_shared_icloud command without any pre-configured scope."
+commands.deny = ["vault_join_shared_icloud"]

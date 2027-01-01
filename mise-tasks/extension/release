@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE extends="xcode"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/extension/safari/release.sh"
+[[ $version == "$RS_PASS_VERSION" ]]
+test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+work=$(mktemp -d "$RUNNER_TEMP/browser-build.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+
+resources=rs-pass.app/Contents/Resources/extension
+tar -xzf target/browser-desktop/rs-pass.app.tar.gz -C "$work" \
+  "rs-pass.app/$host_path" "$resources/chrome" "$resources/firefox/rs-pass.xpi"
+regular_tree "$work"
+host="$work/rs-pass.app/$host_path"
+check_universal "$host"
+test -s target/browser-firefox/rs-pass.xpi
+cmp target/browser-firefox/rs-pass.xpi "$work/$resources/firefox/rs-pass.xpi"
+
+chrome="$work/$resources/chrome"
+jq -e --arg version "$version" --slurpfile firefox target/browser-firefox/manifest.json '
+  .manifest_version == 3 and (.version_name // .version) == $version and
+  .version == $firefox[0].version and (.key | length > 0) and
+  (.permissions | contains(["nativeMessaging"])) and .background.service_worker == "background.js"
+' "$chrome/manifest.json" >/dev/null
+test -s "$chrome/background.js"
+test -s "$chrome/popup.html"
+(cd "$chrome" && zip -q -X -r "$work/rs-pass-chromium.zip" .)
+unzip -q "$work/rs-pass-chromium.zip" -d "$work/check"
+diff -r "$chrome" "$work/check"
+
+# The separate signing job re-signs the desktop host for sandbox inheritance.
+RS_PASS_SAFARI_IOS=0 pnpm --filter @rs-pass/extension build:safari
+(cd native/safari-extension && RS_PASS_TEAM_ID="" RS_PASS_SIGN_IDENTITY="" xcodegen generate --quiet)
+xcodebuild -quiet -project native/safari-extension/RsPassSafari.xcodeproj \
+  -scheme "rs-pass for Safari" -configuration Release -destination "generic/platform=macOS" \
+  -derivedDataPath "$work/build" CODE_SIGNING_ALLOWED=NO ONLY_ACTIVE_ARCH=NO "ARCHS=arm64 x86_64" \
+  MARKETING_VERSION="${version%%-*}" CURRENT_PROJECT_VERSION="$GITHUB_RUN_NUMBER.$GITHUB_RUN_ATTEMPT" \
+  RS_PASS_SAFARI_WEB="$MISE_PROJECT_ROOT/extension/.output/safari-mv3" RS_PASS_NATIVE_HOST="$host" build
+products="$work/build/Build/Products/Release"
+regular_tree "$products/$app_name"
+check_safari "$products"
+cmp "$host" "$products/$app_name/$plugin/$host_path"
+mkdir "$output"
+tar -czf "$output/safari-input.tar.gz" -C "$products" "$app_name"
+mv "$work/rs-pass-chromium.zip" "$output/"

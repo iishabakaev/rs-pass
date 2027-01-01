@@ -1,0 +1,17 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканировать QR-коды для настройки одноразовых паролей и сопряжения устройств rs-pass."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

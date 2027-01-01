@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rs-pass — Open-source offline password manager</title>
+  <meta name="description" content="Keep passwords, cards and notes in an encrypted vault on your device with rs-pass. Sync directly, through a shared folder or via your own server.">
+  <link rel="canonical" href="https://iishabakaev.github.io/rs-pass/">
+  <link rel="alternate" hreflang="en" href="https://iishabakaev.github.io/rs-pass/">
+  <link rel="alternate" hreflang="ru" href="https://iishabakaev.github.io/rs-pass/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://iishabakaev.github.io/rs-pass/">
+  <link rel="icon" type="image/png" sizes="180x180" href="/rs-pass/icon.png">
+  <link rel="icon" type="image/svg+xml" href="/rs-pass/tile.svg">
+  <link rel="apple-touch-icon" href="/rs-pass/icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rs-pass">
+  <meta property="og:url" content="https://iishabakaev.github.io/rs-pass/">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="rs-pass — Open-source offline password manager">
+  <meta property="og:description" content="Keep passwords, cards and notes in an encrypted vault on your device with rs-pass. Sync directly, through a shared folder or via your own server.">
+  <meta property="og:image" content="https://iishabakaev.github.io/rs-pass/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Orange shield icon and rs-pass wordmark">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="rs-pass — Open-source offline password manager">
+  <meta name="twitter:description" content="Keep passwords, cards and notes in an encrypted vault on your device with rs-pass. Sync directly, through a shared folder or via your own server.">
+  <meta name="twitter:image" content="https://iishabakaev.github.io/rs-pass/social.png">
+  <meta name="twitter:image:alt" content="Orange shield icon and rs-pass wordmark">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": "https://iishabakaev.github.io/rs-pass/#source",
+    "name": "rs-pass",
+    "codeRepository": "https://github.com/iishabakaev/rs-pass",
+    "license": "https://github.com/iishabakaev/rs-pass/blob/main/LICENSE",
+    "targetProduct": {
+      "@type": "SoftwareApplication",
+      "@id": "https://iishabakaev.github.io/rs-pass/#app",
+      "name": "rs-pass",
+      "url": "https://iishabakaev.github.io/rs-pass/",
+      "description": "Keep passwords, cards and notes in an encrypted vault on your device with rs-pass. Sync directly, through a shared folder or via your own server.",
+      "applicationCategory": "SecurityApplication",
+      "license": "https://github.com/iishabakaev/rs-pass/blob/main/LICENSE",
+      "isAccessibleForFree": true,
+      "image": "https://iishabakaev.github.io/rs-pass/social.png"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./preview.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <a class="brand" href="#top"><img src="./tile.svg" width="36" height="36" alt="">rs-pass</a>
+  <nav>
+    <a href="#download">Install</a>
+    <a href="#sync">Sync</a>
+    <a href="#security">Security</a>
+    <a class="guide" href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/README.md">User guide</a>
+    <a href="https://github.com/iishabakaev/rs-pass/blob/main/.github/SUPPORT.md">Help</a>
+    <a lang="ru" hreflang="ru" href="./ru/">Русский</a>
+    <a class="github" href="https://github.com/iishabakaev/rs-pass">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <div class="hero">
+    <div class="intro">
+      <strong>Open-source password manager</strong>
+      <h1>Your passwords, <em>offline.</em></h1>
+      <p>Generate passwords and autofill logins without a cloud account. Your device keeps logins, cards and notes in an encrypted vault.</p>
+      <div class="systems">
+        <span><svg aria-hidden="true"><use href="./icons.svg#desktop"></use></svg>macOS · Windows · Linux</span>
+        <span><svg aria-hidden="true"><use href="./icons.svg#phone"></use></svg>Android · iOS (testing only)</span>
+      </div>
+      <div class="actions">
+        <a href="https://github.com/iishabakaev/rs-pass/releases"><svg aria-hidden="true"><use href="./icons.svg#download"></use></svg>Download on GitHub</a>
+        <a href="#download">Which file? <span aria-hidden="true">↓</span></a>
+      </div>
+      <small><b>Pre-release, no independent security audit yet.</b> Packages vary by version. Keep a separate copy of important passwords.</small>
+    </div>
+    <figure>
+      <div class="window">
+        <div class="list" role="group" aria-labelledby="sample">
+          <b><img src="./tile.svg" width="24" height="24" alt="">Personal</b>
+          <button hidden type="button" aria-pressed="true" aria-controls="record-mail">
+            <i><svg aria-hidden="true"><use href="./icons.svg#mail"></use></svg></i><span>Orbit Mail<small>sam@orbit.example</small></span>
+          </button>
+          <button hidden type="button" aria-pressed="false" aria-controls="record-note">
+            <i><svg aria-hidden="true"><use href="./icons.svg#note"></use></svg></i><span>Pine Studio<small>Studio booking</small></span>
+          </button>
+          <button hidden type="button" aria-pressed="false" aria-controls="record-wifi">
+            <i><svg aria-hidden="true"><use href="./icons.svg#wifi"></use></svg></i><span>Summit<small>Summit-Guest</small></span>
+          </button>
+          <button hidden type="button" aria-pressed="false" aria-controls="record-card">
+            <i><svg aria-hidden="true"><use href="./icons.svg#card"></use></svg></i><span>Tidal<small>•••• 0042</small></span>
+          </button>
+        </div>
+        <div class="detail" aria-live="polite" aria-atomic="true">
+          <article id="record-mail">
+            <div><i><svg aria-hidden="true"><use href="./icons.svg#mail"></use></svg></i><h2><small>Login</small>Orbit Mail</h2></div>
+            <dl>
+              <dt>Username</dt><dd>sam@<wbr>orbit.example</dd>
+              <dt>Password</dt><dd>••••••••••••••</dd>
+              <dt>Website</dt><dd>mail.<wbr>orbit.example</dd>
+            </dl>
+          </article>
+          <article id="record-note" hidden>
+            <div><i><svg aria-hidden="true"><use href="./icons.svg#note"></use></svg></i><h2><small>Secure note</small>Pine Studio</h2></div>
+            <dl>
+              <dt>Room</dt><dd>North loft</dd>
+              <dt>Notes</dt><dd>Bring the tripod. Pick up the key at reception.</dd>
+            </dl>
+          </article>
+          <article id="record-wifi" hidden>
+            <div><i><svg aria-hidden="true"><use href="./icons.svg#wifi"></use></svg></i><h2><small>Wi-Fi network</small>Summit</h2></div>
+            <dl>
+              <dt>Network name</dt><dd>Summit-Guest</dd>
+              <dt>Password</dt><dd>••••••••••••</dd>
+              <dt>Security</dt><dd>WPA2</dd>
+            </dl>
+          </article>
+          <article id="record-card" hidden>
+            <div><i><svg aria-hidden="true"><use href="./icons.svg#card"></use></svg></i><h2><small>Card</small>Tidal</h2></div>
+            <dl>
+              <dt>Cardholder</dt><dd>SAM SAMPLE</dd>
+              <dt>Card number</dt><dd>•••• •••• •••• 0042</dd>
+              <dt>Expires</dt><dd>08 / 30</dd>
+            </dl>
+          </article>
+        </div>
+      </div>
+      <figcaption id="sample">Sample vault<span hidden> · Select an item to explore</span></figcaption>
+    </figure>
+  </div>
+  <section id="download" tabindex="-1">
+    <div>
+      <strong>01 / Installation</strong>
+      <h2>Choose a <em>package.</em></h2>
+      <p>Choose a version on <a href="https://github.com/iishabakaev/rs-pass/releases">GitHub Releases</a>. Find your platform in the download menu or expand <b>Assets</b>. Older releases may lack some packages. Archives marked <b>Source code</b> require a build.</p>
+      <p>Compare the file’s SHA-256 with its entry in <b>SHA256SUMS</b> from the same release. If the entry is missing or differs, stop. For older versions, follow the instructions at the matching tag.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/install.md">Installation and verification&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+    <div>
+      <dl class="packages">
+        <div><dt>macOS</dt><dd>Open the universal DMG (Apple silicon and Intel) and drag <span class="term">rs-pass</span> to Applications.</dd></div>
+        <div><dt>Windows</dt><dd>Run the MSI installer for x64 or ARM64.</dd></div>
+        <div><dt>Linux</dt><dd>AppImage, DEB (Debian, Ubuntu) or RPM (Fedora, openSUSE). Choose x64 or ARM64.</dd></div>
+        <div><dt>Android</dt><dd>One universal phone APK for 32-bit and 64-bit ARM and x86 devices. Release candidates (such as <code>-rc.1</code>) have no APKs for Android or Wear OS.</dd></div>
+        <div><dt>Wear OS</dt><dd>Separate watch APK. Generates passphrases only.</dd></div>
+        <div><dt>iOS / iPadOS</dt><dd>No GitHub installer for iPhone, iPad or Apple Watch. The app isn’t on the App Store yet. Testing requires a TestFlight invitation and an active build. The iPhone app includes the watch app.</dd></div>
+        <div><dt>CLI &amp; server</dt><dd>Choose the <code>rs-pass-cli</code> or <code>rs-pass-server</code> archive for macOS or Linux (x64 or ARM64), or Windows x64. <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/server.md#run">Run the server</a></dd></div>
+        <div><dt>Browsers</dt><dd>Unpack the Chromium ZIP, install the Mozilla-signed Firefox XPI or use the <span class="term">rs-pass for Safari</span> app on macOS. <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/browser-extension.md#setup">Pair the extension</a> with the running desktop app.</dd></div>
+      </dl>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass/releases">View downloads on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/install.md#from-source">Build from source&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+  <section id="sync" tabindex="-1">
+    <div>
+      <strong>02 / Sync</strong>
+      <h2>Connect your <em>devices.</em></h2>
+      <p>Sync is optional. Each device keeps a full copy of your vault. The development version on <code>main</code> lets you combine sync methods. In v0.1.0, choose one per vault.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/sync.md">Set up sync&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="methods">
+      <h3><svg aria-hidden="true"><use href="./icons.svg#devices"></use></svg>Direct connection</h3>
+      <p>Pair two devices while both are online. You can enable a relay if they can’t connect directly.</p>
+      <h3><svg aria-hidden="true"><use href="./icons.svg#folder"></use></svg>Shared folder</h3>
+      <p>Use a folder you already sync with iCloud Drive, Syncthing or Dropbox. Devices can connect at different times.</p>
+      <h3><svg aria-hidden="true"><use href="./icons.svg#server"></use></svg>Self-hosted server</h3>
+      <p>Run a relay for encrypted changes. Vault database mode adds read-only browser access. Both modes are free to self-host.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/server.md">Self-hosting guide&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section id="security" tabindex="-1">
+    <div>
+      <strong>03 / Security</strong>
+      <h2>What stays <em>private?</em></h2>
+      <p>Your device encrypts item contents, including titles, URLs and tags, before sync. The server or folder provider can still see metadata such as device names and public keys.</p>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/tech/threat-model.md">Threat model&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/privacy.md">App privacy&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div>
+      <h3>Start with a test vault</h3>
+      <p>Choose a master password you can remember. Nobody can reset it. Save the Emergency Kit offline for the Secret Key you’ll need on a new device. Add a fictional login to try autofill.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/first-run.md">Create your first vault&nbsp;<span aria-hidden="true">↗</span></a>
+      <h3>Found a vulnerability?</h3>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/SECURITY.md#report-a-vulnerability-privately">Report it privately&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section id="project">
+    <div>
+      <strong>04 / Project</strong>
+      <h2>Open <em>source.</em></h2>
+      <p>The apps, extensions, CLI and both self-hosted server modes are free. The project’s own code uses <a class="term" href="https://github.com/iishabakaev/rs-pass/blob/main/LICENSE">MPL-2.0</a>. Third-party components keep their own licenses. The closed-source managed service is separate.</p>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass">Source on GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/install.md#from-source">Build from source&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div>
+      <h3>Help improve rs-pass</h3>
+      <p>Test an import, clarify the instructions or contribute a fix. For bug reports, include steps to reproduce the issue with fictional data.</p>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/CONTRIBUTING.md">How to contribute&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/.github/SUPPORT.md">Get help&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <a href="#top">Back to top <span aria-hidden="true">↑</span></a>
+  <a href="#download">Installation</a>
+  <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/README.md">User guide&nbsp;<span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/README.md">Documentation&nbsp;<span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/iishabakaev/rs-pass">GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</footer>
+</body>
+</html>

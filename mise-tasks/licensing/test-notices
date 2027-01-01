@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE description="Check offline notices and package recipes with synthetic binaries"
+set -euo pipefail
+exec node --test mise-tasks/licensing/notices.test.mjs

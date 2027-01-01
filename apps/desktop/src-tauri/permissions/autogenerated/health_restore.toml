@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-health-restore"
+description = "Enables the health_restore command without any pre-configured scope."
+commands.allow = ["health_restore"]
+
+[[permission]]
+identifier = "deny-health-restore"
+description = "Denies the health_restore command without any pre-configured scope."
+commands.deny = ["health_restore"]

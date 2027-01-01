@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MPL-2.0
+
+.rs-pass-connect-exec:
+  variables:
+    RS_PASS_SOURCE_DIR: "$CI_PROJECT_DIR"
+  script:
+    - node "${RS_PASS_SOURCE_DIR:?Set RS_PASS_SOURCE_DIR}/.gitlab/ci/connect-exec/index.mjs"
+
+.rs-pass-connect-exec-windows:
+  extends: .rs-pass-connect-exec
+  script:
+    - node "$env:RS_PASS_SOURCE_DIR/.gitlab/ci/connect-exec/index.mjs"

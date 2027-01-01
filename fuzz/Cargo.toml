@@ -1,0 +1,155 @@
+[package]
+name = "rs-pass-fuzz"
+version = "0.0.0"
+edition = "2024"
+license = "MPL-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+# Own workspace: needs nightly + cargo-fuzz to run, kept out of the main gates.
+[workspace]
+exclude = ["vendor/libfuzzer-sys"]
+
+[dependencies]
+libfuzzer-sys = { version = "=0.4.13-rs-pass.1", path = "vendor/libfuzzer-sys" }
+rs-pass-import-export = { path = "../crates/import-export", features = ["test-util"] }
+rs-pass-crypto = { path = "../crates/crypto" }
+rs-pass-model = { path = "../crates/model" }
+rs-pass-passkey = { path = "../crates/passkey" }
+rs-pass-ssh-agent = { path = "../crates/ssh-agent" }
+ssh-key = { version = "0.7.1", features = ["ed25519"] }
+rs-pass-sync-proto = { path = "../crates/sync-proto" }
+rs-pass-devsecrets = { path = "../crates/devsecrets" }
+rs-pass-bridge = { path = "../crates/bridge", default-features = false }
+rs-pass-otp = { path = "../crates/otp" }
+serde_json = "1.0.157"
+zeroize = "1.9.1"
+secrecy = "0.10.3"
+
+[[bin]]
+name = "ansible_vault"
+path = "fuzz_targets/ansible_vault.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_bitwarden_json"
+path = "fuzz_targets/import_bitwarden_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_cxf"
+path = "fuzz_targets/import_cxf.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_csv"
+path = "fuzz_targets/import_csv.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_kdbx"
+path = "fuzz_targets/import_kdbx.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_onepux"
+path = "fuzz_targets/import_onepux.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_native"
+path = "fuzz_targets/import_native.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "known_hosts"
+path = "fuzz_targets/known_hosts.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "detect"
+path = "fuzz_targets/detect.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sync_log"
+path = "fuzz_targets/sync_log.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "devsecrets_parse"
+path = "fuzz_targets/devsecrets_parse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "passkey_options"
+path = "fuzz_targets/passkey_options.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "server_requests"
+path = "fuzz_targets/server_requests.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "import_native_payload"
+path = "fuzz_targets/import_native_payload.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "ssh_keys"
+path = "fuzz_targets/ssh_keys.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "bridge_request"
+path = "fuzz_targets/bridge_request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "otp_uri"
+path = "fuzz_targets/otp_uri.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "agent_template"
+path = "fuzz_targets/agent_template.rs"
+test = false
+doc = false
+bench = false

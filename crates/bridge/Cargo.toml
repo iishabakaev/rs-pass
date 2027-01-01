@@ -1,0 +1,38 @@
+[package]
+name = "rs-pass-bridge"
+description = "rs-pass browser extension bridge protocol: messages, framing, handshake, local socket"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["socket"]
+# Local socket location, listener and client (`interprocess`).
+socket = ["dep:interprocess"]
+# Native messaging host manifests (files; Windows registry keys).
+manifests = ["dep:windows-registry"]
+
+[dependencies]
+base64ct.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+interprocess = { workspace = true, optional = true }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-registry = { workspace = true, optional = true }
+
+[dev-dependencies]
+proptest.workspace = true
+tempfile.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

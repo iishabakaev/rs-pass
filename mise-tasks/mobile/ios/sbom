@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="CycloneDX SBOMs of the iOS app and AutoFill extension (static libraries carry no cargo-auditable data) into target/sbom/ios"
+#MISE sources=["Cargo.lock"]
+#MISE outputs=["target/sbom/ios/*.cdx.json"]
+#MISE tools={"cargo:cargo-cyclonedx"="0.5.9"}
+set -euo pipefail
+# cargo-cyclonedx writes one file per workspace member: keep the two iOS ones, drop the rest.
+name="rs-pass-ios-sbom-$$"
+cargo cyclonedx -q --format json --target aarch64-apple-ios --override-filename "$name"
+out=target/sbom/ios
+mkdir -p "$out"
+mv "apps/desktop/src-tauri/$name.json" "$out/rs-pass-desktop.cdx.json"
+mv "crates/ffi/$name.json" "$out/rs-pass-ffi.cdx.json"
+# Pruned, not filtered: a cargo build running next to this task (mise runs dependencies in
+# parallel) removes files under target/ while find walks it.
+find . \( -name target -o -name node_modules -o -name .git -o -name hosted \) -prune -o \
+  -name "$name.json" -exec rm -f {} +
+echo "$out/rs-pass-desktop.cdx.json $out/rs-pass-ffi.cdx.json"

@@ -1,0 +1,7 @@
+[bindings.kotlin]
+package_name = "dev.rs_pass.ffi"
+# Android links this crate into the Tauri app library (docs/tech/mobile.md § Autofill providers).
+cdylib_name = "rs_pass_desktop"
+
+[bindings.swift]
+module_name = "RsPassFfi"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Compare the task reference with the current mise tasks"
+set -euo pipefail
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+reference="$MISE_PROJECT_ROOT/docs/tech/tasks.md"
+cp "$reference" "$scratch/tasks.md"
+mise generate task-docs --inject --output "$scratch/tasks.md"
+git diff --no-index --ignore-cr-at-eol --exit-code -- "$reference" "$scratch/tasks.md"

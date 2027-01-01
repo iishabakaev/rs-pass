@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-extension-show-folder"
+description = "Enables the extension_show_folder command without any pre-configured scope."
+commands.allow = ["extension_show_folder"]
+
+[[permission]]
+identifier = "deny-extension-show-folder"
+description = "Denies the extension_show_folder command without any pre-configured scope."
+commands.deny = ["extension_show_folder"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-emergency-kit"
+description = "Enables the account_emergency_kit command without any pre-configured scope."
+commands.allow = ["account_emergency_kit"]
+
+[[permission]]
+identifier = "deny-account-emergency-kit"
+description = "Denies the account_emergency_kit command without any pre-configured scope."
+commands.deny = ["account_emergency_kit"]

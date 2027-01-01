@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Build the Rust cdylib and C header for the native Go relay SDK"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+target_dir="${CARGO_TARGET_DIR:-target}"
+case "$(uname -s)" in
+  Darwin) lib=librs_pass_service_ffi.dylib ;;
+  Linux) lib=librs_pass_service_ffi.so ;;
+  *) printf 'Native Go build supports Linux and macOS\n' >&2; exit 1 ;;
+esac
+cargo auditable build --locked --release -p rs-pass-service-ffi
+out="$PWD/target/go-direct"
+mkdir -p "$out"
+cp "$target_dir/release/$lib" "$out/$lib"
+cargo run -q --locked -p rs-pass-ffi --features bindgen --bin uniffi-bindgen -- generate \
+  --library "$out/$lib" --language swift --no-format --out-dir "$out"

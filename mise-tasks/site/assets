@@ -1,0 +1,33 @@
+#!/usr/bin/env node
+//MISE description="Render the static site icons and social card from the brand tile with Playwright Chromium"
+//MISE sources=["assets/brand/tile.svg", "apps/site/graphics.html", "mise-tasks/site/assets"]
+//MISE outputs=["apps/site/public/tile.svg", "apps/site/public/icon.png", "apps/site/public/social.png"]
+import fs from "node:fs";
+import { createRequire } from "node:module";
+
+const ui = createRequire(new URL("../../ui/e2e/package.json", import.meta.url));
+const { chromium } = ui("@playwright/test");
+const tile = fs.readFileSync("assets/brand/tile.svg");
+const layout = "http://127.0.0.1/apps/site/graphics.html";
+const browser = await chromium.launch({ executablePath: process.argv[2] });
+try {
+  const page = await browser.newPage({ javaScriptEnabled: false, viewport: { width: 1200, height: 630 } });
+  await page.route("**/*", route => {
+    const url = route.request().url();
+    if (url === layout) return route.fulfill({ path: "apps/site/graphics.html" });
+    if (url === "http://127.0.0.1/assets/brand/tile.svg") {
+      return route.fulfill({ contentType: "image/svg+xml", body: tile });
+    }
+    return route.abort();
+  });
+  await page.goto(layout);
+  await page.evaluate(() => document.images[0].decode());
+  const social = await page.screenshot();
+  await page.setViewportSize({ width: 180, height: 180 });
+  const icon = await page.screenshot();
+  fs.writeFileSync("apps/site/public/tile.svg", tile);
+  fs.writeFileSync("apps/site/public/icon.png", icon);
+  fs.writeFileSync("apps/site/public/social.png", social);
+} finally {
+  await browser.close();
+}

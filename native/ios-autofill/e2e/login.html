@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>E2E login</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 1rem; max-width: 40rem; }
+  button, input { min-height: 44px; font: inherit; }
+  section button { display: block; margin: .5rem 0; }
+  pre, p { white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+  <form method="post" action="/">
+    <label for="username">Username</label>
+    <input id="username" name="username" type="text" autocomplete="username">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password">
+    <button type="submit">Sign in</button>
+  </form>
+  <section aria-label="Passkey test">
+    <h1>Local passkey test</h1>
+    <p>Use the login's Username above, then choose rs-pass in the system sheet.
+      Only the public registration stays in this tab; no server account is created.</p>
+    <button id="create" type="button">Create passkey</button>
+    <button id="assert" type="button" disabled>Sign in with passkey</button>
+    <button id="exclude" type="button" disabled>Create with excluded credential</button>
+    <button id="upgrade" type="button">Automatic passkey upgrade</button>
+    <button id="abort" type="button" disabled>Cancel pending request</button>
+    <button id="forget" type="button" disabled>Forget public registration</button>
+    <p id="registered">No public registration in this tab.</p>
+    <pre id="passkey-status" role="status" aria-live="polite">Loading WebAuthn…</pre>
+  </section>
+  <script type="module">
+    const status = document.querySelector("#passkey-status");
+    const buttons = Object.fromEntries(
+      ["create", "assert", "exclude", "upgrade", "abort", "forget"].map(
+        (id) => [id, document.getElementById(id)],
+      ),
+    );
+    const storageKey = "rs-pass-e2e-public-registration";
+    const submittedKey = "rs-pass-e2e-submitted-username";
+    const encoder = new TextEncoder();
+    let registered = JSON.parse(sessionStorage.getItem(storageKey) || "null");
+    let pending;
+    document.querySelector("form").addEventListener("submit", () => {
+      sessionStorage.setItem(submittedKey, document.querySelector("#username").value);
+    });
+
+    function require(condition, message) {
+      if (!condition) throw new Error(message);
+    }
+
+    function base64url(bytes) {
+      return btoa(String.fromCharCode(...new Uint8Array(bytes)))
+        .replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
+    }
+
+    function decode(value) {
+      return Uint8Array.from(atob(value.replaceAll("-", "+").replaceAll("_", "/")),
+        (character) => character.charCodeAt(0));
+    }
+
+    function equal(left, right) {
+      return base64url(left) === base64url(right);
+    }
+
+    function refresh() {
+      for (const id of ["create", "upgrade"]) buttons[id].disabled = !!pending;
+      for (const id of ["assert", "exclude", "forget"]) {
+        buttons[id].disabled = !!pending || !registered;
+      }
+      buttons.abort.disabled = !pending;
+      document.querySelector("#registered").textContent = registered
+        ? `Public registration for ${registered.username}: ${registered.id}`
+        : "No public registration in this tab.";
+    }
+
+    function show(result, detail = "") {
+      status.dataset.result = result;
+      status.textContent = detail ? `${result}\n${detail}` : result;
+    }
+
+    async function request(operation) {
+      pending = new AbortController();
+      refresh();
+      try {
+        await operation(pending.signal);
+      } catch (error) {
+        show(error.name === "AbortError" ? "Request aborted" : "Request failed",
+          `${error.name}: ${error.message}`);
+      } finally {
+        pending = undefined;
+        refresh();
+      }
+    }
+
+    async function verifyClientData(response, type, challenge) {
+      const data = JSON.parse(new TextDecoder().decode(response.clientDataJSON));
+      require(data.type === type, "Client data type differs");
+      require(data.challenge === base64url(challenge), "Challenge differs");
+      require(data.origin === location.origin && !data.crossOrigin, "Origin differs");
+    }
+
+    async function verifyAuthenticatorData(buffer, requirePresence) {
+      const data = new Uint8Array(buffer);
+      require(data.length >= 37, "Authenticator data is too short");
+      const rpHash = await crypto.subtle.digest("SHA-256", encoder.encode(location.hostname));
+      require(equal(data.slice(0, 32), rpHash), "RP ID hash differs");
+      if (requirePresence) {
+        require((data[32] & 5) === 5, "User presence or verification missing");
+      }
+      return new DataView(buffer).getUint32(33, false);
+    }
+
+    // WebAuthn ES256 signatures use DER; WebCrypto takes the two 32-byte integers.
+    function signatureBytes(buffer) {
+      const der = new Uint8Array(buffer);
+      require(der[0] === 0x30 && der[1] === der.length - 2, "Invalid signature sequence");
+      const result = new Uint8Array(64);
+      let offset = 2;
+      for (let part = 0; part < 2; part++) {
+        require(der[offset++] === 2, "Invalid signature integer");
+        const size = der[offset++];
+        require(size > 0 && size <= 33 && offset + size <= der.length,
+          "Invalid signature integer length");
+        let value = der.slice(offset, offset + size);
+        offset += size;
+        require((value[0] & 0x80) === 0, "Negative signature integer");
+        if (value[0] === 0 && value.length > 1) value = value.slice(1);
+        require(value.length <= 32, "Signature integer exceeds P-256");
+        result.set(value, part * 32 + 32 - value.length);
+      }
+      require(offset === der.length, "Trailing signature bytes");
+      return result;
+    }
+
+    async function create(signal, mode) {
+      const username = document.querySelector("#username").value.trim()
+        || (mode === "upgrade" && sessionStorage.getItem(submittedKey)) || "e2e-user";
+      const userHandle = encoder.encode(username);
+      require(userHandle.length <= 64, "Username must fit in a 64-byte user handle");
+      if (mode === "exclude") require(registered, "Create a passkey first");
+      if (mode === "upgrade") {
+        const capabilities = await PublicKeyCredential.getClientCapabilities?.();
+        require(capabilities?.conditionalCreate, "Conditional create unavailable in this browser");
+      }
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      const options = {
+        signal,
+        publicKey: {
+          challenge,
+          rp: { id: location.hostname, name: "rs-pass local E2E" },
+          user: { id: userHandle, name: username, displayName: username },
+          pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+          authenticatorSelection: {
+            residentKey: "required",
+            userVerification: mode === "upgrade" ? "preferred" : "required",
+          },
+          attestation: "none",
+          timeout: 60000,
+          excludeCredentials: mode === "exclude"
+            ? [{ type: "public-key", id: decode(registered.id) }] : [],
+        },
+      };
+      if (mode === "upgrade") options.mediation = "conditional";
+      show("Waiting for registration",
+        `Username: ${username}. Choose rs-pass; cancel the system sheet to test cancellation.`);
+      let credential;
+      try {
+        credential = await navigator.credentials.create(options);
+      } catch (error) {
+        if (mode === "exclude" && error.name === "InvalidStateError") {
+          show("Exclusion refused", "The original public registration is unchanged.");
+          return;
+        }
+        throw error;
+      }
+      require(mode !== "exclude", "Excluded credential was accepted unexpectedly");
+      require(credential?.type === "public-key", "No public-key credential returned");
+      const response = credential.response;
+      await verifyClientData(response, "webauthn.create", challenge);
+      require(response.getPublicKeyAlgorithm() === -7, "Public key is not ES256");
+      const publicKey = response.getPublicKey();
+      require(publicKey, "Browser did not return the public key");
+      const authData = response.getAuthenticatorData();
+      const count = await verifyAuthenticatorData(authData, mode !== "upgrade");
+      const bytes = new Uint8Array(authData);
+      require((bytes[32] & 0x40) !== 0 && bytes.length >= 55, "Attested credential data missing");
+      const idSize = new DataView(authData).getUint16(53, false);
+      require(equal(bytes.slice(55, 55 + idSize), credential.rawId), "Attested credential ID differs");
+      registered = {
+        id: base64url(credential.rawId), publicKey: base64url(publicKey),
+        userHandle: base64url(userHandle), username, count,
+      };
+      sessionStorage.setItem(storageKey, JSON.stringify(registered));
+      show(mode === "upgrade" ? "Conditional registration verified" : "Registration verified",
+        "Client data, RP ID, credential ID and ES256 public key checked. Sign in to verify its signature.");
+    }
+
+    async function assertCredential(signal) {
+      require(registered, "Create a passkey first");
+      const challenge = crypto.getRandomValues(new Uint8Array(32));
+      show("Waiting for assertion", "Choose the rs-pass passkey, then unlock.");
+      const credential = await navigator.credentials.get({
+        signal,
+        publicKey: {
+          challenge, rpId: location.hostname, userVerification: "required", timeout: 60000,
+          allowCredentials: [{ type: "public-key", id: decode(registered.id) }],
+        },
+      });
+      require(credential?.type === "public-key", "No public-key credential returned");
+      require(base64url(credential.rawId) === registered.id, "Credential ID differs");
+      const response = credential.response;
+      await verifyClientData(response, "webauthn.get", challenge);
+      const count = await verifyAuthenticatorData(response.authenticatorData, true);
+      require(!response.userHandle || base64url(response.userHandle) === registered.userHandle,
+        "User handle differs");
+      require((count === 0 && registered.count === 0) || count > registered.count,
+        "Signature counter did not advance");
+      const key = await crypto.subtle.importKey("spki", decode(registered.publicKey),
+        { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+      const hash = await crypto.subtle.digest("SHA-256", response.clientDataJSON);
+      const signed = new Uint8Array(response.authenticatorData.byteLength + hash.byteLength);
+      signed.set(new Uint8Array(response.authenticatorData));
+      signed.set(new Uint8Array(hash), response.authenticatorData.byteLength);
+      require(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key,
+        signatureBytes(response.signature), signed), "Assertion signature invalid");
+      registered.count = count;
+      sessionStorage.setItem(storageKey, JSON.stringify(registered));
+      show("Assertion verified", "ES256 signature, challenge, origin, RP ID, UV and credential ID checked.");
+    }
+
+    buttons.create.onclick = () => request((signal) => create(signal, "create"));
+    buttons.exclude.onclick = () => request((signal) => create(signal, "exclude"));
+    buttons.upgrade.onclick = () => request((signal) => create(signal, "upgrade"));
+    buttons.assert.onclick = () => request(assertCredential);
+    buttons.abort.onclick = () => pending?.abort();
+    buttons.forget.onclick = () => {
+      registered = null;
+      sessionStorage.removeItem(storageKey);
+      refresh();
+      show("Public registration forgotten", "The passkey in rs-pass has not been deleted.");
+    };
+    refresh();
+    if (window.isSecureContext && window.PublicKeyCredential && navigator.credentials) {
+      show("WebAuthn ready", `RP ID: ${location.hostname}; origin: ${location.origin}`);
+    } else {
+      for (const button of Object.values(buttons)) button.disabled = true;
+      show("WebAuthn unavailable", "Open http://localhost:8765 in Safari on the Simulator.");
+    }
+  </script>
+</body>
+</html>

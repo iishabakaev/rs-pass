@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vault-join-shared-server"
+description = "Enables the vault_join_shared_server command without any pre-configured scope."
+commands.allow = ["vault_join_shared_server"]
+
+[[permission]]
+identifier = "deny-vault-join-shared-server"
+description = "Denies the vault_join_shared_server command without any pre-configured scope."
+commands.deny = ["vault_join_shared_server"]

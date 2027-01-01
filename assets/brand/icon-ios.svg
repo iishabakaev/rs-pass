@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <title>rs-pass</title>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF8A3D"/><stop offset="1" stop-color="#E2550C"/></linearGradient></defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <g transform="translate(232 232) scale(5.6)">
+    <defs><path id="m" fill-rule="evenodd" d="M50 0C62 7 76 10 92 10V46C92 72 74 90 50 100C26 90 8 72 8 46V10C24 10 38 7 50 0ZM43 57.27A15 15 0 1 1 57 57.27L60.6 73Q61 76 58 76H42Q39 76 39.4 73Z"/><clipPath id="r"><rect x="50" width="50" height="100"/></clipPath></defs>
+    <use href="#m" fill="#fff"/><use href="#m" fill="#FFE1CC" clip-path="url(#r)"/>
+  </g>
+</svg>

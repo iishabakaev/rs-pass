@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-totp-transfer-hotp"
+description = "Enables the totp_transfer_hotp command without any pre-configured scope."
+commands.allow = ["totp_transfer_hotp"]
+
+[[permission]]
+identifier = "deny-totp-transfer-hotp"
+description = "Denies the totp_transfer_hotp command without any pre-configured scope."
+commands.deny = ["totp_transfer_hotp"]

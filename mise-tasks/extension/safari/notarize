@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#MISE hide=true
+set +x
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/extension/safari/release.sh"
+: "${ASC_KEY_P8:?Missing API key}" "${ASC_KEY_ID:?Missing key ID}" "${ASC_ISSUER_ID:?Missing issuer ID}"
+app="$output/$app_name"
+archive=rs-pass-safari-universal.zip
+umask 077
+work=$(mktemp -d "$RUNNER_TEMP/safari-notary.XXXXXX")
+trap 'rm -rf "$work"' EXIT
+trap 'exit 1' INT TERM HUP
+printf '%s\n' "$ASC_KEY_P8" > "$work/key.p8"
+unset ASC_KEY_P8
+ditto -c -k --keepParent "$app" "$work/submission.zip"
+if ! xcrun notarytool submit "$work/submission.zip" --wait --output-format json \
+  --key "$work/key.p8" --key-id "$ASC_KEY_ID" --issuer "$ASC_ISSUER_ID" \
+  > "$work/result.json" 2>/dev/null; then
+  echo "Safari notarization submission failed" >&2
+  exit 1
+fi
+rm "$work/key.p8"
+jq -se 'length == 1 and .[0].status == "Accepted"' "$work/result.json" >/dev/null || {
+  echo "Safari notarization was not accepted" >&2
+  exit 1
+}
+xcrun stapler staple "$app"
+# A ZIP cannot carry the ticket itself. Check a fresh copy from the final archive.
+ditto -c -k --keepParent "$app" "$work/$archive"
+ditto -x -k "$work/$archive" "$work/check"
+checked="$work/check/$app_name"
+check_safari "$work/check"
+xcrun stapler validate "$checked"
+codesign --verify --deep --strict --all-architectures "$checked"
+spctl --assess --type execute "$checked"
+mv "$work/$archive" "$output/$archive"

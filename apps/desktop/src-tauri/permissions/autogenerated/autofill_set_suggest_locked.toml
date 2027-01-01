@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-autofill-set-suggest-locked"
+description = "Enables the autofill_set_suggest_locked command without any pre-configured scope."
+commands.allow = ["autofill_set_suggest_locked"]
+
+[[permission]]
+identifier = "deny-autofill-set-suggest-locked"
+description = "Denies the autofill_set_suggest_locked command without any pre-configured scope."
+commands.deny = ["autofill_set_suggest_locked"]

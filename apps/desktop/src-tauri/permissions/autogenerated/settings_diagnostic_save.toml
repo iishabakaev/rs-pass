@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-settings-diagnostic-save"
+description = "Enables the settings_diagnostic_save command without any pre-configured scope."
+commands.allow = ["settings_diagnostic_save"]
+
+[[permission]]
+identifier = "deny-settings-diagnostic-save"
+description = "Denies the settings_diagnostic_save command without any pre-configured scope."
+commands.deny = ["settings_diagnostic_save"]

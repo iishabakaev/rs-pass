@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-extension-folder"
+description = "Enables the extension_folder command without any pre-configured scope."
+commands.allow = ["extension_folder"]
+
+[[permission]]
+identifier = "deny-extension-folder"
+description = "Denies the extension_folder command without any pre-configured scope."
+commands.deny = ["extension_folder"]

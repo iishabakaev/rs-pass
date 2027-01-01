@@ -1,0 +1,10 @@
+<resources>
+    <string name="passphrase">Парольная фраза</string>
+    <string name="word_count">Слов: %1$d</string>
+    <string name="fewer_words">Меньше слов</string>
+    <string name="more_words">Больше слов</string>
+    <string name="generate_passphrase">Создать фразу</string>
+    <string name="hide">Скрыть</string>
+    <string name="word_list_unavailable">Список слов недоступен</string>
+    <string name="about">О приложении</string>
+</resources>

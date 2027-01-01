@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+#MISE description="Check the release inputs, then sign and verify both APKs on the isolated signing runner"
+#MISE tools={java="temurin-21.0.12+8.0.LTS",android-sdk="23.0"}
+#MISE env={JAVA_TOOL_OPTIONS=""}
+set +x
+set -euo pipefail
+umask 077
+ulimit -c 0
+store=${ANDROID_KEYSTORE_BASE64:-}
+password=${ANDROID_KEYSTORE_PASSWORD:-}
+unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD
+mobile="$MISE_PROJECT_ROOT/mise-tasks/mobile"
+source "$mobile/android/apk.sh"
+release_version
+
+RUNNER_TEMP=$(cd "${RUNNER_TEMP:?}" && pwd -P)
+checkout=$(cd "$MISE_PROJECT_ROOT" && pwd -P)
+[[ "$RUNNER_TEMP/" != "$checkout/"* ]] || fail_release 'Expected a temporary directory outside the checkout'
+phone="$RUNNER_TEMP/android-input/phone-unsigned.apk"
+wear="$RUNNER_TEMP/android-input/wear-unsigned.apk"
+[[ $(apk_sha256 "$phone") == "${ANDROID_INPUT_SHA256:?}" && $(apk_sha256 "$wear") == "${WEAR_INPUT_SHA256:?}" ]] ||
+  fail_release 'Unsigned APK SHA-256 mismatch'
+if [[ ${1:-} == --prepare && $# == 1 ]]; then
+  [[ -z $store && -z $password ]] || fail_release 'Signing material present during preparation'
+  android --no-metrics sdk install build-tools/36.1.0@36.1.0
+elif [[ $# != 0 || -z $store || -z $password || ! ${ANDROID_CERT_SHA256:-} =~ ^[[:xdigit:]]{64}$ ]]; then
+  fail_release 'Expected the Android release keystore, password and SHA-256 certificate pin'
+fi
+
+# Inspect both inputs before opening a key, even when invoked without --prepare.
+check_unsigned "$phone"
+check_unsigned "$wear"
+check_apk_contents "$phone" dev.rs_pass.desktop
+check_apk_contents "$wear" dev.rs_pass.watch
+if [[ ${1:-} == --prepare ]]; then exit 0; fi
+
+pin=$(tr '[:upper:]' '[:lower:]' <<< "$ANDROID_CERT_SHA256")
+tmp=$(mktemp -d "$RUNNER_TEMP/android-sign.XXXXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+mkdir "$tmp/verified"
+"$tools/zipalign" -P 16 4 "$phone" "$tmp/phone.apk"
+"$tools/zipalign" -P 16 4 "$wear" "$tmp/wear.apk"
+
+key="$tmp/release.p12"
+printf '%s' "$store" | base64 --decode > "$key" 2>/dev/null || fail_release 'Invalid Android keystore encoding'
+unset store
+ANDROID_KEYSTORE_PASSWORD=$password keytool -exportcert -storetype PKCS12 -keystore "$key" \
+  -alias rs-pass-release -storepass:env ANDROID_KEYSTORE_PASSWORD </dev/null 2>/dev/null |
+  node "$mobile/android/certificate.mjs" || fail_release 'Invalid Android release identity'
+
+sign_apk() {
+  ANDROID_KEYSTORE_PASSWORD=$password "$tools/apksigner" sign --ks "$key" --ks-type PKCS12 \
+    --ks-key-alias rs-pass-release --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEYSTORE_PASSWORD \
+    --v1-signing-enabled false --v2-signing-enabled true --v3-signing-enabled true --v4-signing-enabled false \
+    --out "$2" "$1" </dev/null >/dev/null 2>&1 || fail_release 'APK signing failed'
+}
+
+android_apk="$tmp/verified/rs-pass-android-universal.apk"
+wear_apk="$tmp/verified/rs-pass-wear-os.apk"
+sign_apk "$tmp/phone.apk" "$android_apk"
+sign_apk "$tmp/wear.apk" "$wear_apk"
+unset password
+rm -f "$key"
+check_signature "$android_apk" "$pin"
+check_signature "$wear_apk" "$pin"
+check_apk_contents "$android_apk" dev.rs_pass.desktop
+check_apk_contents "$wear_apk" dev.rs_pass.watch
+record_apks "$android_apk" "$wear_apk"
+[[ ! -e "$RUNNER_TEMP/android-signed" ]] || fail_release 'Unexpected previous signing output'
+mv "$tmp/verified" "$RUNNER_TEMP/android-signed"

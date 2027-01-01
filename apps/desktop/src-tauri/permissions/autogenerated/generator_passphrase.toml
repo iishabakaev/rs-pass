@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-generator-passphrase"
+description = "Enables the generator_passphrase command without any pre-configured scope."
+commands.allow = ["generator_passphrase"]
+
+[[permission]]
+identifier = "deny-generator-passphrase"
+description = "Denies the generator_passphrase command without any pre-configured scope."
+commands.deny = ["generator_passphrase"]

@@ -1,0 +1,55 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": true
+  },
+  "files": {
+    "includes": [
+      "ui/**",
+      "extension/**",
+      "sdk/javascript/**",
+      ".github/actions/connect-exec/**",
+      ".gitlab/ci/connect-exec/**",
+      "apps/desktop/e2e/**",
+      "apps/server/src/admin/**",
+      "*.json",
+      "!!hosted",
+      "!!**/dist",
+      "!**/routeTree.gen.ts",
+      "!**/src/lib/bindings.ts",
+      "!ui/src/components/ui"
+    ]
+  },
+  "formatter": {
+    "indentStyle": "space",
+    "lineWidth": 100
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "complexity": {
+        "noExcessiveLinesPerFunction": {
+          "level": "error",
+          "options": {
+            "maxLines": 200,
+            "skipBlankLines": true
+          }
+        }
+      }
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  }
+}

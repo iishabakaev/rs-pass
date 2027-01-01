@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: MPL-2.0
+name: rs-pass connect command
+description: Read connect fields and run one trusted command with a private process environment (Linux/macOS/Windows)
+inputs:
+  endpoint:
+    description: HTTPS connect origin, without a path or trailing slash
+    required: true
+  token:
+    description: Connect client token from a protected GitHub secret (never a service-account token)
+    required: true
+  bindings:
+    description: JSON array of [environmentName, vault, item, field] tuples
+    required: true
+  command:
+    description: JSON array of absolute executable path (local drive .exe on Windows) and literal arguments; no shell
+    required: true
+  ca:
+    description: Optional PEM CA bundle replacing bundled roots
+    default: ""
+  allow-http:
+    description: Explicit trusted-network plaintext HTTP opt-in
+    default: "false"
+  request-timeout-ms:
+    description: Whole-request timeout for each sequential field read
+    default: "30000"
+  command-timeout-ms:
+    description: Direct-child execution timeout, followed by bounded shutdown
+    default: "900000"
+runs:
+  using: node24
+  main: index.mjs

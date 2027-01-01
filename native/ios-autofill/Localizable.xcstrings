@@ -1,0 +1,506 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "Cancel": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отмена"
+          }
+        }
+      }
+    },
+    "Favorites": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Избранное"
+          }
+        }
+      }
+    },
+    "Fill once": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заполнить один раз"
+          }
+        }
+      }
+    },
+    "Fill password anyway?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Всё равно заполнить пароль?"
+          }
+        }
+      }
+    },
+    "Matches": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подходящие логины"
+          }
+        }
+      }
+    },
+    "No logins found.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Логины не найдены."
+          }
+        }
+      }
+    },
+    "No matching logins. Search all logins above.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет подходящих логинов. Воспользуйтесь поиском вверху."
+          }
+        }
+      }
+    },
+    "Recently used": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Недавно использованные"
+          }
+        }
+      }
+    },
+    "Search logins": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поиск логинов"
+          }
+        }
+      }
+    },
+    "This login does not match %@. Only fill if you trust this site.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этот логин не связан с сайтом %@. Заполняйте пароль, только если доверяете этому сайту."
+          }
+        }
+      }
+    },
+    "Unlock to search all logins": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокировать для поиска логинов"
+          }
+        }
+      }
+    },
+    "Other counter codes": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Другие коды HOTP"
+          }
+        }
+      }
+    },
+    "Unnamed counter field": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поле HOTP без названия"
+          }
+        }
+      }
+    },
+    "No standalone or custom counter codes available here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет доступных отдельных кодов HOTP или пользовательских полей с кодом."
+          }
+        }
+      }
+    },
+    "Fill %@ in %@?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заполнить код из %1$@ в %2$@?"
+          }
+        }
+      }
+    },
+    "Cancelled.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отменено."
+          }
+        }
+      }
+    },
+    "Generate and fill": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать и заполнить"
+          }
+        }
+      }
+    },
+    "Generate and fill next code?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать и заполнить следующий код?"
+          }
+        }
+      }
+    },
+    "HOTP · Generate next code · %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HOTP · Создать следующий код · %@"
+          }
+        }
+      }
+    },
+    "No login with a one-time code for this site in rs-pass.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В rs-pass нет логина с одноразовым кодом для этого сайта."
+          }
+        }
+      }
+    },
+    "No matching logins in rs-pass.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В rs-pass нет подходящих логинов."
+          }
+        }
+      }
+    },
+    "No vault in rs-pass you can save to.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В rs-pass нет хранилища, в которое можно сохранить."
+          }
+        }
+      }
+    },
+    "Not now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не сейчас"
+          }
+        }
+      }
+    },
+    "One-time code · %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одноразовый код · %@"
+          }
+        }
+      }
+    },
+    "Open rs-pass and unlock it to refresh suggestions.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте rs-pass и разблокируйте его, чтобы обновить подсказки."
+          }
+        }
+      }
+    },
+    "Open rs-pass and unlock it with your master password to use Face ID here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откройте rs-pass и разблокируйте его мастер-паролем, чтобы использовать здесь Face ID."
+          }
+        }
+      }
+    },
+    "Passkey · %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ключ доступа · %@"
+          }
+        }
+      }
+    },
+    "Personal": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личное"
+          }
+        }
+      }
+    },
+    "Save": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить"
+          }
+        }
+      }
+    },
+    "Save as new login": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить как новый логин"
+          }
+        }
+      }
+    },
+    "Save the login in rs-pass?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить логин в rs-pass?"
+          }
+        }
+      }
+    },
+    "Save the passkey for %@ to “%@”?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить ключ доступа для %1$@ в «%2$@»?"
+          }
+        }
+      }
+    },
+    "Save the passkey in rs-pass?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить ключ доступа в rs-pass?"
+          }
+        }
+      }
+    },
+    "Save to %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить в «%@»"
+          }
+        }
+      }
+    },
+    "Set up rs-pass in the app first.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала настройте rs-pass в приложении."
+          }
+        }
+      }
+    },
+    "The HOTP counter advances even if filling fails. Do not retry automatically. Sync before using another device.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Счётчик HOTP увеличится, даже если заполнить код не удастся. Не повторяйте автоматически. Синхронизируйте перед использованием другого устройства."
+          }
+        }
+      }
+    },
+    "This login is no longer in rs-pass or does not match this site.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Этого логина больше нет в rs-pass, или он не подходит для этого сайта."
+          }
+        }
+      }
+    },
+    "Unlock rs-pass to fill": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте rs-pass для заполнения"
+          }
+        }
+      }
+    },
+    "Unlock rs-pass to save the login": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте rs-pass для сохранения логина"
+          }
+        }
+      }
+    },
+    "Unlock rs-pass to save the passkey": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте rs-pass, чтобы сохранить ключ доступа"
+          }
+        }
+      }
+    },
+    "Unlock to see the matching logins.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте, чтобы увидеть подходящие логины."
+          }
+        }
+      }
+    },
+    "Unlock with Face ID": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокировать с помощью Face ID"
+          }
+        }
+      }
+    },
+    "Update": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить"
+          }
+        }
+      }
+    },
+    "Update the password of “%@” in rs-pass?": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновить пароль «%@» в rs-pass?"
+          }
+        }
+      }
+    },
+    "rs-pass already has a passkey for this account.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "В rs-pass уже есть ключ доступа для этой учётной записи."
+          }
+        }
+      }
+    },
+    "rs-pass could not fill the HOTP code. The counter may have advanced. No automatic retry was made.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rs-pass не удалось заполнить код HOTP. Счётчик мог увеличиться. Автоматического повтора не было."
+          }
+        }
+      }
+    },
+    "rs-pass could not open the vault.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rs-pass не удалось открыть хранилище."
+          }
+        }
+      }
+    },
+    "rs-pass could not save the login.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rs-pass не удалось сохранить логин."
+          }
+        }
+      }
+    },
+    "rs-pass could not save the passkey.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "rs-pass не удалось сохранить ключ доступа."
+          }
+        }
+      }
+    },
+    "shared vault": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "общее хранилище"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

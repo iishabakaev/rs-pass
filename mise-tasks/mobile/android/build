@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+#MISE description="Android APK for the host ABI or ANDROID_TARGET (aarch64, armv7, i686, x86_64 or all); extra args go to cargo tauri android build, e.g. --debug"
+#MISE depends=["mobile:ffi:bindings"]
+#MISE extends="android"
+#MISE env={HOST_ABI="{{ arch(arm64='aarch64', x64='x86_64') }}"}
+#MISE dir="{{config_root}}/apps/desktop/src-tauri"
+set -euo pipefail
+# Dependency list embedded in the app library: what `cargo auditable` sets for its own cargo
+# run (Tauri's Android build ignores `build.runner`; docs/tech/tooling.md § Release).
+RUSTC_WORKSPACE_WRAPPER="$(command -v cargo-auditable)" || { echo "cargo-auditable missing: mise install" >&2; exit 1; }
+export RUSTC_WORKSPACE_WRAPPER
+export CARGO_AUDITABLE_ORIG_ARGS='{"offline":false,"locked":true,"frozen":false,"config":[]}'
+# ABI of the local emulator / device (HOST_ABI): arm64 on Apple Silicon, x86_64 on Linux CI.
+target="${ANDROID_TARGET:-$HOST_ABI}"
+source "$MISE_PROJECT_ROOT/mise-tasks/mobile/archives.sh"
+build=(cargo tauri android build --apk)
+if [[ $target != all ]]; then
+  build+=(--target "$target")
+fi
+build+=("$@")
+
+split=false
+targets=()
+reading_targets=false
+for arg in "${build[@]}"; do
+  case "$arg" in
+    --) break ;;
+    --debug|--help|--version|--open) exec "${build[@]}" ;;
+    --split-per-abi) split=true ;;
+    -t|--target) reading_targets=true; continue ;;
+    --target=*|-t=*) targets+=("${arg#*=}") ;;
+    -t?*) targets+=("${arg#-t}") ;;
+    -*) if [[ $arg =~ ^-v*[dhoV] ]]; then exec "${build[@]}"; fi ;;
+    *) if $reading_targets; then targets+=("$arg"); fi; continue ;;
+  esac
+  reading_targets=false
+done
+if [[ ${#targets[@]} == 0 ]]; then
+  targets=(aarch64 armv7 i686 x86_64)
+fi
+
+flavors=()
+abis=()
+target_list=$(IFS=,; printf '%s' "${targets[*]}")
+IFS=, read -r -a targets <<< "$target_list"
+for target in "${targets[@]}"; do
+  case "$target" in
+    aarch64) flavors+=(arm64); abis+=(arm64-v8a) ;;
+    armv7) flavors+=(arm); abis+=(armeabi-v7a) ;;
+    i686) flavors+=(x86); abis+=(x86) ;;
+    x86_64) flavors+=(x86_64); abis+=(x86_64) ;;
+    *) echo "Unsupported Android target: $target" >&2; exit 1 ;;
+  esac
+done
+if ! $split; then flavors=(universal); fi
+# Require Gradle to regenerate the output index even on an incremental build.
+for flavor in "${flavors[@]}"; do
+  rm -f "gen/android/app/build/outputs/apk/$flavor/release/output-metadata.json"
+done
+"${build[@]}"
+if $split; then
+  for i in "${!flavors[@]}"; do
+    check_apk "${flavors[i]}" "${abis[i]}"
+  done
+else
+  check_apk universal "${abis[@]}"
+fi

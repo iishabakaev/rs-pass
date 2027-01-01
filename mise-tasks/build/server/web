@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Build the server's browser vault assets in target/web-vault"
+#MISE tools={ "cargo:wasm-bindgen-cli" = "0.2.129" }
+set -euo pipefail
+
+cargo build --locked --release -p rs-pass-web-vault --target wasm32-unknown-unknown
+wasm-bindgen --target web --no-typescript --out-name web_vault --out-dir target/web-vault \
+  "${CARGO_TARGET_DIR:-target}/wasm32-unknown-unknown/release/rs_pass_web_vault.wasm"

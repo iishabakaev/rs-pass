@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="managed_sync_server">Organization sync server URL</string>
+    <string name="biometric_store_title">Turn on biometric unlock</string>
+    <string name="autofill_label" translatable="false">rs-pass</string>
+    <string name="unlock_to_fill">Unlock rs-pass</string>
+    <string name="unlock_title">Unlock rs-pass to fill</string>
+    <string name="master_password">Master password</string>
+    <string name="unlock">Unlock</string>
+    <string name="use_biometrics">Use biometrics</string>
+    <string name="biometric_failed">Biometric unlock failed</string>
+    <string name="master_required">Unlock with your master password</string>
+    <string name="unlock_failed">Wrong master password</string>
+    <string name="fill_failed">Could not fill this item</string>
+    <string name="biometric_unlock_title">Unlock rs-pass</string>
+    <string name="unlock_to_code">One-time code — unlock rs-pass</string>
+    <string name="choose_login">Choose a login</string>
+    <string name="other_counter_codes">Other counter codes</string>
+    <string name="no_other_counter_codes">No standalone or custom counter codes available here.</string>
+    <string name="no_matching_codes">No matching login with a one-time code.</string>
+    <string name="unnamed_counter_field">Unnamed counter field</string>
+    <string name="hotp_destination">Fill %1$s in %2$s?</string>
+    <string name="one_time_codes">One-time codes</string>
+    <string name="hotp_generate_next">HOTP · Generate next code</string>
+    <string name="hotp_confirm_title">Generate and fill next code?</string>
+    <string name="hotp_confirm_message">The HOTP counter advances even if filling fails. Do not retry automatically. Sync before using another device.</string>
+    <string name="hotp_generate_fill">Generate and fill</string>
+    <string name="not_now">Not now</string>
+    <string name="unlock_title_save">Unlock rs-pass to save</string>
+    <string name="confirm_login_web">Save this login for %1$s in %2$s?</string>
+    <string name="confirm_login_app">Save this login for %1$s?</string>
+    <string name="confirm_login_save">Save</string>
+    <string name="save_to_vault">Save to vault</string>
+    <string name="personal_vault">Personal</string>
+    <string name="unnamed_vault">Unnamed vault</string>
+    <string name="login_saved">Saved to rs-pass</string>
+    <string name="login_updated">Password updated in rs-pass</string>
+    <string name="save_failed">Could not save this login</string>
+    <string name="unlock_title_passkey">Unlock rs-pass to save a passkey</string>
+    <string name="passkey_add_to_login">Save the passkey for %1$s to “%2$s”?</string>
+    <string name="passkey_save">Save</string>
+    <string name="passkey_new_login">Save as new login</string>
+</resources>

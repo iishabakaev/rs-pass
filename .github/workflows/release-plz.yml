@@ -1,0 +1,49 @@
+# Run by hand to open a release PR, then again after merge to tag it.
+# RELEASE_PLZ_TOKEN: fine-grained token (contents, pull requests: write). A tag pushed with
+# the default GITHUB_TOKEN would not start release.yml. Without the secret the job only logs a notice.
+name: Release PR
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-plz
+  cancel-in-progress: false
+
+jobs:
+  release-plz:
+    runs-on: ubuntu-24.04
+    env:
+      GIT_TOKEN: ${{ secrets.RELEASE_PLZ_TOKEN }}
+    steps:
+      - name: RELEASE_PLZ_TOKEN missing
+        if: env.GIT_TOKEN == ''
+        run: echo "::notice::RELEASE_PLZ_TOKEN secret not set; skipping release-plz."
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: env.GIT_TOKEN != ''
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PLZ_TOKEN }}
+      - uses: jdx/mise-action@7a4e45a543138629540c9a1616d08632b893e492 # v5.0.1
+        if: env.GIT_TOKEN != ''
+        with:
+          install: true
+          install_args: rust aqua:release-plz/release-plz
+      - name: Check the project source boundary before tagging
+        if: env.GIT_TOKEN != ''
+        run: bash mise-tasks/release/source-tree.sh
+      - name: Check release versions before tagging
+        if: env.GIT_TOKEN != ''
+        run: mise run release:versions --check
+      - name: Tag a merged release PR
+        if: env.GIT_TOKEN != ''
+        run: release-plz release --git-token "$GIT_TOKEN"
+      - name: Open or update the release PR
+        if: env.GIT_TOKEN != ''
+        run: release-plz release-pr --git-token "$GIT_TOKEN" --output json > "$RUNNER_TEMP/release-pr.json"
+      - name: Sync the app manifests and fuzz lock after every PR rewrite
+        if: env.GIT_TOKEN != ''
+        run: bash mise-tasks/release/sync-pr.sh "$RUNNER_TEMP/release-pr.json"

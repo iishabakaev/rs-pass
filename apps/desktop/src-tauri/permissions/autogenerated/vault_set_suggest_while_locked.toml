@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vault-set-suggest-while-locked"
+description = "Enables the vault_set_suggest_while_locked command without any pre-configured scope."
+commands.allow = ["vault_set_suggest_while_locked"]
+
+[[permission]]
+identifier = "deny-vault-set-suggest-while-locked"
+description = "Denies the vault_set_suggest_while_locked command without any pre-configured scope."
+commands.deny = ["vault_set_suggest_while_locked"]

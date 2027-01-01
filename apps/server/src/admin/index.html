@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="referrer" content="no-referrer">
+    <title>Server admin · rs-pass</title>
+    <link rel="stylesheet" href="admin.css">
+    <script src="admin.js" type="module"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <div class="shell">
+      <header class="site-header">
+        <a class="brand" href="./" aria-label="rs-pass server admin home">
+          <span class="brand-mark" aria-hidden="true">r</span>
+          <span>rs-pass <span class="brand-section">/ server admin</span></span>
+        </a>
+        <div id="session-actions" class="actions" hidden>
+          <button id="refresh" class="button secondary" type="button" disabled>Refresh</button>
+          <button id="sign-out" class="button secondary" type="button">Sign out</button>
+        </div>
+      </header>
+
+      <main id="main" tabindex="-1">
+        <div class="page-heading">
+          <p class="eyebrow">Server overview</p>
+          <h1>A clear view of your server.</h1>
+          <p class="intro">Status, storage usage, configured limits, and vault controls.</p>
+        </div>
+
+        <p id="status-message" class="status-message" role="status" aria-live="polite" aria-atomic="true"></p>
+
+        <section id="auth-panel" class="panel auth-panel" aria-labelledby="auth-heading">
+          <div class="panel-heading">
+            <p class="eyebrow">Administrator access</p>
+            <h2 id="auth-heading">Connect to this server</h2>
+          </div>
+          <form id="auth-form">
+            <label for="admin-token">Admin token</label>
+            <input id="admin-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="token-help" required>
+            <p id="token-help" class="field-help">Use the separate admin token configured on your server. It stays in this tab's memory and is cleared when you sign out or reload.</p>
+            <button id="connect" class="button primary" type="submit">View server</button>
+          </form>
+        </section>
+
+        <div id="dashboard" hidden>
+          <section class="totals-grid" aria-label="Server totals">
+            <div class="metric"><p>Total vaults</p><strong id="total-vaults">—</strong><span>Across this server</span></div>
+            <div class="metric"><p>Stored data</p><strong id="total-bytes">—</strong><span>Encrypted vault data</span></div>
+            <div class="metric"><p>Devices</p><strong id="total-devices">—</strong><span>Across all vaults</span></div>
+            <div class="metric"><p>Active sessions</p><strong id="total-sessions">—</strong><span>Across all vaults</span></div>
+            <div class="metric"><p>Rate-limit hits</p><strong id="total-rate-limit-hits">—</strong><span id="rate-limit-since">Since server start</span></div>
+          </section>
+
+          <section class="panel" aria-labelledby="settings-heading">
+            <div class="panel-heading settings-heading">
+              <div><p class="eyebrow">Configuration</p><h2 id="settings-heading">Server limits</h2></div>
+              <div class="server-meta"><span id="server-version"></span><span id="server-database" class="badge"></span></div>
+            </div>
+            <dl id="server-limits" class="limits-grid"></dl>
+            <button id="edit-storage-default" class="button secondary admin-action" type="button" disabled>Edit storage default</button>
+            <button id="edit-registration" class="button secondary admin-action" type="button" disabled>Edit registration</button>
+            <button id="edit-device-limit" class="button secondary admin-action" type="button" disabled>Edit device limit</button>
+            <button id="edit-vault-limit" class="button secondary admin-action" type="button" disabled>Edit vault limit</button>
+          </section>
+
+          <section class="panel vault-panel" aria-labelledby="vaults-heading">
+            <div class="panel-heading">
+              <p class="eyebrow">Resource usage</p>
+              <h2 id="vaults-heading">Vaults</h2>
+              <p class="section-help">Opaque vault IDs, usage, and last sync activity in your local time zone. Vault names and contents remain private.</p>
+            </div>
+            <section class="table-scroll" aria-label="Vault resource usage">
+              <table>
+                <caption class="visually-hidden">Vault IDs, stored data, storage quotas, devices, active sessions, last sync activity, and vault controls. Up to 100 vaults per page.</caption>
+                <thead><tr><th scope="col">Vault ID</th><th scope="col" class="numeric">Stored data</th><th scope="col" class="numeric">Storage quota</th><th scope="col" class="numeric">Devices</th><th scope="col" class="numeric">Sessions</th><th scope="col">Last sync activity</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="vault-rows"></tbody>
+              </table>
+            </section>
+            <div class="pagination">
+              <p><span id="page-label"></span><span class="page-size"> · Up to 100 vaults per page</span></p>
+              <nav class="actions" aria-label="Vault pages">
+                <button id="previous-page" class="button secondary" type="button" disabled>Previous page</button>
+                <button id="next-page" class="button secondary" type="button" disabled>Next page</button>
+              </nav>
+            </div>
+          </section>
+          <section id="device-panel" class="panel device-panel" aria-labelledby="devices-heading" hidden>
+            <div class="panel-heading">
+              <div class="device-heading">
+                <h2 id="devices-heading" tabindex="-1">Manage devices</h2>
+                <div class="actions">
+                  <button id="grant-service" class="button secondary" type="button">Grant service access</button>
+                  <button id="devices-refresh" class="button secondary" type="button">Refresh devices</button>
+                  <button id="close-devices" class="button secondary" type="button">Close devices</button>
+                </div>
+              </div>
+              <p class="section-help">Vault: <code id="devices-vault"></code></p>
+              <p class="section-help">Service accounts appear after their first sign-in. Vault owners sign approvals for membership changes and permanent device revocation.</p>
+              <p id="devices-status" class="status-message" role="status" aria-live="polite" aria-atomic="true"></p>
+            </div>
+            <section class="table-scroll" aria-label="Registered devices">
+              <table>
+                <caption class="visually-hidden">Registered devices and service accounts, access status and controls. Up to 100 devices per page.</caption>
+                <thead><tr><th scope="col">Device ID</th><th scope="col">Relay access</th><th scope="col">Actions</th></tr></thead>
+                <tbody id="device-rows"></tbody>
+              </table>
+            </section>
+            <div class="pagination">
+              <p id="devices-page"></p>
+              <nav class="actions" aria-label="Device pages">
+                <button id="devices-previous" class="button secondary" type="button" disabled>Previous devices</button>
+                <button id="devices-next" class="button secondary" type="button" disabled>Next devices</button>
+              </nav>
+            </div>
+          </section>
+          <p class="privacy-note">Totals cover the entire server. Rate-limit hits count rejected requests and reset when this server restarts. Last sync activity records successful sync requests, including checks with no changes. It does not confirm a completed sync.</p>
+        </div>
+      </main>
+      <footer>rs-pass <span aria-hidden="true">·</span> Your vaults stay yours.</footer>
+    </div>
+    <dialog id="device-block-dialog" aria-labelledby="device-block-heading" aria-describedby="device-block-effect device-block-help device-block-vault device-block-device">
+      <h2 id="device-block-heading">Block device?</h2>
+      <p id="device-block-effect"></p>
+      <p id="device-block-help">This changes relay access only, not owner-signed device revocation. Offline copies and keys remain unchanged. Stored sessions are preserved; unexpired tokens may work after unblocking. Revoke vault sessions separately if needed.</p>
+      <p>Vault: <code id="device-block-vault"></code></p>
+      <p>Device: <code id="device-block-device"></code></p>
+      <div class="actions">
+        <button id="cancel-device-block" class="button secondary" type="button" autofocus>Cancel</button>
+        <button id="confirm-device-block" class="button danger" type="button">Block device</button>
+      </div>
+    </dialog>
+    <dialog id="owner-change-dialog" aria-labelledby="owner-change-heading" aria-describedby="owner-change-help">
+      <h2 id="owner-change-heading">Vault owner change</h2>
+      <p id="owner-change-help"></p>
+      <p>Vault: <code id="owner-change-vault"></code></p>
+      <p id="owner-change-member-row" hidden>Service member: <code id="owner-change-member"></code></p>
+      <form id="owner-change-form">
+        <label for="owner-change-device">Full device ID</label>
+        <input id="owner-change-device" type="text" required spellcheck="false" autocomplete="off" pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}">
+        <div id="owner-change-role-row" hidden>
+          <label for="owner-change-role">Approved role</label>
+          <select id="owner-change-role">
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+            <option value="owner">Owner</option>
+          </select>
+        </div>
+        <label for="owner-change-file">Owner approval file</label>
+        <input id="owner-change-file" type="file" required>
+        <p class="field-help">Use the file from <code>rs-pass vault admin --output</code>. Keep service tokens and owner credentials out of this panel.</p>
+        <div class="actions">
+          <button id="owner-change-cancel" class="button secondary" type="button" autofocus>Cancel</button>
+          <button class="button primary" type="submit">Apply signed approval</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="storage-default-dialog" aria-labelledby="storage-default-heading" aria-describedby="storage-default-help storage-default-current">
+      <h2 id="storage-default-heading">Edit storage default</h2>
+      <p id="storage-default-help">Set the byte quota for vaults without their own override. A lower default keeps existing data. Writes exceeding the quota are refused; reads and sign-in remain available. Zero permits no stored bytes.</p>
+      <p id="storage-default-current"></p>
+      <form id="storage-default-form">
+        <label class="quota-default"><input id="storage-default-config" type="checkbox"> Use server configuration</label>
+        <label for="storage-default-bytes">Default storage quota in bytes</label>
+        <input id="storage-default-bytes" type="text" inputmode="numeric" pattern="[0-9]+" required aria-describedby="storage-default-range">
+        <p id="storage-default-range" class="field-help">Whole number from 0 to 9007199254740991. Saved across server restarts.</p>
+        <div class="actions">
+          <button id="cancel-storage-default" class="button secondary" type="button" autofocus>Cancel</button>
+          <button class="button primary" type="submit">Save storage default</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="device-limit-dialog" aria-labelledby="device-limit-heading" aria-describedby="device-limit-help device-limit-current">
+      <h2 id="device-limit-heading">Edit device limit</h2>
+      <p id="device-limit-help">Limit registered devices per vault across this server. A lower limit keeps existing devices and data. New devices are refused when the limit is reached. Zero permits no new devices.</p>
+      <p id="device-limit-current"></p>
+      <form id="device-limit-form">
+        <label class="quota-default"><input id="device-limit-config" type="checkbox"> Use server configuration</label>
+        <label for="device-limit-count">Maximum devices per vault</label>
+        <input id="device-limit-count" type="text" inputmode="numeric" pattern="[0-9]+" required aria-describedby="device-limit-range">
+        <p id="device-limit-range" class="field-help">Whole number from 0 to 4294967295. Saved across server restarts.</p>
+        <div class="actions">
+          <button id="cancel-device-limit" class="button secondary" type="button" autofocus>Cancel</button>
+          <button class="button primary" type="submit">Save device limit</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="vault-limit-dialog" aria-labelledby="vault-limit-heading" aria-describedby="vault-limit-help vault-limit-current">
+      <h2 id="vault-limit-heading">Edit vault limit</h2>
+      <p id="vault-limit-help">Limit how many vaults this server stores. A lower limit never deletes data or blocks existing vaults. New vaults are refused when the limit is reached. Zero means unlimited.</p>
+      <p id="vault-limit-current"></p>
+      <form id="vault-limit-form">
+        <label class="quota-default"><input id="vault-limit-config" type="checkbox"> Use server configuration</label>
+        <label for="vault-limit-count">Maximum vaults</label>
+        <input id="vault-limit-count" type="text" inputmode="numeric" pattern="[0-9]+" required aria-describedby="vault-limit-range">
+        <p id="vault-limit-range" class="field-help">Whole number from 0 to 9007199254740991. Saved across server restarts.</p>
+        <div class="actions">
+          <button id="cancel-vault-limit" class="button secondary" type="button" autofocus>Cancel</button>
+          <button class="button primary" type="submit">Save vault limit</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="registration-dialog" aria-labelledby="registration-heading" aria-describedby="registration-help registration-current">
+      <h2 id="registration-heading">Edit registration</h2>
+      <p id="registration-help">Changes affect new vault registrations only. Existing vaults and device sign-ins stay available. Open registration lets anyone store a new vault within server limits.</p>
+      <p id="registration-current"></p>
+      <form id="registration-form">
+        <label for="registration-mode">Registration policy</label>
+        <select id="registration-mode">
+          <option value="config">Use server configuration</option>
+          <option value="token">Require a new token</option>
+          <option value="open">Open registration</option>
+        </select>
+        <label for="registration-token">New registration token</label>
+        <input id="registration-token" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" minlength="32" maxlength="256" aria-describedby="registration-token-help">
+        <p id="registration-token-help" class="field-help">Generate and save the token in your password manager first. Use 32–256 ASCII letters, digits or -._~+/= characters, different from your admin token. The current token is never shown.</p>
+        <div class="actions">
+          <button id="cancel-registration" class="button secondary" type="button" autofocus>Cancel</button>
+          <button class="button primary" type="submit">Save registration</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="quota-dialog" aria-labelledby="quota-heading" aria-describedby="quota-help quota-vault quota-current">
+      <h2 id="quota-heading">Edit storage quota</h2>
+      <p id="quota-help">A lower quota never deletes stored data. Writes exceeding the quota are refused; reads and sign-in remain available. Zero permits no stored bytes.</p>
+      <p>Vault: <code id="quota-vault"></code></p>
+      <p id="quota-current"></p>
+      <form id="quota-form">
+        <label class="quota-default"><input id="quota-default" type="checkbox"> Use server default</label>
+        <label for="quota-bytes">Storage quota in bytes</label>
+        <input id="quota-bytes" type="text" inputmode="numeric" pattern="[0-9]+" required aria-describedby="quota-range">
+        <p id="quota-range" class="field-help">Whole number from 0 to 9007199254740991. Saved for this vault across server restarts.</p>
+        <div class="actions">
+          <button id="cancel-quota" class="button secondary" type="button" autofocus>Cancel</button>
+          <button class="button primary" type="submit">Save quota</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="revoke-dialog" aria-labelledby="revoke-heading" aria-describedby="revoke-help revoke-vault">
+      <h2 id="revoke-heading">Revoke sessions?</h2>
+      <p id="revoke-help">Remove this vault's stored server sessions. Devices can sign in again automatically. This does not revoke devices or delete vault data. Already authorized requests may finish.</p>
+      <p>Vault: <code id="revoke-vault"></code></p>
+      <div class="actions">
+        <button id="cancel-revoke" class="button secondary" type="button" autofocus>Cancel</button>
+        <button id="confirm-revoke" class="button danger" type="button">Revoke sessions</button>
+      </div>
+    </dialog>
+    <dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-help delete-vault">
+      <h2 id="delete-heading">Delete server vault?</h2>
+      <p id="delete-help">Permanently delete this vault's server copy, including logs, device registrations, sessions, login challenges, and access audit. Copies on clients remain. Clients can register the vault again; pause them first if needed. This cannot be undone.</p>
+      <p>Vault: <code id="delete-vault"></code></p>
+      <div class="actions">
+        <button id="cancel-delete" class="button secondary" type="button" autofocus>Cancel</button>
+        <button id="confirm-delete" class="button danger" type="button">Delete server vault</button>
+      </div>
+    </dialog>
+  </body>
+</html>

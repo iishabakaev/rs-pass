@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+#MISE description="Notarizes one signed DMG with the App Store Connect API key, staples its ticket and verifies Gatekeeper acceptance (no rebuild)"
+#USAGE arg "<dmg>" help="Existing signed DMG to notarize"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/apple/env.sh"
+dmg="$(cd "$(dirname "$usage_dmg")" && pwd)/$(basename "$usage_dmg")"
+[[ "$dmg" == *.dmg && -f "$dmg" ]] || { echo "expected an existing .dmg file" >&2; exit 1; }
+codesign --verify --strict --verbose=2 "$dmg"
+notary_dir="$MISE_PROJECT_ROOT/target/apple/notarization"
+mkdir -p "$notary_dir"
+result="$notary_dir/$(basename "$dmg").json"
+xcrun notarytool submit "$dmg" --key "$ASC_KEY_PATH" --key-id "$ASC_KEY_ID" \
+  --issuer "$ASC_ISSUER_ID" --wait --output-format json > "$result"
+jq -r '"Notarization \(.id): \(.status)"' "$result"
+jq -e '.status == "Accepted"' "$result" > /dev/null
+xcrun stapler staple "$dmg"
+xcrun stapler validate "$dmg"
+codesign --verify --strict --verbose=2 "$dmg"
+spctl --assess --type open --context context:primary-signature --verbose=2 "$dmg"

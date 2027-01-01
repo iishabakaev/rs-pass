@@ -1,0 +1,30 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <queries>
+        <package android:name="com.google.android.gms" />
+    </queries>
+    <application>
+        <!-- AndroidX authenticates the Play services UID on the provider events binder. -->
+        <service
+            android:name="dev.rs_pass.autofill.credentials.PasskeyEventsService"
+            android:enabled="@bool/credential_provider"
+            android:exported="true"
+            tools:targetApi="34" />
+        <activity
+            android:name="dev.rs_pass.autofill.credentials.ExchangeSettingsActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AppCompat.DayNight.Dialog" />
+        <activity
+            android:name="dev.rs_pass.autofill.credentials.ExchangeExportActivity"
+            android:exported="true"
+            android:requireContentUriPermissionFromCaller="write"
+            android:theme="@style/Theme.AppCompat.DayNight.Dialog">
+            <intent-filter>
+                <action android:name="androidx.identitycredentials.action.IMPORT_CREDENTIALS" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="content" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>

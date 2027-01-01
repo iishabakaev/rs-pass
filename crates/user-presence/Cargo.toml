@@ -1,0 +1,22 @@
+[package]
+name = "rs-pass-user-presence"
+description = "Fresh native user verification for a desktop approval"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-foundation.workspace = true
+objc2-local-authentication.workspace = true
+block2.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle.workspace = true
+windows = { workspace = true, features = ["Security_Credentials_UI", "Win32_System_WinRT"] }
+windows-future.workspace = true
+
+[lints]
+workspace = true

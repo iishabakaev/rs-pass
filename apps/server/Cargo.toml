@@ -1,0 +1,65 @@
+[package]
+name = "rs-pass-server"
+description = "rs-pass self-hosted sync server: untrusted relay for signed, encrypted device logs"
+version.workspace = true
+edition.workspace = true
+rust-version = "1.95"
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "rs-pass-server"
+path = "src/main.rs"
+
+[package.metadata.dist]
+dist = true
+cargo-cyclonedx = true
+
+[features]
+postgres = ["dep:deadpool-postgres", "dep:tokio-postgres", "dep:tokio-postgres-rustls"]
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+axum-server.workspace = true
+base64ct.workspace = true
+clap.workspace = true
+deadpool.workspace = true
+deadpool-postgres = { workspace = true, optional = true }
+deadpool-sync.workspace = true
+figment.workspace = true
+getrandom.workspace = true
+minicbor.workspace = true
+# `healthcheck` subcommand only.
+reqwest.workspace = true
+rs-pass-crypto.workspace = true
+rs-pass-diagnostics = { workspace = true, features = ["archive"] }
+rs-pass-model.workspace = true
+rs-pass-sync-proto.workspace = true
+rs-pass-tls.workspace = true
+rusqlite = { workspace = true, features = ["fallible_uint"] }
+rusqlite_migration.workspace = true
+rustls.workspace = true
+secrecy = { workspace = true, features = ["serde"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+tokio = { workspace = true, features = ["macros", "rt-multi-thread", "signal", "sync", "time"] }
+tokio-postgres = { workspace = true, optional = true }
+tokio-postgres-rustls = { workspace = true, optional = true }
+tower_governor.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+assert_cmd.workspace = true
+figment = { workspace = true, features = ["test"] }
+rcgen.workspace = true
+tempfile.workspace = true
+zip.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Exercise the Python direct reader against a local SQLite relay and CLI-managed service account"
+#MISE depends=["sdk:python:direct:build"]
+#MISE tools={python="3.15.2"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+cargo build --locked -p rs-pass-cli -p rs-pass-server
+export PYTHONPATH="$PWD/sdk/python" PYTHONDONTWRITEBYTECODE=1
+export RS_PASS_SDK_TEST_BIN="$(cd "${CARGO_TARGET_DIR:-target}/debug" && pwd)"
+exec python -W error -m unittest discover -s sdk/python/tests_direct -v

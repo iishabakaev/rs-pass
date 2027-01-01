@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+#MISE description="Build the ESO controller with the native rs-pass provider"
+#MISE depends=["integration:eso:prepare"]
+#MISE tools={go="1.27.5"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT/target/eso-rspass"
+export GOWORK=off GOTOOLCHAIN=local
+exec go build -mod=mod -tags rspass -o "$MISE_PROJECT_ROOT/target/eso-rspass/external-secrets" .

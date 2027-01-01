@@ -1,0 +1,137 @@
+[package]
+name = "rs-pass-desktop"
+description = "rs-pass desktop app (Tauri shell)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "rs_pass_desktop"
+# staticlib: iOS app, cdylib: Android app (docs/tech/mobile.md).
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[[bin]]
+name = "rs-pass-desktop"
+path = "src/main.rs"
+
+[features]
+# End-to-end tests only (`mise run e2e:extension`, `e2e:desktop`); never enabled in release
+# builds: unlocks from env (then hides the window), auto-approves extension pairing, file key
+# store, no single-instance, no screen-lock auto-lock, sync folder picker from env.
+e2e = []
+
+[build-dependencies]
+serde_json.workspace = true
+tauri-build = { workspace = true, features = ["isolation"] }
+
+[dependencies]
+base64ct.workspace = true
+directories.workspace = true
+jiff.workspace = true
+qrcode.workspace = true
+rs-pass-autofill.workspace = true
+rs-pass-bridge = { workspace = true, features = ["manifests"] }
+rs-pass-crypto.workspace = true
+rs-pass-diagnostics = { workspace = true, features = ["core-errors", "logs", "report"] }
+rs-pass-generator.workspace = true
+rs-pass-favicon = { workspace = true, features = ["http"] }
+rs-pass-health = { workspace = true, features = ["hibp"] }
+rs-pass-import-export.workspace = true
+rs-pass-model = { workspace = true, features = ["wifi-qr"] }
+rs-pass-otp = { workspace = true, features = ["qr"] }
+rs-pass-passkey.workspace = true
+rs-pass-sync-client.workspace = true
+rs-pass-sync-p2p.workspace = true
+rs-pass-sync-proto.workspace = true
+rs-pass-vault = { workspace = true, features = ["os-keyring", "p2p"] }
+secrecy.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+specta.workspace = true
+specta-typescript.workspace = true
+# `tray-icon`: desktop tray (Quick Access, Lock, Quit); unused on mobile.
+tauri = { workspace = true, features = ["isolation", "tray-icon"] }
+tauri-plugin-dialog.workspace = true
+# Open website, change-password page and note links in the system browser; called from Rust
+# only, no `opener:*` permission in any capability.
+tauri-plugin-opener.workspace = true
+tauri-specta.workspace = true
+tracing.workspace = true
+# `rt-multi-thread` (already enabled by Tauri): `block_in_place` while a signature waits for unlock.
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+url.workspace = true
+zeroize.workspace = true
+
+# Desktop only (docs/tech/mobile.md § Layout).
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+arboard.workspace = true
+rs-pass-devsecrets.workspace = true
+rs-pass-diagnostics = { workspace = true, features = ["archive"] }
+rs-pass-screen-lock.workspace = true
+rs-pass-user-presence.workspace = true
+rs-pass-secret-staging.workspace = true
+rs-pass-ssh-agent.workspace = true
+ssh-key.workspace = true
+system-idle-time.workspace = true
+tempfile.workspace = true
+# Quick Access hotkey; registered from Rust only, no `global-shortcut:*` permission.
+tauri-plugin-global-shortcut.workspace = true
+# macOS menu bar panel under the tray icon; called from Rust only, no `positioner:*` permission.
+tauri-plugin-positioner.workspace = true
+tauri-plugin-single-instance.workspace = true
+
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+rs-pass-tauri-plugin.workspace = true
+# Process-wide ring provider: Tauri's mobile dev-server proxy builds a reqwest client without one.
+rustls.workspace = true
+
+[target.'cfg(target_os = "android")'.dependencies]
+# TLS trust store init (src/mobile/tls.rs).
+jni.workspace = true
+rustls-platform-verifier.workspace = true
+# Android autofill providers load the UniFFI symbols from this library (docs/tech/mobile.md).
+rs-pass-ffi.workspace = true
+
+[target.'cfg(all(unix, not(any(target_os = "android", target_os = "ios"))))'.dependencies]
+rustix = { workspace = true, features = ["fs"] }
+nix.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2.workspace = true
+objc2-app-kit = { workspace = true, features = ["NSEvent", "NSScreen"] }
+objc2-foundation = { workspace = true, features = ["NSGeometry"] }
+# `OSX_10_15`: data-protection keychain (biometric unlock).
+security-framework = { workspace = true, features = ["OSX_10_15"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+  "Security_Credentials",
+  "Security_Cryptography",
+  "Storage_Streams",
+] }
+
+[dev-dependencies]
+rs-pass-server.workspace = true
+rs-pass-vault = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+tauri = { workspace = true, features = ["test"] }
+tokio = { workspace = true, features = ["rt-multi-thread", "net", "sync", "macros"] }
+tracing-subscriber.workspace = true
+zip.workspace = true
+
+[target.'cfg(unix)'.dev-dependencies]
+nix.workspace = true
+rustix = { workspace = true, features = ["event"] }
+
+# AppKit window construction must run on the main thread, outside libtest's worker.
+[[test]]
+name = "quick_panel"
+harness = false
+
+[target.'cfg(target_os = "macos")'.dev-dependencies]
+objc2-app-kit = { workspace = true, features = ["NSApplication", "NSRunningApplication"] }
+
+[lints]
+workspace = true

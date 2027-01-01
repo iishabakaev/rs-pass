@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Verify CSI provider against the driver gRPC client over a local Unix socket"
+#MISE tools={go="1.27.5"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT/integrations/csi"
+export GOWORK=off GOTOOLCHAIN=local GOFLAGS=-mod=readonly
+test -z "$(gofmt -l .)"
+go mod verify
+go vet ./...
+exec go test -race ./...

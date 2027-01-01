@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-snapshot-issue"
+description = "Enables the snapshot_issue command without any pre-configured scope."
+commands.allow = ["snapshot_issue"]
+
+[[permission]]
+identifier = "deny-snapshot-issue"
+description = "Denies the snapshot_issue command without any pre-configured scope."
+commands.deny = ["snapshot_issue"]

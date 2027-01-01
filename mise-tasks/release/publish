@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE description="GitHub release v<version> from release:build output: verify the tagged commit and upload only the recorded files"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+version=$(cargo pkgid --locked -p rs-pass-cli | sed 's/.*@//')
+tag="v$version"
+manifest=target/dist-manifest.json
+commit=$(git rev-parse --verify "refs/tags/$tag^{commit}")
+(source "$(dirname "${BASH_SOURCE[0]}")/source-tree.sh" "$commit")
+rm -f target/SHA256SUMS target/release-notes.md
+list=$(node "$(dirname "${BASH_SOURCE[0]}")/inventory.mjs" verify "$tag" "$commit")
+files=()
+while IFS= read -r file; do files+=("$file"); done <<< "$list"
+
+bundle=target/universal-apple-darwin/release/bundle
+app=$bundle/macos/rs-pass.app
+dmg=$bundle/dmg/rs-pass_${version}_universal.dmg
+cmp target/distrib/rs-pass.xpi "$app/Contents/Resources/extension/firefox/rs-pass.xpi"
+shasum -a 256 "$dmg" "$app.tar.gz" | cmp target/desktop.sha256 -
+prerelease=--prerelease
+[ "$(jq -r .announcement_is_prerelease "$manifest")" = true ] || prerelease=--prerelease=false
+title=$(jq -er .announcement_title "$manifest")
+[ "$commit" = "$(git rev-parse --verify "refs/tags/$tag^{commit}")" ]
+repo=$(jq -er '.releases[0].hosting.github | .owner + "/" + .repo' "$manifest")
+test "$(gh repo view --json nameWithOwner -q .nameWithOwner)" = "$repo"
+git push origin "refs/tags/$tag"
+gh release create "$tag" --verify-tag --title "$title" \
+  --notes-file target/release-notes.md "$prerelease" "${files[@]}"

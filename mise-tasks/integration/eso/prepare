@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#MISE description="Prepare the native rs-pass provider in pinned ESO source and generate CRDs"
+#MISE tools={go="1.27.5"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+root="$PWD"
+output="$root/target/eso-rspass"
+mkdir -p "$root/target"
+stage=$(mktemp -d "$root/target/.eso-rspass.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+archive="$stage/source.tar.gz"
+curl --fail --silent --show-error --location \
+  https://codeload.github.com/external-secrets/external-secrets/tar.gz/refs/tags/v2.0.1 -o "$archive"
+printf '257e0a8c3b16cf036ca8a5ecee73ebaef803c05081564beff025f456e35468df  %s\n' "$archive" | shasum -a 256 -c -
+mkdir "$stage/source"
+tar -xzf "$archive" --strip-components=1 -C "$stage/source"
+cp -R integrations/eso/overlay/. "$stage/source/"
+cd "$stage/source"
+awk '/^type SecretStoreProvider struct \{/ { print; print "\t// RsPass configures this store to read from rs-pass connect."; print "\t// +optional"; print "\tRsPass *RsPassProvider `json:\"rsPass,omitempty\"`"; next } { print }' \
+  apis/externalsecrets/v1/secretstore_types.go > "$stage/secretstore.go"
+mv "$stage/secretstore.go" apis/externalsecrets/v1/secretstore_types.go
+gofmt -w apis/externalsecrets/v1/secretstore_types.go
+export GOWORK=off GOTOOLCHAIN=local
+go run -mod=readonly sigs.k8s.io/controller-tools/cmd/controller-gen \
+  object:headerFile=hack/boilerplate.go.txt crd paths=./apis/... \
+  output:crd:artifacts:config=config/crds/bases
+provider=github.com/external-secrets/external-secrets/providers/v1/rspass
+sdk=github.com/iishabakaev/rs-pass/sdk/go
+go mod edit "-replace=$provider=./providers/v1/rspass" "-require=$provider@v0.0.0" \
+  "-replace=$sdk=$root/sdk/go"
+go mod edit -modfile=providers/v1/rspass/go.mod "-replace=$sdk=$root/sdk/go"
+cd "$root"
+if [[ -e "$output" ]]; then
+  mv "$output" "$stage/previous"
+fi
+mv "$stage/source" "$output"

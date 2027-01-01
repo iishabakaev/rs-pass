@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+#MISE description="Check release inventory, workflows and retries with synthetic artifacts and stubbed tools"
+set -euo pipefail
+scripts=$MISE_PROJECT_ROOT/mise-tasks/release
+root=$(mktemp -d)
+trap 'rm -rf "$root"' EXIT
+cd "$root"
+export MISE_PROJECT_ROOT=$root
+unset RS_PASS_TEAM_ID ASC_KEY_ID RELEASE_PLAN GITHUB_OUTPUT
+fixture_bundle=target/universal-apple-darwin/release/bundle
+expected_dmg=$fixture_bundle/dmg/rs-pass_2.0.0_universal.dmg
+archive=$fixture_bundle/macos/rs-pass.app.tar.gz
+mkdir -p "$fixture_bundle"/{dmg,macos} target/extension/firefox apps/{cli,server}
+echo old > "$fixture_bundle/dmg/rs-pass_1.0.0_universal.dmg"
+echo old > "$fixture_bundle/macos/old.app.tar.gz"
+echo signed > target/extension/firefox/rs-pass.xpi
+tree=$(node "$scripts/tests/source-fixture.mjs")
+original_path=$PATH
+export PATH="$root/bin:$PATH"
+
+uname() { echo Darwin; }
+cargo() {
+  case "$1" in
+    pkgid) echo rs-pass-cli@2.0.0 ;;
+    cyclonedx)
+      test "$5" = --target
+      for product in cli server; do
+        echo "<bom><name>apple-native-keyring-store</name><target>$6</target></bom>" > "apps/$product/$8.xml"
+      done ;;
+    *) exit 1 ;;
+  esac
+}
+rustup() { :; }
+codesign() { :; }
+git() {
+  case "$1" in
+    rev-parse) if [ "$2" = HEAD ]; then echo "$tree"; else echo "${tag_commit:-$tree}"; fi ;;
+    status) : ;;
+    ls-tree)
+      test "$*" = "ls-tree --name-only ${tag_commit:-$tree} -- hosted mise-tasks/hosted"
+      printf '%s' "${private_path:-}" ;;
+    push) echo "$*" >> calls ;;
+    *) exit 1 ;;
+  esac
+}
+gh() {
+  if [ "$1 $2" = "repo view" ]; then echo example/project; else printf '%s\n' "$@" >> calls; fi
+}
+mise() {
+  case "$1 $2" in
+    'run release:versions'|'run release:workflow'|'run extension:firefox:stage-release') ;;
+    'exec --')
+      test "$3 $4" = 'dist build'
+      node "$scripts/tests/plan.mjs" ;;
+    "run apple:sync"|"run desktop:sidecar") ;;
+    "run desktop:build:signed") ( source "$scripts/../desktop/build/signed" ) ;;
+    "run apple:notarize-dmg") test -s "$3"; echo "$3" >> notarized ;;
+    'run release:sbom') (source "$scripts/sbom") ;;
+    'run desktop:build')
+      local resources=$fixture_bundle/macos/rs-pass.app/Contents/Resources/extension/firefox
+      mkdir -p "$resources"
+      cp target/extension/firefox/rs-pass.xpi "$resources/"
+      if [ -z "${skip_image:-}" ]; then echo current > "$expected_dmg"; fi ;;
+    *) exit 1 ;;
+  esac
+}
+
+reject_publish() {
+  : > calls
+  set +e
+  ( source "$scripts/publish" ) 2> error.log
+  status=$?
+  set -e
+  test "$status" -ne 0
+  test ! -s calls
+}
+
+( source "$scripts/build" )
+echo unrelated > target/distrib/notes.txt
+( source "$scripts/publish" )
+grep -Fxq 'push origin refs/tags/v2.0.0' calls
+if grep -Fq 'notes.txt' calls; then exit 1; fi
+grep -Fxq target/distrib/rs-pass-cli-installer.sh calls
+grep -Fxq target/distrib/rs-pass.xpi calls
+grep -Fxq target/SHA256SUMS calls
+grep -Fq 'https://github.com/example/project/releases/download/v2.0.0/rs-pass_2.0.0_universal.dmg' target/release-notes.md
+if grep -Eq '^\| (Windows|Linux)|\.apk|\.ps1' target/release-notes.md; then exit 1; fi
+test "$(grep -c '\.cdx\.xml$' calls)" -eq 6
+grep -E '\.(dmg|app.tar.gz)$' calls | sort > actual
+printf '%s\n' "$expected_dmg" "$archive" | sort | cmp actual -
+tag_commit=other reject_publish
+private_path=hosted reject_publish
+for file in target/distrib/{rs-pass-cli-installer.sh,rs-pass-server.cdx.xml,rs-pass-cli-x86_64-apple-darwin.cdx.xml,source.tar.gz.sha256}; do
+  mv "$file" original
+  reject_publish
+  echo replaced > "$file"
+  reject_publish
+  mv original "$file"
+done
+resource=$fixture_bundle/macos/rs-pass.app/Contents/Resources/extension/firefox/rs-pass.xpi
+echo replaced > target/distrib/rs-pass.xpi
+cp target/distrib/rs-pass.xpi "$resource"
+reject_publish
+cp target/extension/firefox/rs-pass.xpi "$resource"
+cp "$resource" target/distrib/
+echo ' ' >> target/dist-manifest.json
+reject_publish
+echo "Rejected a moved tag, missing or replaced files, paired XPI changes and an altered manifest"
+( source "$scripts/build" )
+mv "$expected_dmg" original
+reject_publish
+echo changed > "$expected_dmg"
+reject_publish
+mv original "$expected_dmg"
+echo changed >> "$archive"
+reject_publish
+skip_image=1
+# Run outside an if condition so Bash honors errexit inside the sourced task.
+set +e
+( source "$scripts/build" )
+status=$?
+set -e
+test "$status" -ne 0
+test ! -e target/desktop.sha256
+test ! -e target/release.json
+reject_publish
+
+unset skip_image
+mkdir -p mise-tasks/apple target/apple apps/desktop/src-tauri/binaries
+echo 'ASC_ISSUER_ID=test ASC_KEY_PATH=test' > mise-tasks/apple/env.sh
+echo '{}' > target/apple/tauri.signed.conf.json
+echo host > apps/desktop/src-tauri/binaries/rs-pass-native-host-universal-apple-darwin
+( RS_PASS_TEAM_ID=test ASC_KEY_ID=test; source "$scripts/build" )
+echo "$root/$expected_dmg" | cmp notarized -
+PATH=$original_path node --test --test-concurrency=1 "$scripts"/tests/*.test.mjs

@@ -1,0 +1,77 @@
+# Policy: docs/tech/licensing.md
+
+[graph]
+all-features = true
+
+[advisories]
+unmaintained = "all"
+yanked = "deny"
+ignore = [
+  # Unmaintained (no vulnerability): TOML parser inside askama's derive macro, compile time
+  # only, via uniffi_bindgen (mobile bindings). Approved 2026-10-20; review 2027-01-20 or on uniffi upgrade.
+  { id = "RUSTSEC-2026-0374", reason = "basic-toml: build-time only (askama derive via uniffi_bindgen)" },
+  # Desktop shell transitive deps, unmaintained but no fix available upstream yet.
+  { id = "RUSTSEC-2024-0436", reason = "paste: proc-macro used by specta 2 rc (tauri-specta)" },
+  { id = "RUSTSEC-2024-0370", reason = "proc-macro-error: gtk-rs 0.18 macros under Tauri on Linux" },
+  { id = "RUSTSEC-2026-0370", reason = "zvariant: merged into zbus 6; zbus 5 via single-instance and system-idle-time" },
+  { id = "RUSTSEC-2026-0371", reason = "zbus_names: merged into zbus 6; same path as zvariant" },
+  { id = "RUSTSEC-2026-0372", reason = "zvariant_derive: merged into zbus 6; same path as zvariant" },
+]
+
+[licenses]
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "CC0-1.0",
+  "MPL-2.0",
+  "BlueOak-1.0.0",
+  "BSL-1.0",
+  "0BSD",
+  # On the allow-list in docs/tech/licensing.md; first users: iroh-relay's wasm websocket deps.
+  "Unlicense",
+  "MIT-0",
+]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+exceptions = [
+  # Fuzz targets only. Keep the compiler-rt and wrapper notices with the exact reviewed release.
+  { crate = "libfuzzer-sys@=0.4.13-rs-pass.1", allow = ["NCSA", "Apache-2.0 WITH LLVM-exception"] },
+  # Build-time only (system-deps -> cfg-expr on Linux); LLVM exception is permissive.
+  { crate = "target-lexicon", allow = ["Apache-2.0 WITH LLVM-exception"] },
+  # Mozilla CA root data (rustls-platform-verifier fallback); permissive data licence.
+  { crate = "webpki-root-certs", allow = ["CDLA-Permissive-2.0"] },
+  # Same Mozilla CA data, compiled in by iroh-relay / iroh-dns (relay and DNS-over-HTTPS TLS).
+  { crate = "webpki-roots", allow = ["CDLA-Permissive-2.0"] },
+]
+
+[licenses.private]
+# Vendored crates are publish = false too. Enforce their license expressions.
+ignore = false
+
+[bans]
+# RustCrypto is mid rand_core 0.6 -> 0.10 transition; duplicates expected for now.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+deny = [
+  { crate = "bincode", reason = "unmaintained, RUSTSEC-2025-0141 (docs/tech/stack.md)" },
+  { crate = "openssl-sys", reason = "RustCrypto/rustls only (docs/tech/crypto.md)" },
+  { crate = "openssl", reason = "RustCrypto/rustls only (docs/tech/crypto.md)" },
+]
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+# iOS Direct sync forks and the pinned CXF Jiff implementation.
+allow-git = [
+  "https://github.com/bitwarden/credential-exchange",
+  "https://github.com/iishabakaev/n0-dns-resolver",
+  "https://github.com/iishabakaev/netdev",
+]

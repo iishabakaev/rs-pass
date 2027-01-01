@@ -1,0 +1,10 @@
+include ':app'
+
+apply from: 'tauri.settings.gradle'
+// tauri.settings.gradle (written by tauri-build) holds absolute paths; the plugin module from this
+// checkout, so a worktree builds its own Kotlin.
+project(':rs-pass-tauri-plugin').projectDir = new File(settingsDir, '../../../../../native/android-autofill')
+
+// Autofill E2E app (docs/tech/mobile.md § End-to-end test); built only by `mise run e2e:android`.
+include ':rs-pass-e2e'
+project(':rs-pass-e2e').projectDir = new File(settingsDir, '../../../../../native/android-autofill/e2e')

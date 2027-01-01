@@ -1,0 +1,2 @@
+[bindings.python]
+cdylib_name = "rs_pass_service_ffi"

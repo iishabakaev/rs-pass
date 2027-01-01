@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Time-boxed run of every fuzz target (pinned nightly as task tool; FUZZ_SECONDS per target, default 30)"
+#MISE depends=["fuzz:check"]
+#MISE tools={rust="nightly-2026-10-01"}
+#MISE dir="{{config_root}}/fuzz"
+set -euo pipefail
+for target in $(cargo fuzz list); do
+  cargo fuzz run "$target" -- -max_total_time="${FUZZ_SECONDS:-30}"
+done

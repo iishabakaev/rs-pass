@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vault-directory-supported"
+description = "Enables the vault_directory_supported command without any pre-configured scope."
+commands.allow = ["vault_directory_supported"]
+
+[[permission]]
+identifier = "deny-vault-directory-supported"
+description = "Denies the vault_directory_supported command without any pre-configured scope."
+commands.deny = ["vault_directory_supported"]

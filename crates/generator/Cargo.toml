@@ -1,0 +1,27 @@
+[package]
+name = "rs-pass-generator"
+description = "rs-pass password/passphrase generator and strength estimate"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+site-rules = ["dep:password-rules-parser"]
+
+[dependencies]
+getrandom.workspace = true
+password-rules-parser = { workspace = true, optional = true }
+secrecy.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+zeroize.workspace = true
+zxcvbn.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

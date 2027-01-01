@@ -1,0 +1,24 @@
+# Keep the local service out of source archives, including prefixed exports.
+/hosted export-ignore
+/hosted/** export-ignore
+/mise-tasks/hosted export-ignore
+/mise-tasks/hosted/** export-ignore
+
+# Keep checkout instructions out of source archives.
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/.claude export-ignore
+
+# vercel-labs/agent-skills 063bee94 declares MIT but supplies no copyright or permission notice.
+/.agents/skills/vercel-react-best-practices export-ignore
+/.agents/skills/vercel-composition-patterns export-ignore
+
+# File tasks have no extension. Leave other assets under mise-tasks alone.
+/mise-tasks/** text eol=lf
+/mise-tasks/**/*.* !text !eol
+/mise-tasks/**/*.sh text eol=lf
+/mise-tasks/**/*.mjs text eol=lf
+
+*.go text eol=lf
+go.mod text eol=lf
+go.sum text eol=lf

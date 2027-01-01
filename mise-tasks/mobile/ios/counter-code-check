@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+#MISE description="Host Swift checks of iOS HOTP requests and automatic upgrade eligibility (no Simulator or device)"
+#MISE extends="xcode"
+set -euo pipefail
+mkdir -p target/native-tests
+xcrun --sdk macosx swiftc -warnings-as-errors \
+  native/ios-autofill/Sources/CredentialListRequest.swift \
+  native/ios-autofill/tests/counter-code/main.swift \
+  -o target/native-tests/ios-counter-code
+target/native-tests/ios-counter-code
+
+xcrun --sdk macosx swiftc -warnings-as-errors \
+  native/ios-autofill/Sources/UpgradeSlot.swift \
+  native/ios-autofill/tests/upgrade-slot/main.swift \
+  -o target/native-tests/ios-upgrade-slot
+target/native-tests/ios-upgrade-slot

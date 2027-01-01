@@ -1,0 +1,386 @@
+#!/usr/bin/env node
+//MISE description="Check the static Pages site on loopback with the UI Playwright installation"
+import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import http from "node:http";
+import { createRequire } from "node:module";
+import path from "node:path";
+const ui = createRequire(path.resolve("ui/e2e/package.json"));
+const { chromium } = ui("@playwright/test");
+const { AxeBuilder } = ui("@axe-core/playwright");
+const [screenshots, executablePath] = process.argv.slice(2);
+const root = "apps/site/public";
+const base = "/rs-pass/";
+const published = "https://iishabakaev.github.io" + base;
+const repository = "https://github.com/iishabakaev/rs-pass";
+const releases = repository + "/releases";
+const sourceRoot = repository + "/blob/main/";
+const types = { png: "image/png", xml: "application/xml", html: "text/html", css: "text/css", svg: "image/svg+xml", js: "text/javascript" };
+const files = new Map();
+const requests = new Set();
+assert.equal(fs.realpathSync(root), path.resolve(root), "symlink in the public directory path");
+for (const name of fs.readdirSync(root, { recursive: true })) {
+  const file = path.join(root, name);
+  const stat = fs.lstatSync(file);
+  assert(stat.isDirectory() || (stat.isFile() && stat.nlink === 1), name);
+  if (stat.isFile()) files.set(base + name.split(path.sep).join("/"), fs.readFileSync(file));
+}
+
+// Exercise the same allow-list that the manual Pages workflow stages.
+const workflow = fs.readFileSync(".github/workflows/pages.yml", "utf8");
+const staged = [...workflow.matchAll(/^ +cp (.+) "\$site(\/[^"]*)"/gm)].flatMap(([, names, target]) =>
+  names.split(" ").map(name => {
+    assert.equal("/" + name, target + path.posix.basename(name), "preserve site paths in the package");
+    return base + name;
+  }));
+assert.deepEqual(staged.sort(), [...files.keys()].sort(), "Pages package differs from the checked site");
+
+const server = http.createServer((request, response) => {
+  const url = new URL(request.url, "http://127.0.0.1").pathname;
+  const key = url.endsWith("/") ? url + "index.html" : url;
+  const file = files.has(key) ? key : base + "404.html";
+  response.writeHead(file === key ? 200 : 404, {
+    "Content-Type": types[file.split(".").pop()] || "application/octet-stream",
+  });
+  response.end(files.get(file));
+});
+
+function checkInstallGuide() {
+  const guide = fs.readFileSync("docs/product/install.md", "utf8").replaceAll("\r\n", "\n");
+  const section = guide.split(/^## From source$/m)[1]?.split(/^## /m)[0];
+  const commands = section?.match(/^```sh\n([\s\S]*?)^```$/m)?.[1];
+  assert(commands, "missing shell block in From source");
+  execFileSync("sh", ["-n"], { input: commands });
+  assert.match(commands, /^git clone --branch main /m);
+  assert.doesNotMatch(commands, /^git (checkout|switch) /m);
+  const range = section.match(/\(\.\.\/\.\.\/\.github\/actions\/setup\/action\.yml#L(\d+)-L(\d+)\)/);
+  assert(range, "link directly to the Linux dependencies");
+  const setup = fs.readFileSync(".github/actions/setup/action.yml", "utf8").split("\n");
+  assert.match(setup.slice(Number(range[1]) - 1, Number(range[2])).join("\n"), /libwebkit2gtk-4\.1-dev/);
+}
+
+async function openSite(browser, origin, locale, width, javaScriptEnabled) {
+  const height = width === 320 ? 568 : width === 390 ? 844 : 900;
+  const context = await browser.newContext({
+    viewport: { width, height }, reducedMotion: "reduce", serviceWorkers: "block", javaScriptEnabled,
+    isMobile: width <= 390, hasTouch: width <= 390,
+  });
+  const errors = [];
+  await context.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin === origin && url.pathname.startsWith(base)) {
+      requests.add(url.pathname);
+      return route.continue();
+    }
+    errors.push(url.href);
+    return route.abort();
+  });
+  await context.routeWebSocket("**/*", socket => {
+    errors.push("unexpected WebSocket");
+    return socket.close();
+  });
+  const page = await context.newPage();
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("requestfailed", request => errors.push(request.url()));
+  page.on("response", response => {
+    if (!response.ok() && response.url() !== origin + base + "missing/page") errors.push(response.url());
+  });
+  page.on("console", message => {
+    if (/content security policy/i.test(message.text())) errors.push(message.text());
+  });
+  assert.equal((await page.goto(origin + base + (locale === "ru" ? "ru/" : ""))).status(), 200);
+  assert.equal(await page.evaluate(() => innerWidth), width, "unexpected layout viewport");
+  return {
+    page,
+    async close() {
+      await context.close();
+      assert.deepEqual(errors, []);
+    },
+  };
+}
+
+async function checkDownloads(page, locale) {
+  assert.equal(await page.locator(".actions a").first().getAttribute("href"), releases);
+  assert.equal(await page.locator(".actions a").last().getAttribute("href"), "#download");
+  for (const link of [sourceRoot + "docs/product/install.md", sourceRoot + "docs/product/browser-extension.md#setup"]) {
+    assert.equal(await page.locator(`#download a[href="${link}"]:visible`).count(), 1, link);
+  }
+  const choices = await page.locator("#download .packages + .links a:visible").evaluateAll(nodes => nodes.map(n => n.href));
+  assert.deepEqual(choices, [releases, sourceRoot + "docs/product/install.md#from-source"]);
+  const packages = await page.locator("#download .packages > div:visible").evaluateAll(rows =>
+    Object.fromEntries(rows.map(row => [row.querySelector("dt").innerText, row.querySelector("dd").innerText])));
+  const russian = locale === "ru";
+  const instructions = await page.locator("#download > div").first().innerText();
+  for (const term of ["SHA256SUMS", "SHA-256", "Assets"]) assert(instructions.includes(term), term);
+  const formats = {
+    macOS: ["DMG"], Windows: ["MSI"], Linux: ["AppImage", "DEB", "RPM"],
+    Android: ["APK", russian ? "телефона" : "phone", "ARM", "x86", "-rc.", "Wear OS"],
+    "Wear OS": ["APK", russian ? "часов" : "watch"],
+    "iOS / iPadOS": ["iPhone", "iPad", "Apple Watch", "TestFlight", "App Store"],
+    [russian ? "CLI и сервер" : "CLI & server"]: ["rs-pass-cli", "rs-pass-server", "Windows x64"],
+    [russian ? "Браузеры" : "Browsers"]: ["Chromium", "ZIP", "Firefox", "XPI", "Safari"],
+  };
+  for (const [platform, terms] of Object.entries(formats)) {
+    for (const term of terms) assert(packages[platform]?.includes(term), platform + " " + term);
+  }
+  // Skip the header and follow the package guide without JavaScript.
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("#download:focus").count(), 1);
+}
+
+async function checkResourceLinks(page) {
+  const links = await page.locator("section a:visible, footer a:visible").evaluateAll(nodes => nodes.map(n => n.href));
+  assert.equal(links[0], releases);
+  for (const link of [
+    repository, sourceRoot + "docs/product/server.md", sourceRoot + "docs/product/guide/README.md",
+    sourceRoot + ".github/SUPPORT.md", sourceRoot + "CONTRIBUTING.md", sourceRoot + "SECURITY.md#report-a-vulnerability-privately",
+  ]) {
+    assert(links.includes(link), link);
+  }
+  for (const href of links) {
+    await page.keyboard.press("Tab");
+    const focused = await page.evaluate(() => {
+      const el = document.activeElement;
+      const rect = el.getBoundingClientRect();
+      return el.matches("a:focus-visible") && rect.top < innerHeight && rect.bottom > 0 ? el.href : null;
+    });
+    assert.equal(focused, href, "keyboard navigation to " + href);
+  }
+}
+
+async function checkStatic(browser, origin, locale, width, fontSize) {
+  const { page, close } = await openSite(browser, origin, locale, width, false);
+  await checkTextSize(page, fontSize);
+  assert.equal(await page.locator("main h1").count(), 1);
+  for (const id of ["download", "sync", "security", "project"]) {
+    assert.equal(await page.locator(`main section#${id}:visible`).count(), 1);
+  }
+  assert.equal(await page.locator(".list:visible, figcaption span:visible, meta[name=robots]").count(), 0);
+  assert.equal(await page.locator("article:visible").count(), 1);
+  if (screenshots) await page.screenshot({
+    path: path.join(screenshots, `pages-${locale}-${width}${fontSize === 16 ? "" : "-large"}-no-js.png`), fullPage: true,
+  });
+  await checkDownloads(page, locale);
+  await checkResourceLinks(page);
+  await checkLinks(page, origin);
+  if (width === 320) await checkMetadata(page, locale);
+  await close();
+  console.log(locale, width, fontSize, "no JS, keyboard navigation OK");
+}
+
+async function checkMetadata(page, locale) {
+  const canonical = published + (locale === "ru" ? "ru/" : "");
+  const href = selector => page.locator("head link" + selector).getAttribute("href");
+  assert.equal(await href("[rel=canonical]"), canonical);
+  for (const lang of ["en", "ru", "x-default"]) {
+    assert.equal(await href(`[rel=alternate][hreflang="${lang}"]`), published + (lang === "ru" ? "ru/" : ""));
+  }
+  const meta = name => page.locator(`meta[name="${name}"],meta[property="${name}"]`).getAttribute("content");
+  const description = await meta("description");
+  assert(description.trim());
+  assert.equal(await meta("og:url"), canonical);
+  assert.equal(await meta("twitter:card"), "summary_large_image");
+  for (const prefix of ["og:", "twitter:"]) {
+    assert.equal(await meta(prefix + "title"), await page.title());
+    assert.equal(await meta(prefix + "description"), description);
+    assert.equal(await meta(prefix + "image"), published + "social.png");
+    assert((await meta(prefix + "image:alt")).trim());
+  }
+  const source = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+  assert.equal(source.codeRepository, repository);
+  assert.equal(source.license, sourceRoot + "LICENSE");
+  assert.equal(source.targetProduct.license, source.license);
+  assert.equal(source.targetProduct["@type"], "SoftwareApplication");
+  assert.equal(source.targetProduct.url, canonical);
+  assert.equal(source.targetProduct.description, description);
+  if (locale === "en") {
+    const locations = await page.evaluate(xml => {
+      const doc = new DOMParser().parseFromString(xml, "application/xml");
+      return Array.from(doc.querySelectorAll("urlset > url > loc"), node => node.textContent);
+    }, files.get(base + "sitemap.xml").toString());
+    assert.deepEqual(locations, [published, published + "ru/"]);
+    assert.deepEqual(files.get(base + "tile.svg"), fs.readFileSync("assets/brand/tile.svg"));
+    for (const [file, width, height] of [["social.png", 1200, 630], ["icon.png", 180, 180]]) {
+      const data = files.get(base + file);
+      assert.equal(data.readUInt32BE(16), width);
+      assert.equal(data.readUInt32BE(20), height);
+    }
+  }
+  console.log(locale, "SEO OK");
+}
+
+function previewLayout(button) {
+  const rect = node => node.getBoundingClientRect();
+  const contains = (outer, inner, gap = 0) =>
+    inner.left >= outer.left + gap && inner.right <= outer.right - gap &&
+    inner.top >= outer.top + gap && inner.bottom <= outer.bottom - gap;
+  const overlaps = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const box = rect(button);
+  const frame = button.closest(".window");
+  const style = getComputedStyle(button);
+  const ring = Math.max(0, parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset));
+  const icon = button.querySelector("i");
+  const label = button.querySelector("span");
+  const problems = [];
+  if (!button.matches(":focus-visible") || style.outlineStyle === "none" ||
+      !parseFloat(style.outlineWidth) || style.outlineColor === "rgba(0, 0, 0, 0)") {
+    problems.push("missing focus");
+  }
+  if (!contains({ left: 0, top: 0, right: innerWidth, bottom: innerHeight }, box, ring)) {
+    problems.push(["outside viewport", box.toJSON(), ring]);
+  }
+  if (!contains(rect(frame), box, ring + frame.clientLeft)) problems.push("clipped by preview");
+  for (const part of [icon, label]) {
+    const r = rect(part);
+    if (!part.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }) ||
+        !r.width || !r.height || !contains(box, r) || part.scrollWidth > part.clientWidth) {
+      problems.push("hidden or clipped " + part.tagName);
+    }
+  }
+  if (overlaps(rect(icon), rect(label))) problems.push("overlapping icon and label");
+  for (const other of frame.querySelectorAll("button")) {
+    if (other !== button && overlaps(box, rect(other))) problems.push("overlapping buttons");
+  }
+  return problems;
+}
+
+async function checkPreview(page, width, fontSize) {
+  const buttons = page.getByRole("button");
+  assert.equal(await buttons.count(), 4);
+  if (width === 390 && fontSize === 16) {
+    const tops = await buttons.evaluateAll(nodes => nodes.map(node => node.getBoundingClientRect().top));
+    assert.equal(new Set(tops).size, 1, "the preview should fit in one row");
+  }
+  // Start on the last record so even the first activation must change the selection.
+  const items = await buttons.all();
+  for (const _ of items) await page.keyboard.press("Tab");
+  await page.keyboard.press("Space");
+  for (const key of ["Enter", "Space"]) {
+    for (const _ of items) await page.keyboard.press("Shift+Tab");
+    for (const button of items) {
+      await page.keyboard.press("Tab");
+      assert.deepEqual(await button.evaluate(previewLayout), []);
+      assert.equal(await button.getAttribute("aria-pressed"), "false");
+      await page.keyboard.press(key);
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert.equal(await page.locator('button[aria-pressed="true"]').count(), 1);
+      assert.equal(await button.getAttribute("aria-controls"), await page.locator("article:visible").getAttribute("id"));
+      const title = await page.locator("article:visible h2").evaluate(el => el.lastChild.data);
+      assert.equal(title, await button.locator("span").evaluate(el => el.firstChild.data));
+      assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  }
+}
+
+async function checkLinks(page, origin) {
+  assert.equal(await page.locator(`header a[href="${repository}"]:visible`).count(), 1);
+  assert.equal(await page.locator(`header a[href="${sourceRoot}.github/SUPPORT.md"]:visible`).count(), 1);
+  for (const link of await page.locator("a,link[href]").evaluateAll(nodes => nodes.map(n => n.href))) {
+    const url = new URL(link);
+    if (url.origin === origin || link.startsWith(published)) {
+      assert(files.has(url.pathname + (url.pathname.endsWith("/") ? "index.html" : "")), link);
+      if (url.hash) assert.equal(await page.locator(url.hash).count(), 1);
+    } else if (link !== repository && link !== releases) {
+      assert(link.startsWith(sourceRoot), link);
+      const file = url.pathname.split("/blob/main/")[1];
+      assert(file.startsWith("docs/") || ["LICENSE", "CONTRIBUTING.md", "SECURITY.md", ".github/SUPPORT.md"].includes(file), link);
+      assert.equal(fs.realpathSync(file), path.resolve(file), link);
+      assert(fs.statSync(file).isFile(), link);
+      if (url.hash) {
+        const headings = fs.readFileSync(file, "utf8").match(/^#+ .+$/gm) ?? [];
+        assert(headings.some(h => h.replace(/^#+ /, "#").toLowerCase().replaceAll(" ", "-") === url.hash), link);
+      }
+    }
+  }
+}
+
+async function checkTextSize(page, fontSize) {
+  if (fontSize !== 16) await page.evaluate(size => { document.documentElement.style.fontSize = size + "px"; }, fontSize);
+  assert.equal(await page.locator("html").evaluate(el => getComputedStyle(el).fontSize), fontSize + "px");
+  assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+async function check(browser, origin, locale, width, fontSize) {
+  const { page, close } = await openSite(browser, origin, locale, width, true);
+  const home = origin + base;
+  await checkTextSize(page, fontSize);
+  assert.equal(await page.locator("html").getAttribute("lang"), locale);
+  assert.equal(await page.locator("input,form,textarea").count(), 0);
+  await checkLinks(page, origin);
+  if (screenshots) await page.screenshot({
+    path: path.join(screenshots, `pages-${locale}-${width}${fontSize === 16 ? "" : "-large"}.png`), fullPage: true,
+  });
+  if (fontSize === 16 && (width === 390 || width === 1440)) {
+    const firstScreen = await page.evaluate(() => {
+      const bottom = selector => document.querySelector(selector).getBoundingClientRect().bottom;
+      return Math.max(bottom(".actions"), bottom(".systems"), bottom(".list button")) <= innerHeight;
+    });
+    assert(firstScreen, "show the platform list, download and interactive sample above the fold");
+    if (screenshots) await page.screenshot({ path: path.join(screenshots, `hero-${locale}-${width}.png`) });
+  }
+  assert(await page.locator("svg use").evaluateAll(icons =>
+    icons.every(icon => !icon.checkVisibility() || icon.getBBox().width > 0)), "missing preview icons");
+  if (width === 1440 || width === 390 || width === 320) {
+    const result = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+    assert.deepEqual(result.violations.map(v => [v.id, v.nodes.map(n => n.target)]), []);
+  }
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(".skip:focus-visible").count(), 1);
+  await page.keyboard.press("Enter");
+  assert.equal(await page.locator("main:focus").count(), 1);
+  for (const action of await page.locator(".actions a").all()) {
+    await page.keyboard.press("Tab");
+    assert(await action.evaluate(el => el.matches(":focus-visible")));
+  }
+  await checkPreview(page, width, fontSize);
+  await checkResourceLinks(page);
+  const language = page.locator("nav [hreflang]");
+  if (width <= 390) {
+    await page.locator('.actions a[href="#download"]').tap();
+    await page.waitForURL(home + (locale === "ru" ? "ru/" : "") + "#download");
+    await language.tap();
+  } else {
+    await language.click();
+  }
+  await page.waitForURL(home + (locale === "ru" ? "" : "ru/"));
+  assert.equal((await page.goto(home + "missing/page")).status(), 404);
+  assert.equal(await page.locator("meta[name=robots]").getAttribute("content"), "noindex");
+  await checkTextSize(page, fontSize);
+  if (screenshots && locale === "en" && width === 320 && fontSize === 32) await page.screenshot({
+    path: path.join(screenshots, "404-large.png"), fullPage: true,
+  });
+  await page.locator("a").nth(locale === "ru" ? 1 : 0).click();
+  await page.waitForURL(home + (locale === "ru" ? "ru/" : ""));
+  await close();
+  console.log(locale, width, fontSize, "OK");
+}
+
+checkInstallGuide();
+server.listen(0, "127.0.0.1", async () => {
+  const origin = "http://127.0.0.1:" + server.address().port;
+  let browser;
+  try {
+    browser = await chromium.launch({ executablePath });
+    for (const locale of ["en", "ru"]) {
+      for (const [width, size] of [[320, 16], [390, 32], [1440, 16]]) {
+        await checkStatic(browser, origin, locale, width, size);
+      }
+      for (const [width, size] of [
+        [1440, 16], [1104, 16], [768, 16], [576, 16], [390, 16], [320, 16],
+        [1440, 32], [390, 32], [320, 32],
+      ]) {
+        await check(browser, origin, locale, width, size);
+      }
+    }
+    console.log("Pages package, loopback-only requests and nested 404 recovery OK");
+    console.log("Observed paths", [...requests].sort().join(" "));
+  } finally {
+    server.close();
+    await browser?.close();
+  }
+});

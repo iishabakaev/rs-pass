@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "rs-pass" },
+  "extDescription": { "message": "Fill logins from the rs-pass desktop app." },
+  "commandFillLogin": { "message": "Fill login on this page" }
+}

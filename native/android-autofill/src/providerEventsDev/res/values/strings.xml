@@ -1,0 +1,15 @@
+<resources>
+    <string name="autofill_label" translatable="false">rs-pass (provider events development)</string>
+    <string name="events_upgrades">Automatic passkey upgrades</string>
+    <string name="events_upgraded">rs-pass saved a new passkey</string>
+    <string name="events_notifications">Allow passkey upgrade notifications</string>
+    <string name="events_receive">Receive passkeys</string>
+    <string name="events_offer">Offer passkeys to another provider</string>
+    <string name="events_send">Send passkeys</string>
+    <string name="events_offered">Start importing from rs-pass in the other provider within two minutes.</string>
+    <string name="events_received">Passkeys imported into the personal vault.</string>
+    <string name="events_receive_from">Import passkeys from %1$s into the personal vault?</string>
+    <string name="events_send_to">Send the personal vault’s passkeys to %1$s?</string>
+    <string name="events_failed">Could not complete credential exchange. Check your password and whether this device supports Google Play services credential transfer.</string>
+    <string name="events_no_passkeys">No passkeys are available to transfer.</string>
+</resources>

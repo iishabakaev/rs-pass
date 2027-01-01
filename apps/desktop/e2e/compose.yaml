@@ -1,0 +1,21 @@
+# mise-tasks/e2e/desktop.mjs prepares the build context, read-only inputs and empty output directory.
+name: rs-pass-e2e
+services:
+  e2e:
+    build: ${E2E_SOURCE:?}/apps/desktop/e2e
+    image: rs-pass-e2e-desktop
+    init: true
+    # No project network: the suites need only outbound access (mise, pnpm, Firefox download).
+    network_mode: bridge
+    volumes:
+      - ${E2E_SOURCE:?}:/src:ro
+      # Toolchains, shared by both suites.
+      - home:/root
+      # Repo copy per suite (entrypoint.sh): Linux node_modules and target never touch the host.
+      - work:/work
+      - ${E2E_ARTIFACTS:?}:/work/repo/target/${E2E_NAME:?}-artifacts
+volumes:
+  home:
+    name: rs-pass-e2e-desktop-home
+  work:
+    name: rs-pass-${E2E_NAME:?}-work

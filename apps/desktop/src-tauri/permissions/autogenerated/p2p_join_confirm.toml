@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-p2p-join-confirm"
+description = "Enables the p2p_join_confirm command without any pre-configured scope."
+commands.allow = ["p2p_join_confirm"]
+
+[[permission]]
+identifier = "deny-p2p-join-confirm"
+description = "Denies the p2p_join_confirm command without any pre-configured scope."
+commands.deny = ["p2p_join_confirm"]

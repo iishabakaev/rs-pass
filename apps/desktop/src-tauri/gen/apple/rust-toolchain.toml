@@ -1,0 +1,6 @@
+# Xcode's "Build Rust Code" phase runs with a cleared environment (no mise, no RUSTUP_TOOLCHAIN);
+# keep in sync with `rust` in /mise.toml.
+[toolchain]
+channel = "1.99.1"
+# llvm-tools: llvm-objcopy, which swift-rs needs on Xcode 27 to export the plugin's @_cdecl symbols.
+components = ["llvm-tools"]

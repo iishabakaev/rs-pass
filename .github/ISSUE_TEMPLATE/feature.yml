@@ -1,0 +1,27 @@
+name: Feature proposal
+description: Suggest an improvement to an open-source component or its documentation.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a possible vulnerability, stop and follow the [security policy](https://github.com/iishabakaev/rs-pass/blob/main/SECURITY.md).
+        Use fictional data only, including in the title. Omit personal details, credentials, keys, Emergency Kits, vaults, exports, screenshots and diagnostic dumps.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Name the app, command or documentation page and describe where you get stuck.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What would a successful result look like?
+      description: Give an example that someone could use to verify the improvement.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: What have you tried, and what limitations remain?

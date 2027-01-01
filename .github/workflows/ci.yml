@@ -1,0 +1,141 @@
+# Run on release tags and by request. The local pre-push hook runs mise run check.
+# See docs/tech/tooling.md for runner setup and local verification.
+name: CI
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  # Full debug info for workspace crates overflows the Linux runner disk.
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free runner disk (Linux)
+        if: runner.os == 'Linux'
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      - uses: ./.github/actions/setup
+      - run: mise run check
+
+  e2e-desktop:
+    name: desktop GUI e2e (Linux, tauri-driver)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          apt: webkit2gtk-driver xvfb
+      - run: mise run e2e:desktop:linux
+
+  e2e-extension-firefox:
+    name: extension e2e (Linux, Firefox)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          apt: xvfb libasound2t64
+      - run: mise run e2e:extension:firefox:linux
+
+  e2e-ui:
+    name: UI e2e (mock backend, Chromium)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          rust-cache: "false"
+      - run: pnpm --filter @rs-pass/ui-e2e exec playwright install --with-deps chromium
+      - run: mise run e2e:ui
+
+  fuzz:
+    name: fuzz targets build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          cache-workspaces: fuzz
+          pnpm: "false"
+      - run: mise run fuzz:check
+      - name: Short fuzz run
+        env:
+          FUZZ_SECONDS: "20"
+        run: mise run fuzz
+
+  e2e-server:
+    name: sync server e2e (docker compose, SQLite + Postgres)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          pnpm: "false"
+      - run: mise run e2e:server
+
+  check-android:
+    name: Android clippy (arm64, ARMv7, x86) and x86_64 APK
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Free runner disk
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      # The Android SDK (~9 GB) would fill the repository cache.
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          cache-task-tools: "false"
+      - run: mise run mobile:android:sdk
+        env:
+          ANDROID_SDK_NO_EMULATOR: "1"
+      - run: mise run check:android
+      - run: mise run mobile:android:build -- --debug
+
+  check-ios:
+    name: iOS build + clippy (Simulator)
+    # iOS 26.2 SDK (ASSavePasswordRequest): Xcode 26.
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - run: mise run check:ios
+      - run: mise run mobile:ios:build

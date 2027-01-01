@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Build and archive the CLI and SQLite server for one native preview target"
+set -euo pipefail
+
+target=$1
+suffix=
+if [[ $target == *-windows-msvc ]]; then suffix=.exe; fi
+cargo build --locked --release --target "$target" -p rs-pass-cli -p rs-pass-server --bins
+tar -czf "rs-pass-$target.tar.gz" LICENSE THIRD_PARTY_NOTICES.md \
+  -C "${CARGO_TARGET_DIR:-target}/$target/release" "rs-pass$suffix" "rs-pass-server$suffix"

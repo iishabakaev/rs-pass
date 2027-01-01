@@ -1,0 +1,32 @@
+/target
+# Separate local repository. Never add it as a submodule.
+/hosted/
+/mise-tasks/hosted/
+node_modules/
+/ui/e2e/test-results/
+# Agent worktrees
+.claude/worktrees/
+
+# Local signing credentials and profiles
+.appstoreconnect
+.fastlane/
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.jks
+*.keystore
+key.pem
+
+# Local environment files
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+mise.local.toml
+
+# Local metadata and merge leftovers
+.DS_Store
+*.orig

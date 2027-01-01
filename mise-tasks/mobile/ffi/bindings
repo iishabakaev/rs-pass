@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+#MISE description="UniFFI bindings of rs-pass-ffi (library mode from a host build of the FFI crate alone; its features serve the mobile targets): Kotlin for native/android-autofill, Swift for native/ios-autofill"
+#MISE sources=["crates/ffi/**", "Cargo.lock"]
+#MISE outputs=["native/android-autofill/build/generated/uniffi/**", "native/ios-autofill/build/generated/uniffi/module.modulemap"]
+#MISE env={LIB_EXT="{{ os(macos='dylib', linux='so') }}"}
+set -euo pipefail
+cargo build -p rs-pass-ffi
+bindgen() {
+  rm -rf "$2"
+  mkdir -p "$2"
+  cargo run -q -p rs-pass-ffi --features bindgen --bin uniffi-bindgen -- generate \
+    --library "${CARGO_TARGET_DIR:-target}/debug/librs_pass_ffi.$LIB_EXT" --language "$1" --no-format --out-dir "$2"
+}
+bindgen kotlin native/android-autofill/build/generated/uniffi
+swift=native/ios-autofill/build/generated/uniffi
+bindgen swift "$swift"
+# Clang finds `module.modulemap` on the extension's SWIFT_INCLUDE_PATHS.
+mv "$swift/RsPassFfiFFI.modulemap" "$swift/module.modulemap"

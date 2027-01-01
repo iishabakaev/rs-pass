@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+#MISE description="Verify native Go and JS/WASM direct reads and CLI rotation with a loopback relay"
+#MISE tools={go="1.27.5", python="3.15.2"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+mise run sdk:python:direct:build
+mise run sdk:go:direct:build
+mise run build:server:web
+cargo build --locked -p rs-pass-cli -p rs-pass-server
+export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=1
+export CGO_CFLAGS="-I$PWD/target/go-direct"
+export CGO_LDFLAGS="-L$PWD/target/go-direct -lrs_pass_service_ffi -Wl,-rpath,$PWD/target/go-direct"
+out="$PWD/target/go-direct/machine-relay-test"
+(cd sdk/go && go test -c -tags rspass_direct -o "$out" ./direct)
+export PYTHONPATH="$PWD/sdk/python" PYTHONDONTWRITEBYTECODE=1
+RS_PASS_SDK_TEST_BIN="$(cd "${CARGO_TARGET_DIR:-target}/debug" && pwd)"
+RS_PASS_TEST_NODE="$(command -v node)"
+export RS_PASS_SDK_TEST_BIN RS_PASS_TEST_NODE
+export RS_PASS_TEST_GO_SDK="$out" RS_PASS_TEST_WASM_JS="$PWD/target/web-vault/web_vault.js"
+exec python -W error -m unittest discover -s sdk/python/tests_direct -v

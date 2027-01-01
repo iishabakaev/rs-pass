@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-generator-set-defaults"
+description = "Enables the generator_set_defaults command without any pre-configured scope."
+commands.allow = ["generator_set_defaults"]
+
+[[permission]]
+identifier = "deny-generator-set-defaults"
+description = "Denies the generator_set_defaults command without any pre-configured scope."
+commands.deny = ["generator_set_defaults"]

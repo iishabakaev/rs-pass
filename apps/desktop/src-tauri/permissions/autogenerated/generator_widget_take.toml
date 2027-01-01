@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-generator-widget-take"
+description = "Enables the generator_widget_take command without any pre-configured scope."
+commands.allow = ["generator_widget_take"]
+
+[[permission]]
+identifier = "deny-generator-widget-take"
+description = "Denies the generator_widget_take command without any pre-configured scope."
+commands.deny = ["generator_widget_take"]

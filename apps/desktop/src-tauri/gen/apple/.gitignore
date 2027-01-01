@@ -1,0 +1,5 @@
+xcuserdata/
+build/
+Externals/
+# Generated from project.yml by `xcodegen generate` (every mobile:ios task).
+rs-pass-desktop.xcodeproj/

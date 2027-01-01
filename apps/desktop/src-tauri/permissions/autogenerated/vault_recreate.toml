@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-vault-recreate"
+description = "Enables the vault_recreate command without any pre-configured scope."
+commands.allow = ["vault_recreate"]
+
+[[permission]]
+identifier = "deny-vault-recreate"
+description = "Denies the vault_recreate command without any pre-configured scope."
+commands.deny = ["vault_recreate"]

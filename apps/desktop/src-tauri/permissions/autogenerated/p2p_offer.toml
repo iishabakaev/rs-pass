@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-p2p-offer"
+description = "Enables the p2p_offer command without any pre-configured scope."
+commands.allow = ["p2p_offer"]
+
+[[permission]]
+identifier = "deny-p2p-offer"
+description = "Denies the p2p_offer command without any pre-configured scope."
+commands.deny = ["p2p_offer"]

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-generator-strength"
+description = "Enables the generator_strength command without any pre-configured scope."
+commands.allow = ["generator_strength"]
+
+[[permission]]
+identifier = "deny-generator-strength"
+description = "Denies the generator_strength command without any pre-configured scope."
+commands.deny = ["generator_strength"]

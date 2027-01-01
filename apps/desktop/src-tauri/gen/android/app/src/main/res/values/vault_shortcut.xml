@@ -1,0 +1,4 @@
+<resources>
+    <string name="vault_shortcut_description">Open the rs-pass Generator</string>
+    <string name="vault_shortcut_title">Generator</string>
+</resources>

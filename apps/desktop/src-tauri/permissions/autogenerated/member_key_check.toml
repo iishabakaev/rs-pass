@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-member-key-check"
+description = "Enables the member_key_check command without any pre-configured scope."
+commands.allow = ["member_key_check"]
+
+[[permission]]
+identifier = "deny-member-key-check"
+description = "Denies the member_key_check command without any pre-configured scope."
+commands.deny = ["member_key_check"]

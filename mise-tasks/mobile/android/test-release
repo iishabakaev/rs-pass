@@ -1,0 +1,193 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE description="Test the tag-to-APK release path with synthetic packages and disposable PKCS12 keys"
+#MISE tools={java="temurin-21.0.12+8.0.LTS",android-sdk="23.0"}
+#MISE env={JAVA_TOOL_OPTIONS=""}
+set +x
+set -euo pipefail
+umask 077
+unset ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_CERT_SHA256
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+trap 'exit 1' HUP INT TERM
+cd "$tmp"
+export HOME="$tmp" ANDROID_USER_HOME="$tmp/.android" RUNNER_TEMP="$tmp" GITHUB_OUTPUT="$tmp/output"
+export PATH="$tmp/bin:$PATH" RELEASE_TAG=v1.2.3
+tasks="$MISE_PROJECT_ROOT/mise-tasks/mobile/android"
+source "$tasks/apk.sh"
+phone=apps/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release
+wear=native/wear-os/build/outputs/apk/release
+mkdir -p bin "$phone" "$wear" assets
+
+reject() {
+  local error=$1
+  shift
+  if ("$@") >log 2>&1 || ! grep -Fq "$error" log; then
+    echo "Expected failure mentioning $error at line ${BASH_LINENO[0]}" >&2
+    if [[ -z ${ANDROID_KEYSTORE_BASE64:-} ]]; then cat log >&2; fi
+    exit 1
+  fi
+}
+
+# Substitute the two expensive builds and their SDK installer. All APK and signature tools are real.
+cat >bin/mise <<'STUB'
+#!/usr/bin/env bash
+set -eu
+[[ -z ${ANDROID_KEYSTORE_BASE64:-} && -z ${ANDROID_KEYSTORE_PASSWORD:-} ]]
+[[ $ORG_GRADLE_PROJECT_rsPassProviderEventsDev == false ]]
+case "$*" in
+  'run mobile:android:build')
+    [[ $ANDROID_TARGET == all ]]
+    dir=apps/desktop/src-tauri/gen/android/app/build/outputs/apk/universal/release ;;
+  'run mobile:wear:build -- assembleRelease')
+    [[ $RS_PASS_WEAR_VERSION_CODE == 1002003 ]]
+    dir=native/wear-os/build/outputs/apk/release
+    [[ ! -e $dir/output-metadata.json ]] ;;
+  *) exit 1 ;;
+esac
+cp "$dir/index" "$dir/output-metadata.json"
+STUB
+cat >bin/git <<'STUB'
+#!/usr/bin/env bash
+case "$1" in
+  tag) echo "${LATEST_TAG:-v1.2.3}" ;;
+  rev-parse) echo 'test-commit' ;;
+  *) exit 1 ;;
+esac
+STUB
+cat >bin/cargo <<'STUB'
+#!/bin/sh
+echo "generator@${CARGO_VERSION:-1.2.3}"
+STUB
+printf '%s\n' '#!/bin/sh' 'test "$*" = "--no-metrics sdk install build-tools/36.1.0@36.1.0"' >bin/android
+chmod +x bin/*
+[[ $(command -v mise) == "$tmp/bin/mise" ]]
+echo '{"version":"1.2.3"}' >apps/desktop/src-tauri/tauri.conf.json
+echo 'synthetic' > classes.dex
+echo 'synthetic' > assets/eff_large_wordlist.txt
+for abi in arm64-v8a armeabi-v7a x86 x86_64; do
+  mkdir -p "lib/$abi"
+  for lib in librs_pass_desktop libjnidispatch; do echo synthetic >"lib/$abi/$lib.so"; done
+done
+
+fixture() {
+  local dir=$1 variant=$2 package=$3 min=$4 feature='' standalone='' name=app-release-unsigned.apk
+  if [[ $variant == release ]]; then
+    feature='<uses-feature android:name="android.hardware.type.watch" />'
+    standalone='<meta-data android:name="com.google.android.wearable.standalone" android:value="true" />'
+  fi
+  cat >AndroidManifest.xml <<XML
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="$package"
+    android:versionCode="${CODE:-1002003}" android:versionName="1.2.3">
+  <uses-sdk android:minSdkVersion="$min" android:targetSdkVersion="36" />
+  $feature
+  <application android:allowBackup="false" android:usesCleartextTraffic="false" ${FLAGS:-}>
+    $standalone
+    ${SERVICE:-}
+  </application>
+</manifest>
+XML
+  "$tools/aapt2" link -I "$ANDROID_HOME/platforms/android-36/android.jar" -o "$dir/$name" --manifest AndroidManifest.xml
+  if [[ $variant == release ]]; then
+    zip -0q "$dir/$name" classes.dex assets/*
+  else
+    zip -q "$dir/$name" classes.dex lib/*/*.so
+  fi
+  cat >"$dir/index" <<JSON
+{"artifactType":{"type":"APK"},"variantName":"$variant","applicationId":"$package",
+"elements":[{"versionCode":1002003,"versionName":"1.2.3","filters":[],"outputFile":"$name"}]}
+JSON
+}
+
+fixture "$phone" universalRelease dev.rs_pass.desktop 26
+fixture "$wear" release dev.rs_pass.watch 30
+for tag in v0.0.0 v2100.0.1; do
+  RELEASE_TAG="$tag" reject 'Android versionCode' release_version
+done
+for tag in v0.1000.0 v1.2.1000 v1.2.3-rc.1 v01.2.3; do
+  RELEASE_TAG="$tag" reject 'stable vX.Y.Z' release_version
+done
+LATEST_TAG=v1.3.0 reject 'newest stable release tag' bash "$tasks/release-build"
+CARGO_VERSION=1.2.2 reject 'Cargo version' bash "$tasks/release-build"
+cp "$wear/index" "$wear/output-metadata.json"
+mkdir bad-build
+cp "$wear/index" "$wear/valid-index"
+jq '.variantName = "debug"' "$wear/valid-index" >"$wear/index"
+RUNNER_TEMP="$tmp/bad-build" reject 'Invalid release APK metadata' bash "$tasks/release-build"
+mv "$wear/valid-index" "$wear/index"
+bash "$tasks/release-build"
+export ANDROID_INPUT_SHA256 WEAR_INPUT_SHA256
+ANDROID_INPUT_SHA256=$(sed -n 's/^android-sha256=//p' output)
+WEAR_INPUT_SHA256=$(sed -n 's/^wear-sha256=//p' output)
+[[ $ANDROID_INPUT_SHA256 == "$(apk_sha256 android-input/phone-unsigned.apk)" ]]
+[[ $WEAR_INPUT_SHA256 == "$(apk_sha256 android-input/wear-unsigned.apk)" ]]
+sign="$tasks/release-sign"
+bash "$sign" --prepare
+ANDROID_INPUT_SHA256=wrong reject 'SHA-256 mismatch' bash "$sign" --prepare
+reject 'Expected the Android release keystore' bash "$sign"
+
+release_version
+bad="$tmp/$phone/app-release-unsigned.apk"
+FLAGS='android:debuggable="true"' fixture "$phone" universalRelease dev.rs_pass.desktop 26
+reject 'release manifest' check_apk_contents "$bad" dev.rs_pass.desktop
+FLAGS='android:testOnly="true"' fixture "$phone" universalRelease dev.rs_pass.desktop 26
+reject 'release manifest' check_apk_contents "$bad" dev.rs_pass.desktop
+SERVICE='<service android:name="dev.rs_pass.autofill.credentials.PasskeyEventsService" />' \
+  fixture "$phone" universalRelease dev.rs_pass.desktop 26
+reject 'release manifest' check_apk_contents "$bad" dev.rs_pass.desktop
+CODE=1 fixture "$phone" universalRelease dev.rs_pass.desktop 26
+reject 'release manifest' check_apk_contents "$bad" dev.rs_pass.desktop
+fixture "$phone" universalRelease dev.rs_pass.other 26
+reject 'release manifest' check_apk_contents "$bad" dev.rs_pass.desktop
+echo 'Landroidx/credentials/providerevents/service/CredentialProviderEventsService;' >classes.dex
+zip -q "$bad" classes.dex
+reject 'Provider Events bytecode' check_apk_contents "$bad" dev.rs_pass.desktop
+cp android-input/phone-unsigned.apk "$bad"
+mkdir lib/mips
+echo 'other ABI' > lib/mips/libunexpected.so
+zip -q "$bad" lib/mips/libunexpected.so
+reject 'four Android ABIs' check_apk_contents "$bad" dev.rs_pass.desktop
+zip -qd "$bad" lib/mips/libunexpected.so lib/x86/libjnidispatch.so
+reject 'lib/x86/libjnidispatch.so' check_apk_contents "$bad" dev.rs_pass.desktop
+
+# Test-only keys never leave this temporary directory or reach the build stub.
+export ANDROID_KEYSTORE_PASSWORD='synthetic signing passphrase'
+export ANDROID_KEYSTORE_BASE64 ANDROID_CERT_SHA256
+test_identity() {
+  local store="$tmp/test-$1.p12"
+  keytool -genkeypair -storetype PKCS12 -keystore "$store" -keyalg RSA -keysize 2048 -validity "$1" \
+    -startdate "$2" -alias rs-pass-release -dname "CN=${3:-Disposable fixture}" \
+    -storepass:env ANDROID_KEYSTORE_PASSWORD >/dev/null 2>&1
+  ANDROID_KEYSTORE_BASE64=$(base64 < "$store" | tr -d '\n')
+  keytool -exportcert -storetype PKCS12 -keystore "$store" -alias rs-pass-release \
+    -storepass:env ANDROID_KEYSTORE_PASSWORD >certificate.der
+  ANDROID_CERT_SHA256=$(shasum -a 256 <certificate.der | cut -d' ' -f1)
+  rm "$store"
+}
+test_identity 1 -3d
+reject 'not currently valid' node "$tasks/certificate.mjs" <certificate.der
+test_identity 400 +3d
+reject 'not currently valid' node "$tasks/certificate.mjs" <certificate.der
+test_identity 400 -1d 'Android Debug'
+reject 'Unexpected Android signing certificate' node "$tasks/certificate.mjs" <certificate.der
+test_identity 400 -1d
+node "$tasks/certificate.mjs" <certificate.der 2>log
+[[ ! -s log ]]
+ANDROID_CERT_SHA256=$(printf '%064d' 0) reject 'signing certificate' bash "$sign"
+[[ ! -e android-signed && -z $(find . -name '*.p12') ]]
+test_identity 10 -1d
+: >output
+bash "$sign" 2>log
+grep -Fq '::warning::Android signing certificate expires at ' log
+unset ANDROID_KEYSTORE_PASSWORD ANDROID_KEYSTORE_BASE64
+signed=android-signed/rs-pass-android-universal.apk
+watch=android-signed/rs-pass-wear-os.apk
+[[ $(find android-signed -type f | wc -l) -eq 2 && -z $(find . -name '*.p12') ]]
+grep -Fxq "android-sha256=$(apk_sha256 "$signed")" output
+grep -Fxq "wear-sha256=$(apk_sha256 "$watch")" output
+reject 'already signed' check_unsigned "$signed"
+reject 'Unexpected APK signer' check_signature "$tmp/$watch" "$(printf '%064d' 0)"
+# Flip content in a stored entry without changing ZIP structure or alignment.
+LC_ALL=C perl -pe 's/synthetic/tampering/g' "$watch" >changed.apk
+reject 'signature verification failed' check_signature "$tmp/changed.apk" "$ANDROID_CERT_SHA256"
+echo 'Android release checks passed'

@@ -1,0 +1,2 @@
+# Tauri copies its Swift/Kotlin API here when building the plugin (native/tauri-plugin).
+/.tauri

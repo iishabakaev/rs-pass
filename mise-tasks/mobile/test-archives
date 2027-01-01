@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE description="Check mobile release packaging against temporary ZIP fixtures"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/mobile/archives.sh"
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+
+reject() {
+  local expected=$1
+  shift
+  if "$@" >log 2>&1 || ! grep -Fq "$expected" log; then
+    cat log >&2
+    echo "Expected failure mentioning $expected" >&2
+    exit 1
+  fi
+}
+
+app=Payload/rs-pass.app
+for name in autofill safari widget; do
+  mkdir -p "$app/PlugIns/rs-pass-$name.appex"
+  touch "$app/PlugIns/rs-pass-$name.appex/rs-pass-$name"
+done
+mkdir -p "$app/Watch/rs-pass-watch.app"
+touch "$app/Watch/rs-pass-watch.app/rs-pass-watch"
+zip -qr valid.ipa Payload
+check_ipa valid.ipa
+for binary in "$app"/{PlugIns,Watch}/*/*; do
+  cp valid.ipa invalid.ipa
+  zip -qd invalid.ipa "$binary"
+  mkdir -p "other/$(dirname "$binary")"
+  cp "$binary" "other/$binary"
+  zip -q invalid.ipa "other/$binary"
+  reject "$binary" check_ipa invalid.ipa
+done
+
+# Stand in for Tauri and publish only the indexes selected for this invocation.
+mkdir bin
+cat >bin/cargo <<'STUB'
+#!/usr/bin/env bash
+set -eu
+echo "$@" >args
+for flavor in ${OUTPUTS:-}; do
+  dir="gen/android/app/build/outputs/apk/$flavor/release"
+  cp "$dir/index" "$dir/output-metadata.json"
+done
+STUB
+chmod +x bin/cargo
+cp bin/cargo bin/cargo-auditable
+export PATH="$PWD/bin:$PATH" HOST_ABI=aarch64
+build="$MISE_PROJECT_ROOT/mise-tasks/mobile/android/build"
+outputs=gen/android/app/build/outputs/apk
+make_apk() {
+  local flavor=$1 dir="$outputs/$1/release" abi
+  shift
+  mkdir -p "$dir"
+  for abi in "$@"; do
+    mkdir -p "lib/$abi"
+    touch "lib/$abi/"{librs_pass_desktop,libjnidispatch}.so
+    zip -q "$dir/app-$flavor-release-unsigned.apk" "lib/$abi/"*.so
+  done
+  printf '{"variantName":"%sRelease","elements":[{"outputFile":"app-%s-release-unsigned.apk"}]}' \
+    "$flavor" "$flavor" >"$dir/index"
+}
+make_apk universal arm64-v8a armeabi-v7a x86 x86_64
+export ANDROID_TARGET=all OUTPUTS=universal
+bash "$build"
+grep -Fxq 'tauri android build --apk' args
+dir="$outputs/universal/release"
+apk="$dir/app-universal-release-unsigned.apk"
+cp "$apk" "$dir/app-universal-release.apk"
+OUTPUTS='' reject 'Expected one release APK' bash "$build"
+zip -qd "$apk" lib/x86/libjnidispatch.so
+reject lib/x86/libjnidispatch.so bash "$build"
+ANDROID_TARGET=armv7 bash "$build"
+zip -qd "$apk" lib/armeabi-v7a/librs_pass_desktop.so
+ANDROID_TARGET=armv7 reject lib/armeabi-v7a/librs_pass_desktop.so bash "$build"
+ANDROID_TARGET=i686 reject lib/x86/libjnidispatch.so bash "$build"
+reject lib/x86/libjnidispatch.so bash "$build" --target aarch64 i686
+reject lib/x86/libjnidispatch.so bash "$build" --target=i686
+reject lib/armeabi-v7a/librs_pass_desktop.so bash "$build" -- --debug
+make_apk arm64 arm64-v8a
+make_apk arm armeabi-v7a
+make_apk x86 x86
+make_apk x86_64 x86_64
+export OUTPUTS='arm64 arm x86 x86_64'
+bash "$build" --split-per-abi
+zip -qd "$outputs/arm/release/app-arm-release-unsigned.apk" lib/armeabi-v7a/libjnidispatch.so
+reject lib/armeabi-v7a/libjnidispatch.so bash "$build" --split-per-abi
+unset ANDROID_TARGET OUTPUTS
+for flag in --debug -d --help --open; do
+  bash "$build" "$flag"
+  grep -Fxq "tauri android build --apk --target aarch64 $flag" args
+done
+echo "Mobile archive checks passed"

@@ -1,0 +1,292 @@
+# dist publishes one draft after the tagged run has checked all runner outputs.
+# Manual runs keep separate workflow artifacts and skip Mozilla signing.
+name: Desktop release
+
+on:
+  workflow_call:
+    inputs:
+      plan:
+        description: cargo-dist manifest (JSON) of the release
+        required: true
+        type: string
+    secrets:
+      ASC_KEY_ID:
+        required: false
+      ASC_ISSUER_ID:
+        required: false
+      ASC_KEY_P8:
+        required: false
+      APPLE_TEAM_ID:
+        required: false
+      MATCH_PASSWORD:
+        required: false
+      MATCH_GIT_PRIVATE_KEY:
+        required: false
+      RS_PASS_MATCH_REPO:
+        required: false
+      WEB_EXT_API_KEY:
+        required: false
+      WEB_EXT_API_SECRET:
+        required: false
+      # release.yml leaves these unset. Only android-release supplies the values.
+      ANDROID_KEYSTORE_BASE64:
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
+    outputs:
+      hashes:
+        description: SHA-256 of every approved asset
+        value: ${{ jobs.complete.outputs.hashes }}
+      draft:
+        description: Verified draft ID
+        value: ${{ jobs.firefox.outputs.draft }}
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-bundles-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  firefox:
+    if: inputs.plan != '' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted && github.event.repository.visibility == 'public' && github.ref_protected
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      digest: ${{ steps.xpi.outputs.digest }}
+      draft: ${{ steps.release.outputs.draft }}
+    env:
+      MISE_ENV: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          mise-tools: rust node pnpm
+      - name: Check tagged manifests before creating a draft
+        run: mise run release:versions --check
+      - name: Recover signing output if the draft upload failed
+        if: github.run_attempt > 1
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: firefox-payload
+          merge-multiple: true
+          path: target/retry-firefox
+      - name: Find a signed XPI from an earlier attempt
+        id: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_PLAN: ${{ inputs.plan }}
+        run: bash mise-tasks/release/draft.sh prepare
+      - name: Verify the existing Firefox release asset
+        if: steps.release.outputs.reuse == 'true'
+        run: mise run extension:firefox:stage-release
+      - name: Sign Firefox extension for self-distribution
+        if: steps.release.outputs.reuse != 'true'
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.WEB_EXT_API_KEY }}
+          WEB_EXT_API_SECRET: ${{ secrets.WEB_EXT_API_SECRET }}
+        run: mise run extension:firefox:sign
+      - name: Record verified Firefox bytes
+        id: xpi
+        shell: bash
+        run: echo "digest=$(shasum -a 256 target/extension/firefox/rs-pass.xpi | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      # Use Mozilla's signing input on every runner. Checkout line endings and
+      # platform-specific bundlers can otherwise change copied or generated files.
+      - name: Preserve the verified Firefox payload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: firefox-payload
+          path: extension/.output/firefox-mv3/
+          include-hidden-files: true
+          if-no-files-found: error
+          overwrite: true
+      - name: Attach the signed Firefox XPI to the draft
+        if: steps.release.outputs.attached != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ steps.release.outputs.tag }}
+        run: gh release upload "$RELEASE_TAG" target/extension/firefox/rs-pass.xpi
+
+  bundle:
+    needs: firefox
+    if: ${{ !cancelled() && (inputs.plan == '' || needs.firefox.result == 'success') }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            artifact: macos-universal
+            target: universal-apple-darwin
+            bundles: app,dmg
+          # Build both AppImages on the same glibc baseline.
+          - os: ubuntu-24.04
+            artifact: linux-x64
+            target: ""
+            bundles: appimage,deb,rpm
+          - os: ubuntu-24.04-arm
+            artifact: linux-arm64
+            target: ""
+            bundles: appimage,deb,rpm
+          - os: windows-2025
+            artifact: windows-x64
+            target: ""
+            bundles: msi
+          - os: windows-2025
+            artifact: windows-arm64
+            target: aarch64-pc-windows-msvc
+            bundles: msi
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 240
+    # Each matrix leg sets exactly one unique job output.
+    outputs:
+      macos-universal: ${{ steps.desktop.outputs.macos-universal }}
+      linux-x64: ${{ steps.desktop.outputs.linux-x64 }}
+      linux-arm64: ${{ steps.desktop.outputs.linux-arm64 }}
+      windows-x64: ${{ steps.desktop.outputs.windows-x64 }}
+      windows-arm64: ${{ steps.desktop.outputs.windows-arm64 }}
+    env:
+      # mise.release.toml: SOURCE_DATE_EPOCH, --remap-path-prefix.
+      MISE_ENV: release
+      RELEASE_TAG: ${{ needs.firefox.outputs.tag }}
+      RS_PASS_FIREFOX_PREBUILT: ${{ needs.firefox.result == 'success' && '1' || '0' }}
+      TAURI_TARGET: ${{ matrix.target }}
+      TAURI_BUNDLES: ${{ matrix.bundles }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Tauri libraries (Linux; patchelf for the AppImage), mise tools, Rust cache: dependencies
+      # of every profile, so a later run compiles only the workspace crates.
+      - uses: ./.github/actions/setup
+        with:
+          apt: patchelf
+          mise-tools: rust node pnpm http:tauri-cli cargo-binstall cargo:cargo-auditable
+      - name: macOS universal target
+        if: runner.os == 'macOS'
+        run: rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - name: Windows ARM64 target
+        if: matrix.target == 'aarch64-pc-windows-msvc'
+        run: rustup target add aarch64-pc-windows-msvc
+      - name: Download the verified Firefox payload
+        if: env.RELEASE_TAG != ''
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: firefox-payload
+          path: extension/.output/firefox-mv3/
+      - name: Check the Firefox signing job digest
+        if: env.RELEASE_TAG != ''
+        shell: bash
+        env:
+          XPI_SHA256: ${{ needs.firefox.outputs.digest }}
+        run: |
+          set -euo pipefail
+          mkdir -p target/extension/firefox
+          cp extension/.output/firefox-mv3/rs-pass.xpi target/extension/firefox/
+          node --input-type=module -e 'import { hash } from "./mise-tasks/release/desktop.mjs"; if (await hash("target/extension/firefox/rs-pass.xpi") !== process.env.XPI_SHA256) process.exit(1)'
+      - name: Sync the preview version from Cargo
+        if: inputs.plan == ''
+        run: mise run release:versions
+      - name: Sign and notarize both macOS downloads
+        if: runner.os == 'macOS' && env.RELEASE_TAG != ''
+        shell: bash
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          RS_PASS_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RS_PASS_MATCH_REPO: ${{ secrets.RS_PASS_MATCH_REPO }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
+        run: bash mise-tasks/release/sign-macos.sh
+      - name: Other platforms and unsigned manual previews
+        if: runner.os != 'macOS' || env.RELEASE_TAG == ''
+        shell: bash
+        run: bash mise-tasks/release/bundle.sh
+      - name: Select this platform's complete bundle
+        id: desktop
+        env:
+          DESKTOP_ARTIFACT: ${{ matrix.artifact }}
+        run: node mise-tasks/release/desktop.mjs
+      - name: Preserve desktop bundles
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: ${{ inputs.plan != '' && 'artifacts-' || '' }}desktop-${{ matrix.artifact }}
+          path: ${{ steps.desktop.outputs.path }}
+          if-no-files-found: error
+          retention-days: ${{ inputs.plan != '' && 14 || 3 }}
+          overwrite: true
+
+  browsers:
+    needs: bundle
+    if: inputs.plan != '' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted && github.event.repository.visibility == 'public' && github.ref_protected
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-browsers.yml
+    secrets:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+      MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
+      RS_PASS_MATCH_REPO: ${{ secrets.RS_PASS_MATCH_REPO }}
+
+  android:
+    needs: firefox
+    if: inputs.plan != '' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted && github.event.repository.visibility == 'public' && github.ref_protected && !fromJSON(inputs.plan).announcement_is_prerelease
+    permissions:
+      contents: read
+    uses: ./.github/workflows/release-android.yml
+    # GitHub requires the names here even when only the sign job's environment has values.
+    secrets:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+
+  complete:
+    if: ${{ !cancelled() && inputs.plan != '' }}
+    needs: [firefox, bundle, browsers, android]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      hashes: ${{ steps.approved.outputs.hashes }}
+    steps:
+      - name: Require each producer, except APKs on candidate tags
+        env:
+          READY: ${{ needs.firefox.result == 'success' && needs.bundle.result == 'success' && needs.browsers.result == 'success' && needs.android.result == (fromJSON(inputs.plan).announcement_is_prerelease && 'skipped' || 'success') }}
+        run: test "$READY" = true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          mise-tools: node
+          pnpm: "false"
+          rust-cache: "false"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          pattern: artifacts-*
+          path: artifacts
+          merge-multiple: false
+          digest-mismatch: error
+      - name: Check the complete release before dist announces it
+        id: approved
+        env:
+          RELEASE_PLAN: ${{ inputs.plan }}
+          XPI_SHA256: ${{ needs.firefox.outputs.digest }}
+          DESKTOP_HASHES: ${{ toJSON(needs.bundle.outputs) }}
+          ANDROID_SHA256: ${{ needs.android.outputs.android-sha256 }}
+          WEAR_SHA256: ${{ needs.android.outputs.wear-sha256 }}
+          CHROMIUM_SHA256: ${{ needs.browsers.outputs.chromium-sha256 }}
+          SAFARI_SHA256: ${{ needs.browsers.outputs.safari-sha256 }}
+        run: node mise-tasks/release/inventory.mjs check-workflow "$GITHUB_REF_NAME" artifacts

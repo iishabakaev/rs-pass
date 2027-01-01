@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+#MISE description="Build Safari Web Extension resources for the iOS app"
+set -euo pipefail
+RS_PASS_SAFARI_IOS=1 pnpm --filter @rs-pass/extension exec wxt build -b safari --mode ios

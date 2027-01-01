@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-agents-log"
+description = "Enables the agents_log command without any pre-configured scope."
+commands.allow = ["agents_log"]
+
+[[permission]]
+identifier = "deny-agents-log"
+description = "Denies the agents_log command without any pre-configured scope."
+commands.deny = ["agents_log"]

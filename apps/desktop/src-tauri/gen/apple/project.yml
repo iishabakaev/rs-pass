@@ -1,0 +1,375 @@
+name: rs-pass-desktop
+options:
+  bundleIdPrefix: dev.rs-pass.desktop
+  deploymentTarget:
+    iOS: 17.0
+fileGroups: [../../src]
+configs:
+  debug: debug
+  release: release
+settings:
+  base:
+    # Device builds: RS_PASS_TEAM_ID=<Apple team id> in the environment (docs/tech/mobile.md
+    # § Build and run), expanded by xcodegen into the untracked .xcodeproj; simulator builds need
+    # none. Same team for the app and the extension.
+    DEVELOPMENT_TEAM: ${RS_PASS_TEAM_ID}
+settingGroups:
+  app:
+    base:
+      PRODUCT_NAME: rs-pass
+      PRODUCT_BUNDLE_IDENTIFIER: dev.rs-pass.desktop
+      # Device builds: match profiles from `mise run apple:sync` (docs/tech/apple-signing.md; the
+      # same names in ExportOptions*.plist), development or App Store (task template `xcode`).
+      # Target level: Tauri reads the style from the target.
+      CODE_SIGN_STYLE: Manual
+      CODE_SIGN_IDENTITY[sdk=iphoneos*]: ${RS_PASS_IOS_CERT}
+      PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]: ${RS_PASS_IOS_PROFILES} dev.rs-pass.desktop
+targetTemplates:
+  app:
+    type: application
+    sources:
+      - path: Sources
+    scheme:
+      environmentVariables:
+        RUST_BACKTRACE: full
+        RUST_LOG: info
+    settings:
+      groups: [app]
+targets:
+  rs-pass-desktop_iOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Assets.xcassets
+      # Exclude built static libs: regenerating with xcodegen after a build
+      # otherwise turns the per-configuration libapp.a copies into colliding
+      # resources ("Multiple commands produce …/libapp.a"). They are linked
+      # via LIBRARY_SEARCH_PATHS, never bundled as resources.
+      - path: Externals
+        excludes: ["**/*.a"]
+      - path: rs-pass-desktop_iOS
+      - path: assets
+        buildPhase: resources
+        type: folder
+      - path: LaunchScreen.storyboard
+      # Required-reason APIs; App Store review rejects a build without it.
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+    info:
+      path: rs-pass-desktop_iOS/Info.plist
+      properties:
+        LSRequiresIPhoneOS: true
+        UILaunchStoryboardName: LaunchScreen
+        UIRequiredDeviceCapabilities: [arm64, metal]
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationPortraitUpsideDown
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        # Workspace version (task template `xcode`); `cargo tauri ios build` writes the same.
+        CFBundleShortVersionString: ${RS_PASS_VERSION}
+        CFBundleVersion: "${RS_PASS_VERSION}"
+        # Keychain group shared with the AutoFill extension (native/ios-plugin SharedKeys.swift).
+        RsPassKeychainGroup: $(AppIdentifierPrefix)dev.rs-pass.shared
+        NSFaceIDUsageDescription: Unlock rs-pass with Face ID.
+        NSCameraUsageDescription: Scan QR codes to set up one-time passwords and pair rs-pass devices.
+        # AuthenticationServices' activity value and the name in Apple's setup instructions.
+        NSUserActivityTypes: [ASCredentialExchangeActivity, ASCredentialExchangeActivityType]
+        # One-time password setup links; also lists rs-pass under Settings → AutoFill &
+        # Passwords → Set Up Codes In (src/commands/totp/setup.rs).
+        CFBundleURLTypes:
+          - CFBundleURLName: dev.rs-pass.otpauth
+            CFBundleURLSchemes: [otpauth]
+          - CFBundleURLName: dev.rs-pass.widget
+            CFBundleURLSchemes: [rs-pass]
+        # Export compliance as answered in App Store Connect (standard algorithms, not offered
+        # in France): no question per TestFlight build (docs/tech/apple-signing.md § iOS).
+        ITSAppUsesNonExemptEncryption: false
+        # Direct sync (crates/sync-p2p) dials paired devices on the local network.
+        NSLocalNetworkUsageDescription: rs-pass connects to your paired devices on this network to sync your vaults.
+        RsPassMulticast: "${RS_PASS_IOS_MULTICAST}"
+        # iCloud Drive sync (crates/sync-client icloud.rs): the container's Documents folder
+        # shows as "rs-pass" in Files and in Finder on the Mac, which syncs through it.
+        NSUbiquitousContainers:
+          iCloud.dev.rs-pass:
+            NSUbiquitousContainerIsDocumentScopePublic: true
+            NSUbiquitousContainerName: rs-pass
+            NSUbiquitousContainerSupportedFolderLevels: Any
+    entitlements:
+      path: rs-pass-desktop_iOS/rs-pass-desktop_iOS.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.rs-pass]
+        keychain-access-groups: [$(AppIdentifierPrefix)dev.rs-pass.shared]
+        # ASCredentialIdentityStore and the provider settings link need it in the app too.
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+        com.apple.developer.icloud-container-identifiers: [iCloud.dev.rs-pass]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.dev.rs-pass]
+        com.apple.developer.icloud-services: [CloudDocuments]
+    scheme:
+      environmentVariables:
+        RUST_BACKTRACE: full
+        RUST_LOG: info
+    settings:
+      base:
+        CODE_SIGN_ENTITLEMENTS[sdk=iphoneos*]: ${RS_PASS_IOS_ENTITLEMENTS}
+        ENABLE_BITCODE: false
+        ARCHS: [arm64]
+        VALID_ARCHS: arm64 
+        LIBRARY_SEARCH_PATHS[arch=x86_64]: $(inherited) $(PROJECT_DIR)/Externals/x86_64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
+        LIBRARY_SEARCH_PATHS[arch=arm64]: $(inherited) $(PROJECT_DIR)/Externals/arm64/$(CONFIGURATION) $(SDKROOT)/usr/lib/swift $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/$(PLATFORM_NAME) $(DEVELOPER_DIR)/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift-5.0/$(PLATFORM_NAME)
+        ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES: true
+        EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+      groups: [app]
+    dependencies:
+      - target: rs-pass-autofill
+      - target: rs-pass-safari
+      - target: rs-pass-widget
+      - target: rs-pass-watch
+        embed: true
+        link: false
+        copy:
+          destination: wrapper
+          subpath: Watch
+      - framework: libapp.a
+        embed: false
+      - sdk: CoreGraphics.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: QuartzCore.framework
+      - sdk: Security.framework
+      # iroh (netdev, DNS resolver): network interfaces and resolver config.
+      - sdk: SystemConfiguration.framework
+      # iroh on iOS (netdev, n0-dns-resolver forks): resolver config through res_ninit.
+      - sdk: libresolv.tbd
+      - sdk: UIKit.framework
+      - sdk: WebKit.framework
+    preBuildScripts:
+      - script: |
+          cargo tauri ios xcode-script -v --platform "${PLATFORM_DISPLAY_NAME:?}" --sdk-root "${SDKROOT:?}" --framework-search-paths "${FRAMEWORK_SEARCH_PATHS:?}" --header-search-paths "${HEADER_SEARCH_PATHS:?}" --gcc-preprocessor-definitions "${GCC_PREPROCESSOR_DEFINITIONS:-}" --configuration "${CONFIGURATION:?}" ${FORCE_COLOR} ${ARCHS:?}
+        name: Build Rust Code
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/Externals/x86_64/${CONFIGURATION}/libapp.a
+          - $(SRCROOT)/Externals/arm64/${CONFIGURATION}/libapp.a  # AutoFill credential provider (native/ios-autofill); links rs-pass-ffi as a static library.
+  rs-pass-autofill:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ../../../../../native/ios-autofill/Sources
+      - path: ../../../../../native/ios-plugin/Sources/SharedKeys.swift
+      # en and ru UI strings and the Face ID usage text.
+      - path: ../../../../../native/ios-autofill/Localizable.xcstrings
+      - path: ../../../../../native/ios-autofill/InfoPlist.xcstrings
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      # From `mise run mobile:ffi:bindings` (ignored build dir).
+      - path: ../../../../../native/ios-autofill/build/generated/uniffi/RsPassFfi.swift
+        optional: true
+    info:
+      path: ../../../../../native/ios-autofill/Info.plist
+      properties:
+        CFBundleDisplayName: rs-pass
+        # Must equal the app's. `cargo tauri ios build` rewrites CFBundleVersion here with the
+        # bundle version; the same literal keeps this generated file stable.
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: "${RS_PASS_VERSION}"
+        NSFaceIDUsageDescription: Unlock rs-pass with Face ID to fill.
+        RsPassKeychainGroup: $(AppIdentifierPrefix)dev.rs-pass.shared
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.authentication-services-credential-provider-ui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).CredentialProviderViewController
+          NSExtensionAttributes:
+            ASCredentialProviderExtensionCapabilities:
+              ProvidesPasswords: true
+              ProvidesPasskeys: true
+              ProvidesOneTimeCodes: true
+              SupportsGeneratePasswordCredentials: true
+              SupportsGeneratePasswordCredentialsWithUI: false
+              SupportsSavePasswordCredentials: true
+              SupportsConditionalPasskeyRegistration: true
+              SupportsCredentialExchange: true
+              SupportedCredentialExchangeVersions: ["1.0"]
+    entitlements:
+      path: ../../../../../native/ios-autofill/rs-pass-autofill.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.rs-pass]
+        keychain-access-groups: [$(AppIdentifierPrefix)dev.rs-pass.shared]
+        com.apple.developer.authentication-services.autofill-credential-provider: true
+    settings:
+      base:
+        PRODUCT_NAME: rs-pass-autofill
+        PRODUCT_BUNDLE_IDENTIFIER: dev.rs-pass.desktop.autofill
+        MARKETING_VERSION: ${RS_PASS_VERSION}
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY[sdk=iphoneos*]: ${RS_PASS_IOS_CERT}
+        PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]: ${RS_PASS_IOS_PROFILES} dev.rs-pass.desktop.autofill
+        ENABLE_BITCODE: false
+        ARCHS: [arm64]
+        EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+        SWIFT_VERSION: "5.0"
+        APPLICATION_EXTENSION_API_ONLY: true
+        SWIFT_INCLUDE_PATHS: $(inherited) $(PROJECT_DIR)/../../../../../native/ios-autofill/build/generated/uniffi
+        LIBRARY_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/Externals/ffi/$(PLATFORM_NAME)/$(CONFIGURATION)
+        OTHER_LDFLAGS: $(inherited) -lrs_pass_ffi
+    preBuildScripts:
+      - script: |
+          set -euo pipefail
+          case "${PLATFORM_NAME:?}" in
+            iphonesimulator) target=aarch64-apple-ios-sim ;;
+            iphoneos) target=aarch64-apple-ios ;;
+            *) echo "rs-pass-autofill: unsupported platform $PLATFORM_NAME" >&2; exit 1 ;;
+          esac
+          profile=debug; release=""
+          if [ "${CONFIGURATION:?}" = release ]; then profile=release; release=--release; fi
+          root="${PROJECT_DIR:?}/../../../../.."
+          # cwd is gen/apple: rust-toolchain.toml picks the toolchain (cleared environment).
+          cargo build --locked -p rs-pass-ffi --lib --target "$target" $release \
+            --manifest-path "$root/Cargo.toml" --target-dir "$root/target"
+          out="$PROJECT_DIR/Externals/ffi/$PLATFORM_NAME/$CONFIGURATION"
+          mkdir -p "$out"
+          cp "$root/target/$target/$profile/librs_pass_ffi.a" "$out/"
+        name: Build rs-pass-ffi
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/Externals/ffi/$(PLATFORM_NAME)/$(CONFIGURATION)/librs_pass_ffi.a
+  rs-pass-safari:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../../../../../native/safari-extension/iOS
+        excludes: ["*.plist", "*.entitlements"]
+      - path: ../../../../../native/ios-plugin/Sources/SharedKeys.swift
+      - path: ../../../../../native/ios-autofill/Sources/Account.swift
+      - path: ../../../../../native/ios-autofill/Sources/ProviderDiagnostics.swift
+      - path: ../../../../../native/ios-autofill/Localizable.xcstrings
+      - path: PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: ../../../../../native/ios-autofill/build/generated/uniffi/RsPassFfi.swift
+    dependencies:
+      # The AutoFill target's build phase produces the shared library for this SDK and config.
+      - target: rs-pass-autofill
+        link: false
+        embed: false
+    info:
+      path: ../../../../../native/safari-extension/iOS/Info.plist
+      properties:
+        CFBundleDisplayName: rs-pass
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: "${RS_PASS_VERSION}"
+        RsPassKeychainGroup: $(AppIdentifierPrefix)dev.rs-pass.shared
+        NSFaceIDUsageDescription: Unlock rs-pass with Face ID to fill or save in Safari.
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.web-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).SafariWebExtensionHandler
+    entitlements:
+      path: ../../../../../native/safari-extension/iOS/Safari.entitlements
+      properties:
+        com.apple.security.application-groups: [group.dev.rs-pass]
+        keychain-access-groups: [$(AppIdentifierPrefix)dev.rs-pass.shared]
+    settings:
+      base:
+        PRODUCT_NAME: rs-pass-safari
+        PRODUCT_BUNDLE_IDENTIFIER: dev.rs-pass.desktop.safari
+        MARKETING_VERSION: ${RS_PASS_VERSION}
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY[sdk=iphoneos*]: ${RS_PASS_IOS_CERT}
+        PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]: ${RS_PASS_IOS_PROFILES} dev.rs-pass.desktop.safari
+        ARCHS: [arm64]
+        EXCLUDED_ARCHS[sdk=iphoneos*]: x86_64
+        SWIFT_VERSION: "5.0"
+        APPLICATION_EXTENSION_API_ONLY: true
+        SWIFT_INCLUDE_PATHS: $(inherited) $(PROJECT_DIR)/../../../../../native/ios-autofill/build/generated/uniffi
+        LIBRARY_SEARCH_PATHS: $(inherited) $(PROJECT_DIR)/Externals/ffi/$(PLATFORM_NAME)/$(CONFIGURATION)
+        OTHER_LDFLAGS: $(inherited) -lrs_pass_ffi
+    postBuildScripts:
+      - name: Bundle Safari extension resources
+        basedOnDependencyAnalysis: false
+        script: rsync -a "$SRCROOT/../../../../../extension/.output/safari-mv3-ios/" "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/"
+  rs-pass-widget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ../../../../../native/ios-widget/Sources
+      - path: ../../../../../native/ios-widget/ru.lproj
+        buildPhase: resources
+    info:
+      path: build/Plists/rs-pass-widget.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleDisplayName: rs-pass
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.rs-pass.desktop.widget
+        MARKETING_VERSION: ${RS_PASS_VERSION}
+        CURRENT_PROJECT_VERSION: ${RS_PASS_IOS_BUILD_NUMBER}
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY[sdk=iphoneos*]: ${RS_PASS_IOS_CERT}
+        PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]: ${RS_PASS_IOS_PROFILES} dev.rs-pass.desktop.widget
+        SWIFT_VERSION: "5.0"
+        APPLICATION_EXTENSION_API_ONLY: true
+  rs-pass-watch:
+    type: application
+    platform: watchOS
+    deploymentTarget: "10.0"
+    sources:
+      - path: ../../../../../native/watchos/Sources
+      - path: ../../../../../native/watchos/Assets.xcassets
+      - path: ../../../../../native/watchos/ru.lproj
+        buildPhase: resources
+      - path: ../../../../../crates/generator/data/eff_large_wordlist.txt
+        buildPhase: resources
+    scheme: {}
+    info:
+      path: build/Plists/rs-pass-watch.plist
+      properties:
+        CFBundleDevelopmentRegion: en
+        CFBundleDisplayName: rs-pass
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        WKApplication: true
+        WKCompanionAppBundleIdentifier: dev.rs-pass.desktop
+        WKRunsIndependentlyOfCompanionApp: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.rs-pass.desktop.watchkitapp
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        SKIP_INSTALL: true
+        MARKETING_VERSION: ${RS_PASS_VERSION}
+        CURRENT_PROJECT_VERSION: ${RS_PASS_IOS_BUILD_NUMBER}
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGN_IDENTITY[sdk=watchos*]: ${RS_PASS_IOS_CERT}
+        PROVISIONING_PROFILE_SPECIFIER[sdk=watchos*]: ${RS_PASS_IOS_PROFILES} dev.rs-pass.desktop.watchkitapp
+        SWIFT_VERSION: "5.0"
+  # iOS UI tests drive the installed app without a build dependency.
+  rs-pass-e2e:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: ../../../../../native/ios-autofill/e2e
+        excludes: ["*.html"]
+      - path: ../../../../../native/ios-widget/e2e
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: dev.rs-pass.e2e
+        GENERATE_INFOPLIST_FILE: true
+        CODE_SIGN_IDENTITY: iPhone Developer
+        SWIFT_VERSION: "5.0"
+        ARCHS: [arm64]
+schemes:
+  rs-pass-e2e:
+    build:
+      targets:
+        rs-pass-e2e: [test]
+    test:
+      targets: [rs-pass-e2e]

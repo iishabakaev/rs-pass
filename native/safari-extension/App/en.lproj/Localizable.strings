@@ -1,0 +1,5 @@
+"enabled" = "The rs-pass extension is on in Safari.";
+"disabled" = "Turn on the rs-pass extension in Safari → Settings → Extensions.";
+"unknown" = "Open Safari settings to turn on the rs-pass extension.";
+"needs_desktop" = "It fills logins from the rs-pass desktop app, which must be running and unlocked. Pair the extension from its toolbar button.";
+"open_settings" = "Open Safari Settings…";

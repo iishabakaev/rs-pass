@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Safari Web Extension for macOS (native/safari-extension): WXT safari build + release native host into a containing app; RS_PASS_TEAM_ID / RS_PASS_SIGN_IDENTITY sign, else ad-hoc"
+#MISE extends="xcode"
+set -euo pipefail
+root=$MISE_PROJECT_ROOT
+pnpm --filter @rs-pass/extension build:safari
+cargo auditable build --release --locked -p rs-pass-native-host
+target_dir=${CARGO_TARGET_DIR:-target}
+[[ $target_dir = /* ]] || target_dir="$root/$target_dir"
+export RS_PASS_TEAM_ID="${RS_PASS_TEAM_ID:-}"
+# Ad-hoc ("-") unless a Developer ID identity is given: Safari loads it only with
+# Develop → "Allow unsigned extensions".
+export RS_PASS_SIGN_IDENTITY="${RS_PASS_SIGN_IDENTITY:--}"
+(cd native/safari-extension && xcodegen generate --quiet)
+xcodebuild -quiet -project native/safari-extension/RsPassSafari.xcodeproj \
+  -scheme "rs-pass for Safari" -configuration Release \
+  -derivedDataPath native/safari-extension/build \
+  RS_PASS_SAFARI_WEB="$root/extension/.output/safari-mv3" \
+  RS_PASS_NATIVE_HOST="$target_dir/release/rs-pass-native-host" \
+  build
+echo "native/safari-extension/build/Build/Products/Release/rs-pass for Safari.app"

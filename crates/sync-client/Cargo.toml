@@ -1,0 +1,36 @@
+[package]
+name = "rs-pass-sync-client"
+description = "rs-pass sync transports: shared-folder device logs (iCloud Drive, Syncthing, Dropbox) and sync server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+base64ct.workspace = true
+minicbor.workspace = true
+notify.workspace = true
+reqwest.workspace = true
+rs-pass-crypto.workspace = true
+rs-pass-model.workspace = true
+rs-pass-sync-proto.workspace = true
+rs-pass-tls.workspace = true
+secrecy.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_vendor = "apple")'.dependencies]
+block2.workspace = true
+objc2.workspace = true
+objc2-foundation.workspace = true
+
+[dev-dependencies]
+rustls.workspace = true
+tempfile.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

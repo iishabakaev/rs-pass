@@ -1,0 +1,128 @@
+name: Browser release packages
+
+on:
+  workflow_call:
+    secrets:
+      ASC_KEY_ID:
+        required: true
+      ASC_ISSUER_ID:
+        required: true
+      ASC_KEY_P8:
+        required: true
+      APPLE_TEAM_ID:
+        required: true
+      MATCH_PASSWORD:
+        required: true
+      MATCH_GIT_PRIVATE_KEY:
+        required: true
+      RS_PASS_MATCH_REPO:
+        required: true
+    outputs:
+      chromium-sha256:
+        description: Digest of the checked Chromium ZIP
+        value: ${{ jobs.build.outputs.digest }}
+      safari-sha256:
+        description: Digest of the notarized Safari ZIP
+        value: ${{ jobs.safari.outputs.digest }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    # Called after desktop-release's bundle matrix. Use the actual release resources.
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted && github.event.repository.visibility == 'public' && github.ref_protected
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      MISE_ENV: release
+    outputs:
+      safari-input: ${{ steps.input.outputs.artifact-id }}
+      digest: ${{ steps.chromium.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mise-tools: rust node pnpm
+          rust-cache: "false"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: artifacts-desktop-macos-universal
+          path: target/browser-desktop
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: firefox-payload
+          path: target/browser-firefox
+      - name: Check Firefox, package Chromium and build universal Safari
+        run: mise run extension:release
+      - id: chromium
+        run: echo "digest=$(shasum -a 256 target/browser-release/rs-pass-chromium.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artifacts-browser-chromium
+          path: target/browser-release/rs-pass-chromium.zip
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0
+      # Only artifacts-* reach dist. Transfer the build to a fresh signing runner.
+      - id: input
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: safari-signing-input
+          path: target/browser-release/safari-input.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+          compression-level: 0
+
+  safari:
+    needs: build
+    runs-on: macos-15
+    timeout-minutes: 90
+    outputs:
+      digest: ${{ steps.safari.outputs.digest }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mise-tools: ruby@4.0.7
+          rust-cache: "false"
+          pnpm: "false"
+          cache-task-tools: "false"
+      - name: Require a single signing input
+        env:
+          INPUT_ID: ${{ needs.build.outputs.safari-input }}
+        run: '[[ $INPUT_ID =~ ^[1-9][0-9]*$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.safari-input }}
+          merge-multiple: true
+          path: target/browser-input
+      - name: Check signing input and install locked fastlane
+        run: mise run extension:safari:sign --prepare
+      - name: Sign host, extension and app with Developer ID
+        env:
+          RS_PASS_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RS_PASS_MATCH_REPO: ${{ secrets.RS_PASS_MATCH_REPO }}
+          MATCH_PASSWORD: ${{ secrets.MATCH_PASSWORD }}
+          MATCH_GIT_PRIVATE_KEY: ${{ secrets.MATCH_GIT_PRIVATE_KEY }}
+        run: mise run extension:safari:sign
+      - name: Notarize, staple and verify the distribution ZIP
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: mise run extension:safari:notarize
+      - id: safari
+        run: echo "digest=$(shasum -a 256 target/browser-release/rs-pass-safari-universal.zip | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artifacts-browser-safari
+          path: target/browser-release/rs-pass-safari-universal.zip
+          if-no-files-found: error
+          overwrite: true
+          compression-level: 0

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-settings-diagnostic-archive"
+description = "Enables the settings_diagnostic_archive command without any pre-configured scope."
+commands.allow = ["settings_diagnostic_archive"]
+
+[[permission]]
+identifier = "deny-settings-diagnostic-archive"
+description = "Denies the settings_diagnostic_archive command without any pre-configured scope."
+commands.deny = ["settings_diagnostic_archive"]

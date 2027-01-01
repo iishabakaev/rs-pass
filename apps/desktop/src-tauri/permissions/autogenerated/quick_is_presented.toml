@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-quick-is-presented"
+description = "Enables the quick_is_presented command without any pre-configured scope."
+commands.allow = ["quick_is_presented"]
+
+[[permission]]
+identifier = "deny-quick-is-presented"
+description = "Denies the quick_is_presented command without any pre-configured scope."
+commands.deny = ["quick_is_presented"]

@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+#MISE description="iOS AutoFill E2E on a temporary iPhone Simulator (IOS_SIMULATOR=<udid> reuses a dedicated iPhone named rs-pass and resets its keychain): Safari login after Face ID in English and Russian"
+#MISE depends=["mobile:ios:build"]
+#MISE extends="xcode"
+set -euo pipefail
+export PATH="$DEVELOPER_DIR/usr/bin:$PATH"
+if [ "${RS_PASS_E2E_WIDGET:-0}" = 1 ]; then
+  exec /usr/bin/python3 native/ios-widget/test-simulator.py
+fi
+safari=${RS_PASS_E2E_SAFARI:-0}
+server=""
+matcher=""
+fixture=""
+owned=""
+cleanup() {
+  local pid
+  for pid in "$matcher" "$server"; do
+    [[ -n $pid ]] || continue
+    kill "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  done
+  if [[ -n $fixture ]]; then rm -rf "$fixture"; fi
+  if [[ -n $owned ]]; then
+    xcrun simctl shutdown "$owned" || true
+    xcrun simctl delete "$owned"
+  fi
+}
+trap cleanup EXIT
+
+udid='^[[:xdigit:]]{8}(-[[:xdigit:]]{4}){3}-[[:xdigit:]]{12}$'
+dev=${IOS_SIMULATOR:-}
+if [[ -n $dev ]]; then
+  if ! [[ $dev =~ $udid ]] || ! xcrun simctl list devices available --json |
+    jq -e --arg id "$dev" 'any(.devices[][]; .udid == $id and .name == "rs-pass"
+      and (.deviceTypeIdentifier | startswith("com.apple.CoreSimulator.SimDeviceType.iPhone-")))' >/dev/null; then
+    echo "IOS_SIMULATOR must be the UDID of a dedicated iPhone named rs-pass" >&2
+    exit 1
+  fi
+else
+  runtime=$(xcrun simctl list runtimes --json | jq -er '
+    [.runtimes[] | select(.isAvailable and (.name | startswith("iOS ")))]
+    | max_by(.version | split(".") | map(tonumber)) | .identifier') \
+    || { echo "Install an iOS Simulator runtime in Xcode" >&2; exit 1; }
+  dev=$(xcrun simctl create "rs-pass AutoFill E2E" com.apple.CoreSimulator.SimDeviceType.iPhone-17 "$runtime")
+  [[ $dev =~ $udid ]] || { echo "Invalid Simulator UDID" >&2; exit 1; }
+  owned=$dev
+fi
+xcrun simctl bootstatus "$dev" -b
+apple=apps/desktop/src-tauri/gen/apple
+# Login page for Safari; every Face ID prompt matches (the test cannot post the match itself).
+mise run e2e:ios-site &
+server=$!
+(while sleep 2; do xcrun simctl spawn "$dev" notifyutil -p com.apple.BiometricKit_Sim.pearl.match >/dev/null; done) &
+matcher=$!
+out=target/e2e-ios
+seed_safari_login() {
+  local group password
+  group=$(xcrun simctl get_app_container "$dev" dev.rs-pass.desktop group.dev.rs-pass)
+  [[ -d $group ]] || { echo "Simulator app group unavailable" >&2; exit 1; }
+  fixture=$(mktemp -d)
+  local cli=(cargo run --quiet --locked -p rs-pass-cli -- --password-stdin --no-keystore
+    --vault "$group/rs-pass/vault.rspass")
+  password="correct horse battery staple e2e"
+  printf '%s\n' "$password" |
+    RS_PASS_DATA_DIR="$fixture" "${cli[@]}" init --kit "$fixture/kit" >/dev/null
+  secret_key=$(sed -n 's/^Secret Key:[[:space:]]*//p' "$fixture/kit")
+  test -n "$secret_key"
+  printf '%s\n' "$password" "$secret_key" "e2e-Secret-42" |
+    RS_PASS_DATA_DIR="$fixture" "${cli[@]}" add login --title "E2E Web" \
+      --username "e2e-user" --url "http://localhost:8765/" >/dev/null
+}
+# ru: the test starts Safari with `-AppleLanguages (ru)`; the AutoFill extension gets its host's
+# languages as launch arguments, so it is Russian too (app and Settings stay English).
+scenarios=(en ru)
+if [ "$safari" = 1 ]; then scenarios=(safari); fi
+for scenario in "${scenarios[@]}"; do
+  # Fresh rs-pass: no vault, no Keychain items (resets the whole Simulator keychain).
+  xcrun simctl uninstall "$dev" dev.rs-pass.desktop || true
+  xcrun simctl keychain "$dev" reset
+  xcrun simctl install "$dev" "$apple/build/arm64-sim/rs-pass.app"
+  xcrun simctl spawn "$dev" notifyutil -s com.apple.BiometricKit.enrollmentChanged 1
+  xcrun simctl spawn "$dev" notifyutil -p com.apple.BiometricKit.enrollmentChanged
+  lang=$scenario
+  secret_key=""
+  selection=(-skip-testing:rs-pass-e2e/AutofillTests/testSafariWebExtensionFillsAfterFaceId)
+  if [ "$scenario" = safari ]; then
+    seed_safari_login
+    lang=en
+    selection=(-only-testing:rs-pass-e2e/AutofillTests/testSafariWebExtensionFillsAfterFaceId)
+  fi
+  rm -rf "$out/result-$scenario.xcresult"
+  TEST_RUNNER_RS_PASS_E2E_LANG=$lang TEST_RUNNER_RS_PASS_E2E_SAFARI=$safari \
+    TEST_RUNNER_RS_PASS_E2E_SECRET_KEY="$secret_key" \
+    xcodebuild test -project "$apple/rs-pass-desktop.xcodeproj" \
+    -scheme rs-pass-e2e -destination "id=$dev" -derivedDataPath "$out/derived" \
+    -parallel-testing-enabled NO -resultBundlePath "$out/result-$scenario.xcresult" "${selection[@]}"
+done

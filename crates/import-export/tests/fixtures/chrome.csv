@@ -1,0 +1,4 @@
+name,url,username,password,note
+example.com,https://example.com/login,alice,"p,a""ss","line1
+line2"
+Other,https://other.example,bob,secret2,

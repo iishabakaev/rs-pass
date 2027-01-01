@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-agents-log-clear"
+description = "Enables the agents_log_clear command without any pre-configured scope."
+commands.allow = ["agents_log_clear"]
+
+[[permission]]
+identifier = "deny-agents-log-clear"
+description = "Denies the agents_log_clear command without any pre-configured scope."
+commands.deny = ["agents_log_clear"]

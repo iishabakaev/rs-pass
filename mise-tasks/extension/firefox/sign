@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+#MISE description="Sign a Firefox XPI with Mozilla for persistent installation (WEB_EXT_API_KEY / WEB_EXT_API_SECRET)"
+#MISE tools={"npm:web-ext"="10.8.0"}
+set +x
+set -euo pipefail
+umask 077
+root=$MISE_PROJECT_ROOT
+api_key="${WEB_EXT_API_KEY:-${AMO_JWT_ISSUER:-}}"
+api_secret="${WEB_EXT_API_SECRET:-${AMO_JWT_SECRET:-}}"
+unset WEB_EXT_API_KEY WEB_EXT_API_SECRET AMO_JWT_ISSUER AMO_JWT_SECRET
+if [[ -z "$api_key" || -z "$api_secret" ]]; then
+  echo 'Set WEB_EXT_API_KEY and WEB_EXT_API_SECRET (or AMO_JWT_ISSUER and AMO_JWT_SECRET) in the environment.' >&2
+  exit 1
+fi
+guard="$root/mise-tasks/extension/firefox/stage.mjs"
+node "$guard"
+rm -f "$root/extension/.output/firefox-mv3/rs-pass.xpi"
+version=$(cargo pkgid --locked -p rs-pass-cli)
+version=${version##*@}
+[[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-rc\.[1-9][0-9]*)?$ ]]
+source_zip="$root/extension/.output/rs-pass-$version-sources.zip"
+rm -f "$source_zip" "$root/extension/.output/rs-pass-$version-firefox.zip"
+pnpm --filter @rs-pass/extension exec wxt zip -b firefox --sources
+[[ -f "$source_zip" && -s "$source_zip" ]] || { echo "Firefox source archive not found: $source_zip" >&2; exit 1; }
+mkdir -p "$root/target/extension"
+artifacts=$(mktemp -d "$root/target/extension/firefox-sign.XXXXXX")
+cleanup_artifacts() {
+  local signing_exit=$?
+  rm -rf "$artifacts/source" "$artifacts/amo-metadata.json" "$artifacts/rs-pass-$version-sources.zip"
+  if [[ "$signing_exit" -eq 0 || ! -d "$artifacts/signed" ]]; then
+    rm -rf "$artifacts"
+  else
+    echo "Signing artifacts retained at $artifacts" >&2
+  fi
+}
+trap cleanup_artifacts EXIT
+# web-ext writes submission state into its source directory. Use only checked, staged files.
+node "$guard" "$version" "$artifacts"
+mkdir "$artifacts/signed"
+WEB_EXT_API_KEY="$api_key" WEB_EXT_API_SECRET="$api_secret" web-ext sign --no-config-discovery --channel unlisted \
+  --source-dir "$artifacts/source" \
+  --artifacts-dir "$artifacts/signed" \
+  --upload-source-code "$artifacts/rs-pass-$version-sources.zip" \
+  --amo-metadata "$artifacts/amo-metadata.json"
+cargo run -q --locked -p xtask -- firefox-extension accept "$artifacts/signed"

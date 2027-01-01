@@ -1,0 +1,38 @@
+// rs-pass builds only the reviewed compiler-rt sources from libfuzzer-sys 0.4.13.
+fn main() {
+    println!("cargo:rerun-if-changed=libfuzzer");
+    cc::Build::new()
+        .files([
+            "libfuzzer/FuzzerCrossOver.cpp",
+            "libfuzzer/FuzzerDataFlowTrace.cpp",
+            "libfuzzer/FuzzerDriver.cpp",
+            "libfuzzer/FuzzerExtFunctionsDlsym.cpp",
+            "libfuzzer/FuzzerExtFunctionsWeak.cpp",
+            "libfuzzer/FuzzerExtFunctionsWindows.cpp",
+            "libfuzzer/FuzzerExtraCounters.cpp",
+            "libfuzzer/FuzzerExtraCountersDarwin.cpp",
+            "libfuzzer/FuzzerExtraCountersWindows.cpp",
+            "libfuzzer/FuzzerFork.cpp",
+            "libfuzzer/FuzzerIO.cpp",
+            "libfuzzer/FuzzerIOPosix.cpp",
+            "libfuzzer/FuzzerIOWindows.cpp",
+            "libfuzzer/FuzzerInterceptors.cpp",
+            "libfuzzer/FuzzerLoop.cpp",
+            "libfuzzer/FuzzerMain.cpp",
+            "libfuzzer/FuzzerMerge.cpp",
+            "libfuzzer/FuzzerMutate.cpp",
+            "libfuzzer/FuzzerSHA1.cpp",
+            "libfuzzer/FuzzerTracePC.cpp",
+            "libfuzzer/FuzzerUtil.cpp",
+            "libfuzzer/FuzzerUtilDarwin.cpp",
+            "libfuzzer/FuzzerUtilFuchsia.cpp",
+            "libfuzzer/FuzzerUtilLinux.cpp",
+            "libfuzzer/FuzzerUtilPosix.cpp",
+            "libfuzzer/FuzzerUtilWindows.cpp",
+        ])
+        .cpp(true)
+        .std("c++17")
+        .force_frame_pointer(true)
+        .warnings(false)
+        .compile("libfuzzer.a");
+}

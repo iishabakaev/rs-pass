@@ -1,0 +1,13 @@
+{
+  "name": "@rs-pass/connect-source",
+  "private": true,
+  "license": "MPL-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./index.mjs",
+    "./direct": "./direct.mjs"
+  },
+  "engines": {
+    "node": ">=24.22.0"
+  }
+}

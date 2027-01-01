@@ -1,0 +1,61 @@
+# Job setup shared by every workflow (docs/tech/tooling.md § CI): system packages (Linux), mise
+# tools, Rust build cache, JS dependencies. The Tauri library list also feeds
+# apps/desktop/e2e/Dockerfile. Actions pinned by commit; tag in the comment.
+name: Setup
+description: apt packages (Linux), mise tools, Rust cache, pnpm install
+inputs:
+  tauri-libs:
+    description: WebKitGTK and the other Tauri system libraries (Linux)
+    default: "true"
+  apt:
+    description: Extra apt packages (Linux), space-separated
+    default: ""
+  mise-tools:
+    description: Project tools to install (empty installs all configured tools)
+    default: ""
+  rust-cache:
+    description: Swatinem/rust-cache for the Cargo target dirs
+    default: "true"
+  cache-workspaces:
+    description: rust-cache `workspaces` (`<dir> -> <target dir>` lines)
+    default: ". -> target"
+  pnpm:
+    description: pnpm install --frozen-lockfile
+    default: "true"
+  cache-task-tools:
+    description: Save the mise cache after the job, so tools that tasks install (Java, xcodegen, tauri-driver, …) are cached too
+    default: "true"
+runs:
+  using: composite
+  steps:
+    - name: System packages (Linux)
+      if: runner.os == 'Linux' && (inputs.tauri-libs == 'true' || inputs.apt != '')
+      shell: bash
+      env:
+        TAURI_LIBS: ${{ inputs.tauri-libs }}
+        EXTRA: ${{ inputs.apt }}
+      run: |
+        packages=()
+        if [ "$TAURI_LIBS" = true ]; then
+          packages+=(libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
+            libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libssl-dev)
+        fi
+        read -ra extra <<< "$EXTRA"
+        sudo apt-get update
+        sudo apt-get install -y --no-install-recommends "${packages[@]}" "${extra[@]}"
+    - name: Check the project source boundary
+      shell: bash
+      run: bash mise-tasks/release/source-tree.sh
+    - uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2 (cache_save_post since v5.1.0)
+      with:
+        install: true
+        install_args: ${{ inputs.mise-tools }}
+        cache: true
+        cache_save_post: ${{ inputs.cache-task-tools }}
+    - if: inputs.rust-cache == 'true'
+      uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      with:
+        workspaces: ${{ inputs.cache-workspaces }}
+    - if: inputs.pnpm == 'true'
+      shell: bash
+      run: pnpm install --frozen-lockfile

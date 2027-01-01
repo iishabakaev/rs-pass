@@ -1,0 +1,254 @@
+[
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "status",
+      "code": "host_missing"
+    },
+    "expected": "EXT-CONNECT-HOST-MISSING"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "pair",
+      "code": "pairing_denied"
+    },
+    "expected": "EXT-PAIR-BRIDGE-PAIRING"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "suggest",
+      "code": "internal"
+    },
+    "expected": "EXT-SUGGEST-APP"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "search",
+      "code": "internal"
+    },
+    "expected": "EXT-SEARCH-APP"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "fill",
+      "code": "timeout"
+    },
+    "expected": "EXT-FILL-BRIDGE-TIMEOUT"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "copy",
+      "code": "reauth_required"
+    },
+    "expected": "EXT-COPY-BRIDGE-REAUTH"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "consume_hotp",
+      "code": "read_only"
+    },
+    "expected": "EXT-COPY-VAULT-READONLY"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "consume_custom_hotp",
+      "code": "read_only"
+    },
+    "expected": "EXT-COPY-VAULT-READONLY"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "open_app",
+      "code": "desktop_not_running"
+    },
+    "expected": "EXT-CONNECT-BRIDGE-OFFLINE"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "sync",
+      "code": "timeout"
+    },
+    "expected": "EXT-SYNC-BRIDGE-TIMEOUT"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "generate",
+      "code": "internal"
+    },
+    "expected": "EXT-GENERATE-APP"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "passkey_list",
+      "code": "invalid_request"
+    },
+    "expected": "EXT-PASSKEYLIST-BRIDGE-INVALID"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "passkey_create",
+      "code": "passkey_exists"
+    },
+    "expected": "EXT-PASSKEYCREATE-PASSKEY-EXISTS"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "passkey_get",
+      "code": "not_found"
+    },
+    "expected": "EXT-PASSKEYGET-VAULT-NOTFOUND"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "login_check",
+      "code": "url_mismatch"
+    },
+    "expected": "EXT-LOGINCHECK-VAULT-URL"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "login_save",
+      "code": "read_only"
+    },
+    "expected": "EXT-LOGINSAVE-VAULT-READONLY"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "fill",
+      "code": "no_tab"
+    },
+    "expected": "EXT-FILL-TAB-MISSING"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "fill",
+      "code": "forbidden"
+    },
+    "expected": "EXT-FILL-BRIDGE-FORBIDDEN"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "fill",
+      "code": "locked"
+    },
+    "expected": null
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "search",
+      "code": "not_paired"
+    },
+    "expected": null
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "disconnected",
+      "method": null,
+      "code": "host_missing"
+    },
+    "expected": "EXT-CONNECT-HOST-MISSING"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "disconnected",
+      "method": null,
+      "code": "desktop_not_running"
+    },
+    "expected": "EXT-CONNECT-BRIDGE-OFFLINE"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "browser_fill_claim",
+      "code": "timeout"
+    },
+    "expected": "EXT-FILL-BRIDGE-TIMEOUT"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "browser_fill_done",
+      "code": "desktop_not_running"
+    },
+    "expected": "EXT-FILL-BRIDGE-OFFLINE"
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "browser_fill_claim",
+      "code": "agents_off"
+    },
+    "expected": null
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "browser_fill_claim",
+      "code": "denied"
+    },
+    "expected": null
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "browser_fill_claim",
+      "code": "vault_not_allowed"
+    },
+    "expected": null
+  },
+  {
+    "entry": {
+      "at": 1,
+      "event": "request_failed",
+      "method": "browser_fill_claim",
+      "code": "ambiguous"
+    },
+    "expected": null
+  }
+]

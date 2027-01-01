@@ -1,0 +1,21 @@
+[package]
+name = "rs-pass-autofill"
+description = "rs-pass item URL rules vs page URL"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+psl.workspace = true
+regex.workspace = true
+rs-pass-model.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+proptest.workspace = true
+
+[lints]
+workspace = true

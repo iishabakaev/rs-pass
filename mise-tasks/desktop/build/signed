@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#MISE description="desktop:build signed with Developer ID and notarized (macOS): apple:sync developer_id, notarization with the App Store Connect API key (extra args go to cargo tauri build)"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/apple/env.sh"
+mise run apple:sync developer_id
+# Tauri notarizes with these (notarytool, API key).
+export APPLE_API_KEY="$ASC_KEY_ID" APPLE_API_ISSUER="$ASC_ISSUER_ID" APPLE_API_KEY_PATH="$ASC_KEY_PATH"
+# Tauri signs every externalBin with the app's entitlements; restricted ones (iCloud, keychain
+# group) need a provisioning profile, which the native host cannot carry, so macOS kills it at
+# launch. Instead: sign the host here (hardened runtime, no entitlements) and ship it through
+# bundle.macOS.files at the same path, Contents/MacOS, which Tauri copies without re-signing.
+mise run desktop:sidecar
+out="$MISE_PROJECT_ROOT/target/apple"
+signed_conf="$out/tauri.signed.conf.json"
+triple="${TAURI_TARGET:-$(rustc -vV | sed -n 's/^host: //p')}"
+host="$out/rs-pass-native-host"
+cp "$MISE_PROJECT_ROOT/apps/desktop/src-tauri/binaries/rs-pass-native-host-$triple" "$host"
+codesign --force --options runtime --timestamp --sign "$(jq -r .bundle.macOS.signingIdentity "$signed_conf")" "$host"
+jq -n --arg host "$host" '{bundle: {externalBin: [], macOS: {files: {"MacOS/rs-pass-native-host": $host}}}}' \
+  > "$out/native-host.conf.json"
+marker=$(mktemp "$out/dmg-build.XXXXXX")
+trap 'rm -f "$marker"' EXIT
+mise run desktop:build --config "$signed_conf" --config "$out/native-host.conf.json" "$@"
+# A DMG has its own notarization ticket; only handle images written by this build.
+# release:build removed this exact output before invoking us.
+if [ -n "${RS_PASS_RELEASE_DMG:-}" ]; then
+  mise run apple:notarize-dmg "$MISE_PROJECT_ROOT/$RS_PASS_RELEASE_DMG"
+  exit 0
+fi
+dmg_root="${CARGO_TARGET_DIR:-$MISE_PROJECT_ROOT/target}"
+[[ "$dmg_root" = /* ]] || dmg_root="$MISE_PROJECT_ROOT/$dmg_root"
+[ -z "${TAURI_TARGET:-}" ] || dmg_root="$dmg_root/$TAURI_TARGET"
+for dmg in "$dmg_root"/*/bundle/dmg/*.dmg; do
+  [[ -f "$dmg" && "$dmg" -nt "$marker" ]] || continue
+  mise run apple:notarize-dmg "$dmg"
+done

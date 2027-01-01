@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-extension-unpair"
+description = "Enables the extension_unpair command without any pre-configured scope."
+commands.allow = ["extension_unpair"]
+
+[[permission]]
+identifier = "deny-extension-unpair"
+description = "Denies the extension_unpair command without any pre-configured scope."
+commands.deny = ["extension_unpair"]

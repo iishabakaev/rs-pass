@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE tools={ruby="4.0.7"}
+#USAGE flag "--prepare" help="Unpack and check the build and install fastlane without signing credentials"
+set +x
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/extension/safari/release.sh"
+export BUNDLE_GEMFILE="$MISE_PROJECT_ROOT/fastlane/Gemfile" BUNDLE_FROZEN=true
+export FASTLANE_SKIP_UPDATE_CHECK=1 FASTLANE_HIDE_CHANGELOG=1 FASTLANE_OPT_OUT_USAGE=YES
+app="$output/$app_name"
+ext="$app/$plugin"
+host="$ext/$host_path"
+if [[ ${usage_prepare:-false} == true ]]; then
+  mkdir "$output"
+  tar -xzf target/browser-input/safari-input.tar.gz -C "$output" "$app_name"
+  regular_tree "$output"
+  check_safari
+  bundle install --quiet
+  exit 0
+fi
+
+: "${MATCH_PASSWORD:?Missing match password}" "${MATCH_GIT_PRIVATE_KEY:?Missing match deploy key}"
+[[ ${RS_PASS_MATCH_REPO:-} =~ ^[a-zA-Z0-9]+(-[a-zA-Z0-9]+)*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*$ && $RS_PASS_MATCH_REPO != *.git ]]
+[[ ${RS_PASS_TEAM_ID:-} =~ ^[A-Z0-9]{10}$ ]]
+# Developer ID Application and its issuer, for our team (Apple TN3127).
+requirement="anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] and certificate leaf[field.1.2.840.113635.100.6.1.13] and certificate leaf[subject.OU] = \"$RS_PASS_TEAM_ID\""
+codesign --verify --strict --all-architectures -R="$requirement" "$host"
+
+umask 077
+work=$(mktemp -d "$RUNNER_TEMP/safari-sign.XXXXXX")
+keychain="$work/safari.keychain-db"
+cleanup() {
+  local result=$?
+  if [[ -f $keychain ]]; then
+    security delete-keychain "$keychain" || result=1
+  fi
+  rm -rf "$work" || result=1
+  exit "$result"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM HUP
+export TMPDIR="$work"
+printf '%s\n' "$MATCH_GIT_PRIVATE_KEY" > "$work/deploy"
+unset MATCH_GIT_PRIVATE_KEY
+# https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+printf '%s\n' 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > "$work/known_hosts"
+printf -v GIT_SSH_COMMAND 'ssh -F /dev/null -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o GlobalKnownHostsFile=/dev/null -o UserKnownHostsFile=%q -i %q' \
+  "$work/known_hosts" "$work/deploy"
+export GIT_SSH_COMMAND
+export MATCH_GIT_URL="git@github.com:$RS_PASS_MATCH_REPO.git" MATCH_KEYCHAIN_NAME="$keychain"
+MATCH_KEYCHAIN_PASSWORD=$(openssl rand -hex 32)
+export MATCH_KEYCHAIN_PASSWORD
+security create-keychain -p "$MATCH_KEYCHAIN_PASSWORD" "$keychain"
+security unlock-keychain -p "$MATCH_KEYCHAIN_PASSWORD" "$keychain"
+if ! bundle exec fastlane match developer_id --readonly --skip_provisioning_profiles \
+  --platform macos --app_identifier dev.rs-pass.safari --git_branch main \
+  --shallow_clone --clone_branch_directly >/dev/null 2>&1; then
+  echo "Could not import the Developer ID certificate from match" >&2
+  exit 1
+fi
+unset MATCH_PASSWORD MATCH_KEYCHAIN_PASSWORD GIT_SSH_COMMAND MATCH_GIT_URL
+rm "$work/deploy"
+identity=$(security find-identity -v -p codesigning "$keychain" | awk '/"Developer ID Application: / {print $2}')
+[[ $identity =~ ^[a-fA-F0-9]{40}$ ]] || { echo "Expected one Developer ID Application identity" >&2; exit 1; }
+
+sign() {
+  codesign --force --keychain "$keychain" --sign "$identity" --options runtime --timestamp \
+    --entitlements "native/safari-extension/$2.entitlements" --identifier "$3" "$1"
+  codesign --verify --strict --all-architectures -R="$requirement and identifier \"$3\"" "$1"
+}
+sign "$host" Extension/Host dev.rs-pass.safari.extension.host
+sign "$ext" Extension/Extension dev.rs-pass.safari.extension
+sign "$app" App/App dev.rs-pass.safari
+codesign --verify --deep --strict --all-architectures "$app"

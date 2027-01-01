@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; img-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="x-dns-prefetch-control" content="off">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rs-pass — офлайн-менеджер паролей с открытым кодом</title>
+  <meta name="description" content="Храните пароли, карты и заметки в зашифрованном хранилище rs-pass на устройстве. Синхронизируйте данные напрямую, через общую папку или свой сервер.">
+  <link rel="canonical" href="https://iishabakaev.github.io/rs-pass/ru/">
+  <link rel="alternate" hreflang="en" href="https://iishabakaev.github.io/rs-pass/">
+  <link rel="alternate" hreflang="ru" href="https://iishabakaev.github.io/rs-pass/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://iishabakaev.github.io/rs-pass/">
+  <link rel="icon" type="image/png" sizes="180x180" href="/rs-pass/icon.png">
+  <link rel="icon" type="image/svg+xml" href="/rs-pass/tile.svg">
+  <link rel="apple-touch-icon" href="/rs-pass/icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="rs-pass">
+  <meta property="og:url" content="https://iishabakaev.github.io/rs-pass/ru/">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="rs-pass — офлайн-менеджер паролей с открытым кодом">
+  <meta property="og:description" content="Храните пароли, карты и заметки в зашифрованном хранилище rs-pass на устройстве. Синхронизируйте данные напрямую, через общую папку или свой сервер.">
+  <meta property="og:image" content="https://iishabakaev.github.io/rs-pass/social.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Оранжевый значок со щитом и название rs-pass">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="rs-pass — офлайн-менеджер паролей с открытым кодом">
+  <meta name="twitter:description" content="Храните пароли, карты и заметки в зашифрованном хранилище rs-pass на устройстве. Синхронизируйте данные напрямую, через общую папку или свой сервер.">
+  <meta name="twitter:image" content="https://iishabakaev.github.io/rs-pass/social.png">
+  <meta name="twitter:image:alt" content="Оранжевый значок со щитом и название rs-pass">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "@id": "https://iishabakaev.github.io/rs-pass/#source",
+    "name": "rs-pass",
+    "codeRepository": "https://github.com/iishabakaev/rs-pass",
+    "license": "https://github.com/iishabakaev/rs-pass/blob/main/LICENSE",
+    "targetProduct": {
+      "@type": "SoftwareApplication",
+      "@id": "https://iishabakaev.github.io/rs-pass/#app",
+      "name": "rs-pass",
+      "url": "https://iishabakaev.github.io/rs-pass/ru/",
+      "description": "Храните пароли, карты и заметки в зашифрованном хранилище rs-pass на устройстве. Синхронизируйте данные напрямую, через общую папку или свой сервер.",
+      "applicationCategory": "SecurityApplication",
+      "license": "https://github.com/iishabakaev/rs-pass/blob/main/LICENSE",
+      "isAccessibleForFree": true,
+      "image": "https://iishabakaev.github.io/rs-pass/social.png"
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="../site.css">
+  <script defer src="../preview.js"></script>
+</head>
+<body id="top">
+<a class="skip" href="#main">К содержанию</a>
+<header>
+  <a class="brand" href="#top"><img src="../tile.svg" width="36" height="36" alt="">rs-pass</a>
+  <nav>
+    <a href="#download">Установка</a>
+    <a href="#sync">Синхронизация</a>
+    <a href="#security">Безопасность</a>
+    <a class="guide" href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/README.md">Руководство</a>
+    <a href="https://github.com/iishabakaev/rs-pass/blob/main/.github/SUPPORT.md">Помощь</a>
+    <a lang="en" hreflang="en" href="../">English</a>
+    <a class="github" href="https://github.com/iishabakaev/rs-pass">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+<main id="main" tabindex="-1">
+  <div class="hero">
+    <div class="intro">
+      <strong>Менеджер паролей с открытым кодом</strong>
+      <h1>Ваши пароли <em>офлайн.</em></h1>
+      <p>Создавайте пароли и заполняйте формы входа без облачного аккаунта. Логины, карты и заметки хранятся на вашем устройстве в зашифрованном виде.</p>
+      <div class="systems">
+        <span><svg aria-hidden="true"><use href="../icons.svg#desktop"></use></svg>macOS · Windows · Linux</span>
+        <span><svg aria-hidden="true"><use href="../icons.svg#phone"></use></svg>Android · iOS (тестирование)</span>
+      </div>
+      <div class="actions">
+        <a href="https://github.com/iishabakaev/rs-pass/releases"><svg aria-hidden="true"><use href="../icons.svg#download"></use></svg>Скачать с GitHub</a>
+        <a href="#download">Какой файл? <span aria-hidden="true">↓</span></a>
+      </div>
+      <small><b>Предрелизная версия без независимого аудита безопасности.</b> Набор файлов зависит от релиза. Храните копию паролей отдельно.</small>
+    </div>
+    <figure>
+      <div class="window">
+        <div class="list" role="group" aria-labelledby="sample">
+          <b><img src="../tile.svg" width="24" height="24" alt="">Личное</b>
+          <button hidden type="button" aria-pressed="true" aria-controls="record-mail">
+            <i><svg aria-hidden="true"><use href="../icons.svg#mail"></use></svg></i><span>Orbit Mail<small>sam@orbit.example</small></span>
+          </button>
+          <button hidden type="button" aria-pressed="false" aria-controls="record-note">
+            <i><svg aria-hidden="true"><use href="../icons.svg#note"></use></svg></i><span>Pine Studio<small>Бронь студии</small></span>
+          </button>
+          <button hidden type="button" aria-pressed="false" aria-controls="record-wifi">
+            <i><svg aria-hidden="true"><use href="../icons.svg#wifi"></use></svg></i><span>Summit<small>Summit-Guest</small></span>
+          </button>
+          <button hidden type="button" aria-pressed="false" aria-controls="record-card">
+            <i><svg aria-hidden="true"><use href="../icons.svg#card"></use></svg></i><span>Tidal<small>•••• 0042</small></span>
+          </button>
+        </div>
+        <div class="detail" aria-live="polite" aria-atomic="true">
+          <article id="record-mail">
+            <div><i><svg aria-hidden="true"><use href="../icons.svg#mail"></use></svg></i><h2><small>Логин</small>Orbit Mail</h2></div>
+            <dl>
+              <dt>Имя пользователя</dt><dd>sam@<wbr>orbit.example</dd>
+              <dt>Пароль</dt><dd>••••••••••••••</dd>
+              <dt>Сайт</dt><dd>mail.<wbr>orbit.example</dd>
+            </dl>
+          </article>
+          <article id="record-note" hidden>
+            <div><i><svg aria-hidden="true"><use href="../icons.svg#note"></use></svg></i><h2><small>Защищённая заметка</small>Pine Studio</h2></div>
+            <dl>
+              <dt>Зал</dt><dd>Северная мансарда</dd>
+              <dt>Заметки</dt><dd>Взять штатив. Забрать ключ у администратора.</dd>
+            </dl>
+          </article>
+          <article id="record-wifi" hidden>
+            <div><i><svg aria-hidden="true"><use href="../icons.svg#wifi"></use></svg></i><h2><small>Сеть Wi-Fi</small>Summit</h2></div>
+            <dl>
+              <dt>Имя сети</dt><dd>Summit-Guest</dd>
+              <dt>Пароль</dt><dd>••••••••••••</dd>
+              <dt>Защита</dt><dd>WPA2</dd>
+            </dl>
+          </article>
+          <article id="record-card" hidden>
+            <div><i><svg aria-hidden="true"><use href="../icons.svg#card"></use></svg></i><h2><small>Карта</small>Tidal</h2></div>
+            <dl>
+              <dt>Владелец</dt><dd>SAM SAMPLE</dd>
+              <dt>Номер карты</dt><dd>•••• •••• •••• 0042</dd>
+              <dt>Срок действия</dt><dd>08 / 30</dd>
+            </dl>
+          </article>
+        </div>
+      </div>
+      <figcaption id="sample">Пример хранилища<span hidden> · Выберите запись</span></figcaption>
+    </figure>
+  </div>
+  <section id="download" tabindex="-1">
+    <div>
+      <strong>01 / Установка</strong>
+      <h2>Какой файл <em>скачать?</em></h2>
+      <p>В <a href="https://github.com/iishabakaev/rs-pass/releases">GitHub Releases</a> выберите версию. Найдите свою платформу в меню загрузок или раскройте <b>Assets</b>. В старых релизах могут быть не все пакеты. В архивах <b>Source code</b> только исходники.</p>
+      <p>Сверьте SHA-256 файла со строкой в <b>SHA256SUMS</b> из того же релиза. Если строки нет или сумма не совпадает, не устанавливайте файл. Для старых версий откройте инструкцию по тегу релиза.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/install.md">Установка и проверка файлов&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+    <div>
+      <dl class="packages">
+        <div><dt>macOS</dt><dd>Откройте универсальный DMG для Apple silicon и Intel. Перетащите <span class="term">rs-pass</span> в папку «Программы».</dd></div>
+        <div><dt>Windows</dt><dd>Запустите установщик MSI для x64 или ARM64.</dd></div>
+        <div><dt>Linux</dt><dd>AppImage, DEB (Debian, Ubuntu) или RPM (Fedora, openSUSE). Выберите x64 или ARM64.</dd></div>
+        <div><dt>Android</dt><dd>Универсальный APK для телефона с 32- или 64-битным процессором ARM или x86. В кандидатах на выпуск (например, <code>-rc.1</code>) нет APK для Android и Wear OS.</dd></div>
+        <div><dt>Wear OS</dt><dd>Отдельный APK для часов. Только генератор парольных фраз.</dd></div>
+        <div><dt>iOS / iPadOS</dt><dd>На GitHub нет установщика для iPhone, iPad и Apple Watch. В App Store приложение пока не вышло. Для тестирования нужны приглашение в TestFlight и действующая сборка. Версия для iPhone включает приложение для часов.</dd></div>
+        <div><dt>CLI и сервер</dt><dd>Выберите архив <code>rs-pass-cli</code> или <code>rs-pass-server</code> для macOS или Linux (x64 или ARM64) либо для Windows x64. <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/server.md#run">Запуск сервера</a></dd></div>
+        <div><dt>Браузеры</dt><dd>Для Chromium распакуйте ZIP. Для Firefox установите XPI с подписью Mozilla, для Safari на macOS — приложение <span class="term">rs-pass for Safari</span>. <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/browser-extension.md#setup">Свяжите расширение</a> с запущенным приложением на компьютере.</dd></div>
+      </dl>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass/releases">К загрузкам на GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/install.md#from-source">Сборка из исходников&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+  <section id="sync" tabindex="-1">
+    <div>
+      <strong>02 / Синхронизация</strong>
+      <h2>Как связать <em>устройства?</em></h2>
+      <p>Синхронизация — по желанию. На каждом устройстве остаётся полная копия хранилища. В ветке <code>main</code> можно сочетать несколько способов синхронизации. В v0.1.0 доступен один способ на хранилище.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/sync.md">Настроить синхронизацию&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+    <div class="methods">
+      <h3><svg aria-hidden="true"><use href="../icons.svg#devices"></use></svg>Напрямую</h3>
+      <p>Свяжите два устройства, пока оба в сети. Если прямое соединение недоступно, можно включить ретранслятор.</p>
+      <h3><svg aria-hidden="true"><use href="../icons.svg#folder"></use></svg>Общая папка</h3>
+      <p>Выберите папку, которую уже синхронизируете через iCloud Drive, Syncthing или Dropbox. Устройства могут выходить в сеть в разное время.</p>
+      <h3><svg aria-hidden="true"><use href="../icons.svg#server"></use></svg>Свой сервер</h3>
+      <p>В режиме Relay сервер передаёт зашифрованные изменения. Режим Vault database добавляет доступ из браузера только для чтения. Оба режима бесплатны.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/server.md">Как развернуть сервер&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section id="security" tabindex="-1">
+    <div>
+      <strong>03 / Безопасность</strong>
+      <h2>Что видит <em>сервер?</em></h2>
+      <p>До синхронизации устройство шифрует содержимое записей, включая названия, адреса сайтов и теги. Серверу или провайдеру общей папки видны метаданные, например имена устройств и открытые ключи.</p>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/tech/threat-model.md">Модель угроз&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/privacy.md">Как приложение использует данные&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div>
+      <h3>Начните с тестового хранилища</h3>
+      <p>Запомните мастер-пароль. Сбросить его нельзя. Сохраните аварийный комплект офлайн. Секретный ключ из него понадобится на новом устройстве. Попробуйте автозаполнение с вымышленным логином.</p>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/first-run.md">Создать первое хранилище&nbsp;<span aria-hidden="true">↗</span></a>
+      <h3>Нашли уязвимость?</h3>
+      <a href="https://github.com/iishabakaev/rs-pass/blob/main/SECURITY.md#report-a-vulnerability-privately">Сообщить приватно&nbsp;<span aria-hidden="true">↗</span></a>
+    </div>
+  </section>
+  <section id="project">
+    <div>
+      <strong>04 / Проект</strong>
+      <h2>Открытый <em>код.</em></h2>
+      <p>Приложения, расширения, CLI и оба режима собственного сервера бесплатны. Код rs-pass открыт по лицензии <a class="term" href="https://github.com/iishabakaev/rs-pass/blob/main/LICENSE">MPL-2.0</a>. У сторонних компонентов свои лицензии. Облачный сервис с закрытым кодом — отдельный проект.</p>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass">Код на GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/install.md#from-source">Сборка из исходников&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <div>
+      <h3>Как помочь проекту</h3>
+      <p>Проверьте импорт, уточните инструкцию или предложите исправление. Если нашли ошибку, опишите, как её повторить на вымышленных данных.</p>
+      <div class="links">
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/CONTRIBUTING.md">Как внести изменения&nbsp;<span aria-hidden="true">↗</span></a>
+        <a href="https://github.com/iishabakaev/rs-pass/blob/main/.github/SUPPORT.md">Получить помощь&nbsp;<span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <a href="#top">Наверх <span aria-hidden="true">↑</span></a>
+  <a href="#download">Установка</a>
+  <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/product/guide/README.md">Руководство&nbsp;<span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/iishabakaev/rs-pass/blob/main/docs/README.md">Документация&nbsp;<span aria-hidden="true">↗</span></a>
+  <a href="https://github.com/iishabakaev/rs-pass">GitHub&nbsp;<span aria-hidden="true">↗</span></a>
+</footer>
+</body>
+</html>

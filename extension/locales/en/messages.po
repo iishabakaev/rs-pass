@@ -1,0 +1,539 @@
+msgid ""
+msgstr ""
+"POT-Creation-Date: 2026-10-20 00:29+0300\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: @lingui/cli\n"
+"Language: en\n"
+
+#: features/save-login/prompt-view.ts:28
+msgid "(no username)"
+msgstr "(no username)"
+
+#: features/popup/hooks/useItemActions.ts:95
+msgid "{message} The counter may have advanced. Another click uses the next code."
+msgstr "{message} The counter may have advanced. Another click uses the next code."
+
+#. placeholder {0}: frame.origin
+#. placeholder {1}: frame.topOrigin
+#: features/save-login/prompt-view.ts:30
+msgid "{user} · Form on {0} embedded in {1}"
+msgstr "{user} · Form on {0} embedded in {1}"
+
+#: features/save-login/prompt-view.ts:60
+msgid "{who} · same password as that login."
+msgstr "{who} · same password as that login."
+
+#: features/save-login/prompt-view.ts:52
+msgid "{who} · the old password stays in the item's history."
+msgstr "{who} · the old password stays in the item's history."
+
+#: features/popup/components/ResultList.tsx:119
+msgid "Actions for {title}"
+msgstr "Actions for {title}"
+
+#. placeholder {0}: info.host
+#: features/save-login/prompt-view.ts:59
+msgid "Add {0} to “{title}” in rs-pass?"
+msgstr "Add {0} to “{title}” in rs-pass?"
+
+#: features/save-login/prompt-view.ts:62
+msgid "Add site"
+msgstr "Add site"
+
+#: features/passkey/prompt-views.ts:30
+msgid "Adds it to the login “{title}”."
+msgstr "Adds it to the login “{title}”."
+
+#: features/popup/components/DiagnosticsView.tsx:19
+msgid "Back"
+msgstr "Back"
+
+#: features/autofill/frame-inline/confirm.ts:25
+msgid "Cancel"
+msgstr "Cancel"
+
+#: features/settings/components/OptionsApp.tsx:46
+msgid "Change it in your browser's settings for extension shortcuts."
+msgstr "Change it in your browser's settings for extension shortcuts."
+
+#: features/popup/components/PairView.tsx:30
+msgid "Check that rs-pass shows the same code, then approve:"
+msgstr "Check that rs-pass shows the same code, then approve:"
+
+#: features/autofill/frame-inline/field.ts:88
+msgid "Choose a login from rs-pass"
+msgstr "Choose a login from rs-pass"
+
+#: features/popup/components/DiagnosticsView.tsx:47
+msgid "Clear"
+msgstr "Clear"
+
+#: features/passkey/prompt-views.ts:64
+#: features/save-login/content-save.ts:87
+#: lib/prompt.ts:133
+msgid "Close"
+msgstr "Close"
+
+#: features/popup/error-text.ts:31
+msgid "Confirm your master password in rs-pass, then try again."
+msgstr "Confirm your master password in rs-pass, then try again."
+
+#: features/passkey/prompt-views.ts:63
+#: features/popup/components/PairView.tsx:45
+#: features/popup/error-text.ts:21
+msgid "Connect this browser to the rs-pass desktop app."
+msgstr "Connect this browser to the rs-pass desktop app."
+
+#: features/popup/components/PopupApp.tsx:20
+msgid "Connecting to rs-pass…"
+msgstr "Connecting to rs-pass…"
+
+#: features/popup/hooks/useItemActions.ts:68
+#: features/popup/hooks/useItemActions.ts:89
+msgid "Copied. The clipboard clears itself."
+msgstr "Copied. The clipboard clears itself."
+
+#: features/popup/components/ResultList.tsx:116
+msgid "Copy code"
+msgstr "Copy code"
+
+#: features/popup/components/DiagnosticsView.tsx:37
+msgid "Copy debug info"
+msgstr "Copy debug info"
+
+#: features/popup/components/ResultList.tsx:143
+msgid "Copy from {title}"
+msgstr "Copy from {title}"
+
+#: features/popup/components/ResultList.tsx:115
+msgid "Copy password"
+msgstr "Copy password"
+
+#: features/settings/components/OptionsApp.tsx:24
+msgid "Copy the one-time code after filling a login"
+msgstr "Copy the one-time code after filling a login"
+
+#: features/popup/components/ResultList.tsx:114
+msgid "Copy username"
+msgstr "Copy username"
+
+#: features/popup/components/DiagnosticsView.tsx:62
+msgid "Could not copy. Select the text and copy it."
+msgstr "Could not copy. Select the text and copy it."
+
+#: features/popup/components/DiagnosticsView.tsx:56
+msgid "Could not read debug info. Go back and try again."
+msgstr "Could not read debug info. Go back and try again."
+
+#: features/passkey/prompt-views.ts:30
+msgid "Creates a new login."
+msgstr "Creates a new login."
+
+#: features/popup/components/DiagnosticsView.tsx:30
+msgid "Debug info"
+msgstr "Debug info"
+
+#: features/popup/components/DiagnosticsView.tsx:52
+msgid "Debug info cleared"
+msgstr "Debug info cleared"
+
+#: features/popup/components/DiagnosticsView.tsx:51
+msgid "Debug info copied"
+msgstr "Debug info copied"
+
+#: features/popup/components/DiagnosticsView.tsx:22
+#: features/popup/components/PopupApp.tsx:56
+msgid "Diagnostics"
+msgstr "Diagnostics"
+
+#: features/popup/components/ResultList.tsx:177
+msgid "Each click advances the counter. Failed delivery may skip a code. Use one device and sync before switching."
+msgstr "Each click advances the counter. Failed delivery may skip a code. Use one device and sync before switching."
+
+#: features/popup/hooks/useSyncAction.ts:17
+msgid "Edited on two devices at once: {conflicts}."
+msgstr "Edited on two devices at once: {conflicts}."
+
+#: features/save-login/content-save.ts:82
+msgid "Enable biometric unlock in rs-pass, or save this login in the app."
+msgstr "Enable biometric unlock in rs-pass, or save this login in the app."
+
+#: features/passkey/prompt-views.ts:62
+msgid "Error: {code}. Details are in extension diagnostics."
+msgstr "Error: {code}. Details are in extension diagnostics."
+
+#: features/popup/components/ResultList.tsx:127
+msgid "Fill"
+msgstr "Fill"
+
+#. placeholder {0}: message.title
+#. placeholder {1}: message.origin
+#: features/autofill/frame-inline/confirm.ts:19
+msgid "Fill “{0}” on {1}?"
+msgstr "Fill “{0}” on {1}?"
+
+#: features/popup/components/ResultList.tsx:137
+msgid "Fill and add site"
+msgstr "Fill and add site"
+
+#: features/popup/components/ResultList.tsx:134
+msgid "Fill and add this site to {title}"
+msgstr "Fill and add this site to {title}"
+
+#: features/autofill/frame-inline/confirm.ts:26
+#: features/commands/context-menu.ts:38
+msgid "Fill login"
+msgstr "Fill login"
+
+#: features/settings/components/OptionsApp.tsx:40
+msgid "Fill login: {shortcut}"
+msgstr "Fill login: {shortcut}"
+
+#: features/settings/components/OptionsApp.tsx:42
+msgid "Fill login: no shortcut set."
+msgstr "Fill login: no shortcut set."
+
+#: features/commands/context-menu.ts:41
+msgid "Fill one-time code"
+msgstr "Fill one-time code"
+
+#: features/commands/context-menu.ts:40
+msgid "Fill password"
+msgstr "Fill password"
+
+#: features/commands/context-menu.ts:39
+msgid "Fill username"
+msgstr "Fill username"
+
+#: features/autofill/menu-entries.ts:45
+msgid "Fills the new password and its confirmation"
+msgstr "Fills the new password and its confirmation"
+
+#: features/popup/components/SafariVaultView.tsx:56
+msgid "Finding matching logins…"
+msgstr "Finding matching logins…"
+
+#. placeholder {0}: msg.origin
+#. placeholder {1}: msg.topOrigin
+#: features/passkey/frame/prompt.ts:23
+msgid "Form on {0} embedded in {1}"
+msgstr "Form on {0} embedded in {1}"
+
+#: features/popup/components/ResultList.tsx:159
+#: features/popup/components/ResultList.tsx:171
+msgid "Generate and copy next code"
+msgstr "Generate and copy next code"
+
+#: features/popup/components/GenerateButton.tsx:24
+msgid "Generate and copy password"
+msgstr "Generate and copy password"
+
+#: features/autofill/menu-entries.ts:44
+#: features/commands/context-menu.ts:42
+msgid "Generate strong password"
+msgstr "Generate strong password"
+
+#: features/settings/components/OptionsApp.tsx:34
+#: features/settings/components/OptionsApp.tsx:36
+msgid "Keyboard shortcut"
+msgstr "Keyboard shortcut"
+
+#: features/save-login/prompt-view.ts:42
+#: features/save-login/prompt-view.ts:64
+#: features/save-login/prompt-view.ts:81
+msgid "Never for this site"
+msgstr "Never for this site"
+
+#: features/popup/components/SafariVaultView.tsx:92
+#: features/popup/components/VaultView.tsx:55
+msgid "No logins for this page."
+msgstr "No logins for this page."
+
+#: features/autofill/content-autofill.ts:247
+#: features/autofill/frame-inline/field.ts:64
+msgid "No matching logins"
+msgstr "No matching logins"
+
+#: features/passkey/conditional.ts:93
+msgid "No matching passkeys"
+msgstr "No matching passkeys"
+
+#: features/popup/hooks/useSyncAction.ts:14
+msgid "No vault syncs yet. Set it up in rs-pass, Settings → Sync."
+msgstr "No vault syncs yet. Set it up in rs-pass, Settings → Sync."
+
+#: features/save-login/prompt-view.ts:27
+msgid "Not now"
+msgstr "Not now"
+
+#: features/popup/components/VaultView.tsx:55
+msgid "Nothing found."
+msgstr "Nothing found."
+
+#: features/popup/components/SafariVaultView.tsx:97
+#: features/popup/hooks/useItemActions.ts:55
+msgid "Nothing to fill on this page."
+msgstr "Nothing to fill on this page."
+
+#: features/popup/components/SafariVaultView.tsx:27
+msgid "Open a web page and allow rs-pass to access it in Safari."
+msgstr "Open a web page and allow rs-pass to access it in Safari."
+
+#: features/popup/error-text.ts:29
+msgid "Open a web page to fill this login."
+msgstr "Open a web page to fill this login."
+
+#: features/autofill/frame-inline/confirm.ts:26
+#: features/passkey/conditional.ts:93
+#: features/passkey/conditional.ts:94
+#: features/popup/components/VaultView.tsx:127
+msgid "Open rs-pass"
+msgstr "Open rs-pass"
+
+#. placeholder {0}: message.origin
+#: features/autofill/frame-inline/confirm.ts:18
+msgid "Open rs-pass for {0}?"
+msgstr "Open rs-pass for {0}?"
+
+#: features/save-login/content-save.ts:83
+msgid "Open rs-pass to check whether the login was saved."
+msgstr "Open rs-pass to check whether the login was saved."
+
+#: features/autofill/content-autofill.ts:221
+#: features/autofill/content-autofill.ts:248
+#: features/popup/components/SafariVaultView.tsx:33
+msgid "Open rs-pass to enable biometric unlock or copy the login from your vault."
+msgstr "Open rs-pass to enable biometric unlock or copy the login from your vault."
+
+#: features/popup/components/LockedView.tsx:14
+msgid "Open rs-pass to unlock"
+msgstr "Open rs-pass to unlock"
+
+#: features/popup/components/PairView.tsx:53
+msgid "Pair"
+msgstr "Pair"
+
+#: features/popup/error-text.ts:23
+msgid "Pairing was denied in rs-pass."
+msgstr "Pairing was denied in rs-pass."
+
+#: features/passkey/conditional.ts:104
+msgid "Passkey"
+msgstr "Passkey"
+
+#: features/save-login/prompt-view.ts:24
+msgid "Personal"
+msgstr "Personal"
+
+#: features/popup/components/DiagnosticsView.tsx:25
+msgid "Recent operation and error codes only. No page or item data. Nothing is uploaded."
+msgstr "Recent operation and error codes only. No page or item data. Nothing is uploaded."
+
+#: features/popup/components/ResultList.tsx:54
+msgid "Results"
+msgstr "Results"
+
+#: features/save-login/content-save.ts:85
+msgid "rs-pass could not complete the save request."
+msgstr "rs-pass could not complete the save request."
+
+#: features/passkey/prompt-views.ts:59
+msgid "rs-pass could not save the passkey for {rpId}"
+msgstr "rs-pass could not save the passkey for {rpId}"
+
+#: features/passkey/prompt-views.ts:60
+msgid "rs-pass could not sign in to {rpId}"
+msgstr "rs-pass could not sign in to {rpId}"
+
+#: features/popup/error-text.ts:25
+msgid "rs-pass did not answer in time."
+msgstr "rs-pass did not answer in time."
+
+#: features/popup/components/LockedView.tsx:11
+#: features/popup/error-text.ts:19
+msgid "rs-pass is locked."
+msgstr "rs-pass is locked."
+
+#: features/autofill/frame-inline/field.ts:64
+msgid "rs-pass is unavailable"
+msgstr "rs-pass is unavailable"
+
+#: features/settings/components/OptionsApp.tsx:12
+msgid "rs-pass options"
+msgstr "rs-pass options"
+
+#: lib/inline-menu/inline-menu.ts:96
+msgid "rs-pass suggestions"
+msgstr "rs-pass suggestions"
+
+#: lib/inline-menu/inline-menu.ts:119
+msgid "rs-pass suggestions available. Use the arrow keys to move and Enter to choose."
+msgstr "rs-pass suggestions available. Use the arrow keys to move and Enter to choose."
+
+#: features/passkey/prompt-views.ts:31
+#: features/save-login/prompt-view.ts:80
+msgid "Save"
+msgstr "Save"
+
+#: features/passkey/prompt-views.ts:32
+#: features/save-login/prompt-view.ts:63
+msgid "Save as new login"
+msgstr "Save as new login"
+
+#: features/passkey/prompt-views.ts:35
+msgid "Save passkey for {rpId} in rs-pass?"
+msgstr "Save passkey for {rpId} in rs-pass?"
+
+#. placeholder {0}: info.host
+#: features/save-login/prompt-view.ts:71
+msgid "Save this login for {0} in rs-pass?"
+msgstr "Save this login for {0} in rs-pass?"
+
+#. placeholder {0}: vaultName(v)
+#: features/save-login/prompt-view.ts:76
+msgid "Save to {0}"
+msgstr "Save to {0}"
+
+#: features/popup/components/VaultView.tsx:96
+#: features/popup/components/VaultView.tsx:97
+msgid "Search vault"
+msgstr "Search vault"
+
+#: features/passkey/prompt-views.ts:43
+msgid "Sign in to {rpId} with rs-pass"
+msgstr "Sign in to {rpId} with rs-pass"
+
+#: features/autofill/frame-inline/field.ts:87
+#: features/passkey/conditional.ts:81
+msgid "Sign in with a passkey"
+msgstr "Sign in with a passkey"
+
+#: features/popup/hooks/useSyncAction.ts:15
+msgid "Sync incomplete. Received {pulled}, sent {pushed}. Failed vaults {failed}, methods {methods}, device logs {devices}. Details in rs-pass."
+msgstr "Sync incomplete. Received {pulled}, sent {pushed}. Failed vaults {failed}, methods {methods}, device logs {devices}. Details in rs-pass."
+
+#: features/popup/error-text.ts:37
+msgid "Something went wrong. Try again."
+msgstr "Something went wrong. Try again."
+
+#: features/popup/components/GenerateButton.tsx:19
+msgid "Strong password copied. The clipboard clears itself."
+msgstr "Strong password copied. The clipboard clears itself."
+
+#: features/popup/components/VaultView.tsx:124
+msgid "Sync now"
+msgstr "Sync now"
+
+#: features/popup/hooks/useSyncAction.ts:16
+msgid "Synced. Received {pulled}, sent {pushed}."
+msgstr "Synced. Received {pulled}, sent {pushed}."
+
+#: features/popup/components/VaultView.tsx:124
+msgid "Syncing…"
+msgstr "Syncing…"
+
+#: features/popup/components/NotRunningView.tsx:19
+msgid "The browser bridge is not installed. In the rs-pass desktop app open Settings → Browser extension and install it, then restart the browser."
+msgstr "The browser bridge is not installed. In the rs-pass desktop app open Settings → Browser extension and install it, then restart the browser."
+
+#: features/settings/components/OptionsApp.tsx:27
+msgid "The desktop app copies it when the page has no code field; the clipboard clears itself."
+msgstr "The desktop app copies it when the page has no code field; the clipboard clears itself."
+
+#: features/popup/components/NotRunningView.tsx:26
+msgid "The rs-pass desktop app is not running. Start rs-pass, then try again."
+msgstr "The rs-pass desktop app is not running. Start rs-pass, then try again."
+
+#. placeholder {0}: message.topOrigin
+#: features/autofill/frame-inline/confirm.ts:23
+msgid "This form is embedded in {0}."
+msgstr "This form is embedded in {0}."
+
+#: features/popup/error-text.ts:33
+msgid "This item no longer exists."
+msgstr "This item no longer exists."
+
+#: features/popup/error-text.ts:27
+msgid "This login does not belong to the current page."
+msgstr "This login does not belong to the current page."
+
+#: features/popup/error-text.ts:35
+msgid "This login is in a vault you can only view."
+msgstr "This login is in a vault you can only view."
+
+#: features/passkey/prompt-views.ts:79
+#: features/popup/components/NotRunningView.tsx:31
+#: features/save-login/prompt-view.ts:43
+msgid "Try again"
+msgstr "Try again"
+
+#: features/autofill/menu-entries.ts:29
+#: features/passkey/prompt-views.ts:71
+#: features/save-login/prompt-view.ts:38
+msgid "Unlock in rs-pass"
+msgstr "Unlock in rs-pass"
+
+#. placeholder {0}: info.host
+#: features/save-login/prompt-view.ts:33
+msgid "Unlock rs-pass to save this login for {0}"
+msgstr "Unlock rs-pass to save this login for {0}"
+
+#: features/passkey/prompt-views.ts:70
+msgid "Unlock rs-pass to use passkeys on {rpId}"
+msgstr "Unlock rs-pass to use passkeys on {rpId}"
+
+#: features/passkey/prompt-views.ts:78
+msgid "Unlock rs-pass, then continue here."
+msgstr "Unlock rs-pass, then continue here."
+
+#: features/autofill/menu-entries.ts:33
+#: features/popup/components/ResultList.tsx:122
+msgid "Unlock to fill"
+msgstr "Unlock to fill"
+
+#: features/save-login/prompt-view.ts:38
+msgid "Unlock to review"
+msgstr "Unlock to review"
+
+#: features/autofill/menu-entries.ts:25
+#: features/popup/components/SafariVaultView.tsx:105
+msgid "Unlock to see matching logins"
+msgstr "Unlock to see matching logins"
+
+#: features/save-login/prompt-view.ts:53
+msgid "Update"
+msgstr "Update"
+
+#: features/save-login/prompt-view.ts:51
+msgid "Update the password of “{title}” in rs-pass?"
+msgstr "Update the password of “{title}” in rs-pass?"
+
+#: features/passkey/prompt-views.ts:22
+msgid "Use another device"
+msgstr "Use another device"
+
+#: features/popup/components/PairView.tsx:37
+msgid "Waiting for approval…"
+msgstr "Waiting for approval…"
+
+#: features/passkey/prompt-views.ts:77
+msgid "Waiting for rs-pass to unlock…"
+msgstr "Waiting for rs-pass to unlock…"
+
+#: features/popup/components/VaultView.tsx
+msgid "Choose the form on {top} to add to “{title}” and fill."
+msgstr "Choose the form on {top} to add to “{title}” and fill."
+
+#: features/popup/components/VaultView.tsx
+msgid "Add and fill {site}"
+msgstr "Add and fill {site}"
+
+#: features/save-login/prompt-view.ts
+msgid "Save as new login in {shared}"
+msgstr "Save as new login in {shared}"
+
+#: features/save-login/prompt-view.ts features/popup/hooks/useItemActions.ts
+msgid "Set the URL and matching rule in rs-pass."
+msgstr "Set the URL and matching rule in rs-pass."

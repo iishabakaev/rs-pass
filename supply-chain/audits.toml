@@ -1,0 +1,467 @@
+
+# cargo-vet audits file
+
+[[audits.aes-gcm]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.11.1"
+notes = "Archive SHA-256 7f2b8006a0c83f52b62ba44a97b58bf76fe2f70a329e588f67f89691d93d498f matches Cargo.lock and the extracted source tree matches the archive. No build script. Reviewed the no_std AEAD implementation, sealed tag widths, bounded payload and AAD lengths, counter handling, tag comparison before in-place decryption and zeroization of the temporary GHASH key. No unsafe blocks or host I/O. Compiled via rustls-pure. The rs-pass TLS provider keeps ring for record protection. Static supply-chain review only. No independent cryptographic or side-channel evaluation."
+
+[[audits.aes-gcm]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.10.3 -> 0.11.1"
+notes = "Checked archive SHA-256 7f2b8006a0c83f52b62ba44a97b58bf76fe2f70a329e588f67f89691d93d498f against Cargo.lock and matched extracted sources. Reviewed InOutBuf length checks on both paths, tag truncation, comparison before decrypting into the output, redacted Debug and the zeroize bound. SSH retains the full 16-byte tag and decrypted the prior AES-GCM fixtures. No added unsafe or host access. No independent cryptographic assessment."
+
+[[audits.arbitrary]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "1.5.0"
+notes = "Checked archive SHA-256 3bc62ac97cc33321f50863d514c3bc38a453947a8f9e781137e47c7401020aed against fuzz/Cargo.lock and matched extracted sources. Reviewed input slicing, length and recursion controls and all five unsafe sites. Array writes advance the drop guard only after initialization and assume_init follows N writes. The unchecked UTF-8 conversion uses valid_up_to on the same prefix. CString removes interior NULs. Network and path types are values only. No build script or ambient I/O. All 23 packaged library tests passed."
+
+[[audits.async-executor]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "1.14.0 -> 1.14.1"
+notes = "Reviewed the complete 1.14.0-to-1.14.1 packaged delta, including both changed production modules, manifests, changelog, provenance and packaged lockfile. Target archive SHA-256 f426a31126c735126297bc5ea7a521263c9faff4f63ca415267ee625651c4f37 matches Cargo.lock; every extracted file matches its archive member. Reviewed lazy State publication, balanced Arc raw ownership and clone/forget handling, owned static scheduler/cleanup state, Executor destruction lock ordering, unchanged local-thread/nonstatic-future spawn_unchecked obligations and initialized State leakage for static executors against std Arc and async-task 4.7.1 contracts. No new actionable security or soundness regression identified. Static delta review only; no tests, builds, Miri or sanitizers run, and the accepted 1.14.0 baseline was not fully re-audited."
+
+[[audits.bcrypt-pbkdf]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.10.0 -> 0.11.0"
+notes = "Checked archive SHA-256 144e573728da132683b9488acd528274c790e07fc06ff81ee29f9d8f8b1041e0 against Cargo.lock and matched extracted sources. Reviewed the stack and heap scratch split, rounded stride, minimum memory checks and output indices. The allocating entry point sizes storage before validation. SSH requests only fixed cipher key and IV sizes and rejects work factors above 1024 before derivation. As before, alloc alone does not erase every temporary. No new unsafe or host access. Tested the SSH work limit and encrypted OpenSSH imports."
+
+[[audits.blowfish]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.9.1 -> 0.10.0"
+notes = "Checked archive SHA-256 62ce3946557b35e71d1bbe07ec385073ce9eda05043f95de134eb578fcf1a298 against Cargo.lock and matched extracted sources. Reviewed block backend and byte-order changes, slice key length checks, bcrypt expansion interface, redacted formatting and optional key schedule wipe. The bcrypt path supplies fixed buffers. No added unsafe, file, process or network access. Tested through encrypted SSH keys."
+
+[[audits.colored]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "2.2.0"
+notes = "Compared all 32 packaged files with the official archive and Cargo.lock checksum. Reviewed the production color/style formatter, environment and terminal detection, relaxed atomic overrides, and Windows console-mode calls. The only unsafe block passes a system stdout handle and an initialized mode word to Win32 synchronously. API failures are ignored, affecting terminal styling. No build script, subprocess or network access. Terminal output can include caller-provided escape sequences. rs-pass never renders rule diagnostics. Static review only."
+
+[[audits.cookie]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.18.2 -> 0.18.3"
+notes = "Compared registry archives. SHA-256 d55f2d6c30eeec7d5c6f98bd4395d4abb1895629eab97ee6522d340623615f8a matches Cargo.lock. The sole production edit changes private-jar nonce generation from ThreadRng to OsRng. The nonce width, encrypted data layout and read path stay the same. The Tauri graph does not enable private-jar encryption. Static delta review."
+
+[[audits.credential-exchange-format]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.4.0 -> 0.4.0@git:06129f6eaca5f2ebf0974a804d287a77897c9711"
+notes = "Compared the crates.io 0.4.0 source against the exact Bitwarden revision. The production changes gate chrono and introduce the Jiff civil-date parser and formatter, a checked month enum and explicit calendar-date Serde. Item creationAt and modifiedAt integers and credential and key parsing are unchanged. rs-pass selects only jiff. Reviewed the changed manifest and production sources and ran public importer/exporter CXF fixtures and round trips."
+
+[[audits.crypto-bigint]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.7.10 -> 0.7.12"
+notes = "Checked archive SHA-256 c20ddcb723ddbfd26159cd407e040dcfd3b07b1021a0d9548a8a63d3bdd47ddd against Cargo.lock and matched extracted sources. Reviewed new precision checks, boxed allocation and scratch slicing, length-based dispatch, clearing of square scratch space, randomness inputs and arm versus Thumb cfg gates. No changed unsafe blocks, new system access or build script. Static dependency and memory-safety review only. No timing or arithmetic assurance."
+
+[[audits.crypto-primes]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.7.2"
+notes = "Checked archive SHA-256 3633a51a39c69ebbaa4feaa694bd83d241e4093901c84a0963b19d9bb3f0cf8f against Cargo.lock and matched extracted sources. Reviewed manifests, no_std source, RNG and sieve interfaces, allocation and error paths, and optional Rayon pool creation. No unsafe, build script or ambient file, process or network operations. Callers must bound sizes and work and supply a working RNG. The lock selects this through rsa without multicore. The agent does not generate RSA keys. No mathematical review."
+
+[[audits.ctutils]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.4.6 -> 0.4.9"
+notes = "Checked archive SHA-256 46e5308b8efe0682b61acf9a49226e64aadfad52dfe9d6e21566550b0bc3ae13 against Cargo.lock and matched extracted sources. Checked index type bounds, new lookup implementations, empty slices, representable lengths and the primitive and Choice changes. Lookup returns a CtOption and rejects slices too long for the index type. No added unsafe, build script or system access. Static review without timing claims."
+
+[[audits.curve25519-dalek]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "4.1.3 -> 4.1.4"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 00ec63202285a38b173f6a32e4d8accb41002d00329bffad4e59b9f2741dc8e2. Reviewed the upstream #933 backport, feature gates and package metadata. The 4.1.4 changelog names the fix for #934. The IFMA edit leaves runtime feature detection intact. The modified target-feature test gates require both features. No build script, dependency, host access or unsafe operation was added. OPAQUE and SSH signing tests passed on arm64. No AVX-512 execution or independent arithmetic review. RUSTSEC-2026-0620 still lists only >=5.1.0 as patched and remains a separate release blocker."
+
+[[audits.curve25519-dalek]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "5.0.0 -> 5.1.1"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 6c9d0676e79dd3ef3a892be92b0f85c903a7a26b8ddd51f6af3eee884bfcdb57. Checked the build script and normal dependencies against 5.0.0, the added APIs, table feature gates and dispatch to generated target-feature functions. The new vector entry uses the existing CPU checks for AVX2 or both AVX-512 features, with a serial fallback. No new host access. The current parent crates do not call the new triple-scalar or decoding APIs. Relied on upstream for arithmetic and constants. Signing, passkey and HPKE interoperability tests passed on arm64. No x86 SIMD execution."
+
+[[audits.derive-where]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "1.7.0"
+notes = "Compared all 50 packaged source, manifest and ancillary files against ModProg/derive-where 31882a5 and verified the crate checksum. No build script or host file, network, environment or subprocess operations. Reviewed the proc-macro entry points, attribute parsing, generated trait paths, bounds and zeroize-on-drop expansion. Generated unsafe enum comparisons read the leading discriminant only for explicit primitive repr, or use unreachable_unchecked in a same-discriminant match after accounting for incomparable and empty variants. The proc-macro itself denies unsafe. Ran all 110 upstream lib tests with zeroize-on-drop."
+
+[[audits.des]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.9.0"
+notes = "Checked archive SHA-256 916a94e407b54f9034d71dd748234cd1e516ced6284009906ae246f177eafe5a against Cargo.lock and matched extracted sources. Reviewed the no_std package, fixed-size block buffers and keys, single and triple block wrappers, Debug and optional drop clearing. No unsafe code, build script or ambient operations. Optional ssh-cipher edge only, absent from the selected cipher features. This review does not recommend using DES."
+
+[[audits.ecdsa]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.17.0 -> 0.17.1"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 b31635845eb6b8be1cc614f7362b617641f5cac177e88da15cc759461c832d53. Reviewed manifests and changes to signature parsing, digest handling in signing, verification and recovery, and dev-only test helpers. The hex split checks the character boundary. Digest input is sliced to the shorter of the input length and the curve-specific bound. The selected P-256 path keeps 32-byte digests. No build script, new unsafe operations or host access. Passkey registration, assertion and JSON interoperability tests passed. No independent review of the underlying arithmetic."
+
+[[audits.elliptic-curve]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.14.1 -> 0.14.3"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 900f37e7e18d74a2347389af6cd69e3a30d5cc9e697f40004865679aa75e9c7c. Reviewed the manifest and production source delta. The short secret-key input path checks the length before copying to the appropriate end of a zero-initialized Zeroizing buffer. Exact-width input still takes the existing decoder. Other production edits are documentation. No build script or new unsafe operations or host access. The P-256 passkey ceremony tests passed."
+
+[[audits.field-offset]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.3.6 -> 0.3.8"
+notes = "Checked archive SHA-256 ad8997c5852f91b33ca373ba3682ce7bb3f17e42f92b801a138cd9ecec0b596c against Cargo.lock and matched extracted sources. Reviewed the removed build script and changed unsafe projections, invariant types, uninitialized base used for raw address calculation, wrapping byte offsets and actual alignment checks before constructing references. Constructors still require a valid field, inverse projection requires the original live allocation and pinned projection requires structural pinning. All 12 packaged library tests passed on macOS. No GTK runtime test or Miri."
+
+[[audits.form_urlencoded]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "1.2.2 -> 1.2.3"
+notes = "Compared registry archives. SHA-256 afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e matches Cargo.lock. The only library edit clamps a serializer suffix start to the string length. A valid suffix offset, form decoding and percent encoding keep their previous behavior. Static delta review."
+
+[[audits.generic-array]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.14.7 -> 1.4.5"
+notes = "Checked archive SHA-256 337d46834ee672ab3e48caca2cb0c78cc174fb12b3a68d0d88f99a0519a5e36e against Cargo.lock and matched extracted sources. Reviewed layout and unsafe conversions against the sealed type lengths, recursive repr(C) storage and transparent array, Send/Sync bounds, checked splits, concatenation, owned iterator ranges, partial initialization and unwind guards. Checked hex buffer lengths, zero-sized allocation, boxed conversions, archive and byte-check adapters and hybrid-array layout. Discretion applies to the disabled alloc feature's hidden __from_vec_helper, which relies on the macro passing exactly N elements, and to copying partly consumed iterator storage for non-Copy elements. The selected OPAQUE path converts fixed u8 arrays with hybrid-array-0_4 and zeroize. Six packaged tests passed with those features. No Miri or assurance for direct use of hidden helpers."
+
+[[audits.ghash]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.6.0"
+notes = "Archive SHA-256 2eecf2d5dc9b66b732b97707a0210906b1d30523eb773193ab777c0c84b3e8d5 matches Cargo.lock and the extracted source tree matches the archive. No build script. Reviewed fixed-size key and block conversions, temporary key zeroization, redacted Debug, and byte reversal in the single and four-block universal-hash backend adapters to polyval. No unsafe blocks or host I/O. Static supply-chain review only. No independent cryptographic or side-channel evaluation."
+
+[[audits.ghash]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.5.1 -> 0.6.0"
+notes = "Checked archive SHA-256 2eecf2d5dc9b66b732b97707a0210906b1d30523eb773193ab777c0c84b3e8d5 against Cargo.lock and matched extracted sources. Reviewed universal-hash backend forwarding, parallel array and per-block byte ordering, temporary key clearing under zeroize and non-exhaustive Debug. No added unsafe or host access. Exercised by the encrypted OpenSSH AES-GCM fixtures. The polyval backend has a separate review."
+
+[[audits.hash2curve]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.14.0"
+notes = "Checked archive SHA-256 1eaf40612d7d854743e7189228a6d528f0f6e8502cf6a0cb831d28a218b7f3f6 against Cargo.lock and matched extracted sources. Reviewed the no_std package, input and domain lengths, fallible expansion, output limits, chunk boundaries and remaining-byte accounting. No unsafe, build script or host access. Used via voprf with Ristretto. Static supply-chain review without independent assessment of the mathematical implementation."
+
+[[audits.hkdf]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "0.12.4"
+notes = "Compared all 14 packaged source, manifest and ancillary files against RustCrypto/KDFs 1ac16e8 and verified the crate checksum. Read the three library files. No build script, unsafe, filesystem, networking or process access. Extract delegates to HMAC, an absent salt uses a zero hash-sized salt, from_prk checks the minimum length, and expand bounds the output to 255 blocks before converting its counter. Debug contains only the algorithm. Ran the 19 upstream integration tests including the published vectors."
+
+[[audits.ini_core]]
+who = "iishabakaev <72975022+iishabakaev@users.noreply.github.com>"
+criteria = "safe-to-deploy"
+version = "0.2.0"
+notes = "Reviewed all seven production files (696 lines), tests, manifests and packaged metadata against safe-to-deploy; archive SHA-256 7a467a31a9f439b5262fa99c17084537bff57f24703d5a09a2b5c9657ec73a61 matches fresh official bytes, all 15 extracted files and Cargo.lock. Ordinary MIT no_std library with cfg-if only; no build script, proc macro, allocation, environment, filesystem, network, process or FFI capabilities. Generic/SWAR32/SWAR64/SSE2/AVX2 scanners use immutable initialized slices, guarded full-width unaligned loads, exact byte masks and bounded scalar tails; ASCII delimiter boundaries and the masked comment character preserve UTF-8 for unchecked conversion. Compile-time architecture/feature gates match intrinsics; no mutable aliasing or ownership reconstruction. Upstream debug/release tests and doctests pass on aarch64 SWAR64, x86_64 SSE2 tests pass, SWAR32/64, SSE2 and AVX2 cross-target builds pass; scanner differential and 2048 Unicode/control document checks across all comment bytes pass. AVX2/big-endian runtime, Miri and sanitizers were not run. The u32 line counter can panic in overflow-checking builds or wrap after 2^32 newlines; this affects availability/line reporting, not memory indexing. Unchecked UTF-8 and release assertions rely on reviewed private invariants, so this audit applies to these exact 0.2.0 bytes."
+
+[[audits.jiff]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.2.38 -> 1.0.3"
+notes = "Compared registry manifests and the clock and temporal printer paths selected by rmcp's std-only use. SHA-256 107f2e89536b6818514025f6787b0d94d819e54fe3b40365275fc753de485b3f matches Cargo.lock. Reviewed the 1.x changelog, SystemTime conversion, fixed UTC offset, timestamp formatting and checked timestamp boundaries. The selected feature set does not load system or bundled zones. No full review of off-path calendar/timezone APIs, Miri or sanitizer runs."
+
+[[audits.jiff-core]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.1.1 -> 1.0.2"
+notes = "Compared registry packages and the timestamp constructor, normalization and signed-duration changes used by Jiff's std-only MCP clock. SHA-256 d44c923edf2bf456a982253f1a9ee1f6e89e421dffd0065d9b9a581da0def58f matches Cargo.lock. Changes rebalance nanoseconds before checking final bounds and reject an underflow at the minimum second. No build script. Static review of the selected timestamp and fixed-offset paths."
+
+[[audits.jiff-static]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.2.38 -> 1.0.3"
+notes = "Compared both registry sources. SHA-256 4996f71e569e3a3e32b925c28ef8f0027dc30bb1d594b33eeda409eea185f5c8 matches Cargo.lock. The sole library edit reorders imports. The optional macros access bundled zones or an explicit input file and generate static data, where the copied time-zone value points to process-lifetime static backing. The macros are not enabled in the MCP graph. Static delta review."
+
+[[audits.jobserver]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.1.35"
+notes = "Checked archive SHA-256 1c00acbd29eabad4a2392fa0e921c874934dbbf4194312ad20f04a0ed67a3cb3 against fuzz/Cargo.lock and matched extracted sources. Reviewed pipe ownership and duplication, poll and FIONREAD buffers, pre-exec fcntl, helper shutdown, and Windows semaphore and event lifetimes through waits and CloseHandle. Assumes trusted make flags and live inherited descriptors. FIFO paths can open files read-write, clients must outlive configured child startup, and the optional Unix helper installs a process-wide SIGUSR1 handler. Used at build time through cc. The packaged auth parsing test passed on macOS with a function-pointer cast warning. No Windows runtime or signal tests."
+
+[[audits.keepass]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.15.5 -> 0.15.5-rs-pass.1"
+notes = "Compared the vendored snapshot with the registry archive, SHA-256 806049805d04e8b5793c7bf65b4126ede348194135ebd938a4fe3d37d6833a31. The manifest and timestamp paths switch to Jiff civil UTC dates and check bounds when decoding the KDBX timestamp. Reviewed application conversion of creation, modification and password history timestamps to Unix milliseconds. The crypto, KDF, container, protected-field and attachment parsing are inherited unchanged from the accepted baseline. This is a static delta review and focused importer tests, not a full baseline audit."
+
+[[audits.libfuzzer-sys]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.4.13-rs-pass.1"
+importable = false
+notes = "Local copy only. Tree SHA-256 7e67162a7d1ff86df7360641d2233b01cd3b01c3dd1146b5aa8a3cd95ed87e16. Verified the 0.4.13 archive SHA-256 a9fd2f41a1cba099f79a0b6b6c35656cf7c03351a7bae8ff0f28f25270f929d2 and matched all 49 engine sources to LLVM a47b42eb9f9b302167b4fc413e6c92798d65dd0b. Reviewed the wrapper, build and native driver including allocation, mutation, coverage hooks, files, subprocesses and signals. The patch uses C signatures, a call-scoped immutable borrow and no custom Rust mutation callbacks or external engine selection. Checked all 18 linked macOS binaries with one fixed input each. Discretion applies to compiler-rt instrumentation, global signal and crash handling and process-lifetime state in isolated single-target executables. Requires trusted toolchain, flags, paths, metadata and private working directories. Only input bytes may be untrusted. See docs/tech/tooling.md for scope and checks. No audit of the unpatched release."
+
+[[audits.libsqlite3-sys]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.38.2 -> 0.40.0"
+notes = "Verified the registry archive against Cargo.lock (SHA-256 b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215) and the three bundled C and header files byte-for-byte against SQLite's official 3.54.1 amalgamation. Reviewed the native build script changes, bundled source selection, compile defines, generated C ABI declarations used by rs-pass, and SQLite's public release and advisory records. The new SQLCipher and generated-extension paths are disabled in the workspace. This is a provenance check for upstream SQLite C and a static delta review of the Rust binding and build path. It relies on the accepted baseline and upstream review of the C implementation."
+
+[[audits.ml-dsa]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.1.3"
+importable = false
+notes = "Verified all 34 registry archive members against the Cargo source tree and both lockfiles against SHA-256 38e28827319205698f363692c269e81a627ed8a4817b0e2e94e26a062c39614f. Reviewed the no_std package, including feature gates, caller-supplied randomness, key drop and debug behavior, context and signature length checks, hint bounds, optional DER handling and changes since 0.1.1. No build script, unsafe code, FFI or ambient file, process or network access in the library. Test-only file reads use fixed Wycheproof paths. Use standard parameter sets, zeroize and the fallible signing API. Checked the packaged key-cache and small-stack tests, the rs-pass composite signature fixture and malformed inputs on macOS arm64. Local supply-chain review only. Cryptographic correctness, timing and erasure of compiler temporaries were not audited."
+
+[[audits.module-lattice]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.2.7"
+importable = false
+notes = "Verified all 18 registry archive members against the Cargo source tree and both lockfiles against SHA-256 c396ab437b035a3a853cb605424c527a62400ce0388cdd6391c2167b3e1e54b4. Reviewed the no_std package including the exported field macro, array lengths, typed packing, allocation, target selection and changes since 0.2.3. No build script, unsafe code, FFI or ambient host access in the library. Dimension and field assertions rely on trusted parameters supplied by the RustCrypto callers. Checked the packaged algebra and encoding tests and the application ML-DSA and X-Wing compatibility vectors on macOS arm64. Local supply-chain review only. No independent review of arithmetic or timing."
+
+[[audits.netwatch]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.19.3@git:e71c955e157912e63542c58b633e2b314c6887c9 -> 0.19.3+rs-pass.1"
+notes = "Compared the vendored sources, build script and tests to the existing pinned net-tools revision. The netwatch subtree is 1102bb4a472154026cbbf87f684d5b2a9c502784. The manifest disables WMI defaults on Windows, preserves the inherited lint settings locally and marks the package private. The WMI query still deserializes only a route-name string and never calls a datetime API. The iOS route constants and interface monitor are byte-identical."
+
+[[audits.objc2-local-authentication]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "0.3.2"
+notes = "Compared the packaged files with the registry archive and the SHA-256 recorded in Cargo.lock (e48e0b8b339e0d9d2ed4416b7f93f9d4daadff7d4dd797f89867cde11aeac607). Reviewed the generated objc2 framework declarations, feature gates and the static NUL-terminated error domain. No build script or procedural macro. The optional environment mechanism types marked Send/Sync correspond to SDK sendability annotations. Compared the LAContext selectors, policy value and asynchronous Objective-C block signature used by rs-pass with the macOS SDK headers. Invocation, pointer lifetimes and thread-safe block captures are obligations of the unsafe caller. Static source review and host compilation; no biometric hardware test."
+
+[[audits.opaque-ke]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "4.0.1"
+notes = "Compared all 48 packaged source, manifest and ancillary files against facebook/opaque-ke 75fe4cd and verified the crate checksum. Reviewed feature and I/O surfaces, the registration/login state transitions, OPRF reflection checks, envelope and TripleDH MAC verification, transcript inputs, group decoding and bounded serialization. No build script or production filesystem/network/process access. The keypair module allows unsafe expansion from derive-where; the production source contains no explicit unsafe blocks. Examples have interactive I/O. The separate test_hsm integration target loads a user-specified PKCS#11 module and is excluded in ordinary builds. Ran 84 upstream lib tests using the omitted test sources from the identical commit. rs-pass uses only Ristretto255/TripleDH, supplies its own Argon2id cost, checks exact wire lengths and redacts wrapper Debug. This records a supply-chain review, not independent cryptanalysis of all suites."
+
+[[audits.opaque-ke]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "4.0.1 -> 5.0.0-pre.0"
+notes = "Checked archive SHA-256 fcb98b5f65f45e88fd18fadda77a042aa9c322e92a66ee42e08aa9c2cda2cca5 against Cargo.lock and matched extracted sources. Reviewed the pinned prerelease delta including manifest, RNG and KSF changes, fixed-length conversions, registration, login state and credential serialization. No new production unsafe or ambient I/O. rs-pass checks exact packet lengths before parsing. Ristretto, TripleDH, SHA-512, Argon2id and endpoint binding are retained. The new optional exchanges are disabled. Pairing tests and an isolated bidirectional interop test against 4.0.1 passed. No protocol or primitive audit."
+
+[[audits.p384]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.14.0"
+notes = "Archive SHA-256 d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f matches Cargo.lock and the extracted source tree matches the archive. No build script. Reviewed the no_std production modules for the enabled feature set, including fixed-width SEC1 inputs, scalar conversions, primefield and primeorder interfaces, PKCS#8, ECDH and ECDSA aliases. Unsafe code is forbidden. No host I/O. The rs-pass provider does not select this KX or signature implementation. Static supply-chain review only. No independent cryptographic or side-channel evaluation."
+
+[[audits.p384]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.13.1 -> 0.14.0"
+notes = "Checked archive SHA-256 d17b851e6b3e378ab4ecb07fa2ed23f4d15f075735f8fec9fa1e7bdce5f8301f against Cargo.lock and matched extracted sources. Reviewed the no_std delta, feature gates, fixed-size scalar and point encoding, checked SEC1 conversion, ECDSA adapter and SHA-384 selection. No unsafe or host access added. A prior OpenSSH P-384 key round-tripped across both readers and signed and verified on the new stack. Static review excludes mathematical validation."
+
+[[audits.p521]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.13.3 -> 0.14.1"
+notes = "Checked archive SHA-256 8e6634cd83c1e13e476d1ffefb06c9c070ec60c3f556cd6f5191fe495759dc08 against Cargo.lock and matched extracted sources. Reviewed 32- and 64-bit storage selection, 66-byte encoding boundaries, SEC1 conversion, ECDSA adapter and the upstream signing guidance. No added unsafe or host access. The prior stack used ecdsa 0.16.9 for P-521. The new one requires 0.17.1 and SSH uses ordinary SHA-512 message signing. A prior P-521 key round-tripped and signed and verified in an isolated test. No assessment of other signers or of the arithmetic."
+
+[[audits.password-rules-parser]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "1.1.0"
+notes = "Compared all 15 packaged files with the official archive and Cargo.lock checksum. Reviewed the nom grammar, separator/terminator progress, custom printable classes and 128-entry ASCII table, required/allowed canonicalization, numeric bounds and error-offset calculation. Non-graphical custom class characters are filtered before indexing. No unsafe code, build script, file, network or subprocess access in the library. Position reporting assumes fewer than 2^32 lines or columns. rs-pass bounds descriptors at 4096 ASCII bytes and maps errors to a fixed diagnostic. Static review plus rs-pass generation integration tests; no fuzzing."
+
+[[audits.password-rules-parser]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "1.1.0 -> 1.1.0-rs-pass.1"
+notes = "Reviewed the complete local delta from the accepted 1.1.0 archive, SHA-256 80f9f1ea3b803a37c42e84fa581354c8eee6c68b63b4923483d5d5d78286e32a. The private manifest removes the terminal renderer and example dependencies. The only Rust change deletes PasswordRulesError::to_string_pretty and unused imports. The grammar, error collection, offsets, plain Display and library tests are unchanged. No build script, new host access or unsafe code. Checked the generator and AutoFill error mapping and ran the upstream library tests, doctest, generator and host FFI tests. No native device tests."
+
+[[audits.pin-project-lite]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.2.17 -> 0.2.19"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 f120c8d5021b34abd2f2ffd7ee96687cbcd6c54a3e68d86b6169f4a5cd480ffe. Reviewed the macro delta and generated Drop expansions. PinnedDrop excludes project_replace and checks the receiver type through an invariant mutable reference without dereferencing a raw pointer. GeneratedDrop marks the generated destructor or the unit fallback. Attribute-gated implementations check for manual Drop, and the conflict check includes unsized types. The changed Pin::new_unchecked call is inside Drop. It passes the exclusive receiver once to a private callback as Pin<&mut Self> for in-place destruction. No build script or runtime dependencies. Static review and local async consumers only, without Miri or upstream compile-fail tests."
+
+[[audits.polyval]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.7.3"
+notes = "Archive SHA-256 f0fa31d631f2b2cb2a544d0aa321ce847a94764d701ca2becc411138b93d49cd matches Cargo.lock and the extracted source tree matches the archive. No build script. Reviewed software and hardware dispatch, cpufeatures gates for AVX/PCLMULQDQ or Arm AES, and target-feature calls for key expansion and block processing. Unaligned loads and stores use fixed 16-byte buffers or four-block arrays and retain no pointers. zeroize_flat_type during exclusive drop covers flat byte arrays, expanded key state and a zero-sized feature token with no invalid zero representations. No host I/O beyond feature detection. No cross-target execution. Static supply-chain review only. No independent cryptographic or side-channel evaluation."
+
+[[audits.polyval]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.6.2 -> 0.7.3"
+notes = "Checked archive SHA-256 f0fa31d631f2b2cb2a544d0aa321ce847a94764d701ca2becc411138b93d49cd against Cargo.lock and matched extracted sources. Reviewed the unsafe SIMD boundary. CPU feature tokens gate the x86 and AArch64 intrinsics with a software fallback. Unaligned loads and stores operate on 16-byte elements, with four elements per parallel block. The flat wipe covers value storage and the feature token without owned resources. Checked the SSH AES-GCM fixture path on arm64 macOS. Other dispatch paths received static review only, without timing claims."
+
+[[audits.pretty-lint]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "0.1.1"
+notes = "Compared all five packaged files with the official archive and Cargo.lock checksum. Reviewed the borrowed source and span builders and Display implementation that renders via colored into a caller-provided formatter. No unsafe code, build script, file access, subprocess or network. Rendering costs depend on source and provided span sizes, and output may contain the supplied source. The site-rule integration never formats or logs parser errors. Static review only."
+
+[[audits.rmcp]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "3.7.0 -> 3.9.0"
+notes = "Reviewed every changed production source file and both packaged manifests in the 3.7.0-to-3.9.0 delta, including optional client, HTTP, Unix-socket, child-process and OAuth code. Fresh official archive SHA-256 d24a7e92f4bcaa36b97fa93c4fa7ca8f3e669eced949345b3462dba333c7f909 matches Cargo.lock, the cached archive and all 189 extracted files. No unsafe operations were added; the build script and Apache-2.0 license are unchanged. Reviewed cancellation-safe protocol-error responses, separate input/output schema caches, originating-protocol outbound checks, capability-gated skills models without filesystem access, bounded incremental HTTP bodies, permanent-error reconnect handling, granted-scope OAuth refresh, fail-closed discovery, exact ID-JAG issuer/audience/client/time/scope/resource checks, and progress lock lifetimes. Added sha2 and Unix libc uses are explicit and limited to digests and existing child-process signalling. rs-pass enables server/macros/transport-io only. Static delta review; no tests or builds were run by the reviewer, and the accepted 3.7.0 baseline was not fully re-audited."
+
+[[audits.rmcp]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "3.9.0 -> 3.12.0"
+notes = "Compared registry packages and selected source. SHA-256 fc4fa9a7558c480e1817c0f02e9a73782001ac1f47fb9d26cc073915963282ea matches Cargo.lock. Reviewed optional chrono and schemars features, Jiff UTC RFC 3339 output and timeout text, the active server and model deltas, numeric cache TTL conversion, preservation of unknown capability fields, Unicode skill-name validation and stdio lifecycle. The HTTP, authorization, client and filesystem catalog changes are outside the enabled graph. Six local CLI stdio scenarios passed. No full review of disabled features."
+
+[[audits.rmcp-macros]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "3.7.0 -> 3.9.0"
+notes = "Reviewed the complete packaged 3.7.0-to-3.9.0 delta. Executable proc-macro sources, original manifest and dependency requirements are byte-identical; changes are package version, lockfile, changelog and VCS metadata only. Fresh official archive SHA-256 b3140f24a766f80f9ec1607bde85680959a69b83d46fa9ce87dadab7e67ab029 matches Cargo.lock, the cached archive and all 15 extracted files. No build script, new IO, unsafe operations or license changes. Static delta review only; no tests or builds were run by the reviewer."
+
+[[audits.rmcp-macros]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "3.9.0 -> 3.12.0"
+notes = "Compared registry packages. SHA-256 43c1bf063ba32333267a8bc282ec33ae0edf56bf74890118cb0c7bf910a7a1c0 matches Cargo.lock. The functional macro delta retains previously collected doc comments across unrelated attributes. It adds no file, process, environment or network access. Generated tool schemas were checked through the CLI stdio tests."
+
+[[audits.rsa]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.9.10 -> 0.10.0"
+notes = "Checked archive SHA-256 23e77fd77e0dea28b3011fd62d15445b7de7959333b0276d930e03be0f755699 against Cargo.lock and matched extracted sources. Reviewed the crypto-bigint migration, key size and exponent checks, checked component constructors, secret drop paths and feature selection. No added unsafe or ambient I/O. ssh-key depends on the pkcs1v15 feature. The agent still excludes RSA before listing and signing. SSH tests covered refusal. This is a package delta review, without independent cryptographic validation."
+
+[[audits.rusqlite]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "0.40.2 -> 0.43.0"
+notes = "Verified the registry archive against Cargo.lock (SHA-256 f172c4812a19b26d1c23cdb0070e69db335503dfa378b910eb857386e5b8beba). Reviewed the native production delta for bundled, cache and fallible_uint including connection open and error ownership, statement preparation and borrowing, scalar and blob binding, transactions, pragmas and the busy timeout path. Checked that busy-handler and optional hook registrations reset on SQLite client-data allocation failure in 0.43. The workspace uses SQLite's duration-based busy timeout and leaves custom callbacks, extension loading and the browser-Wasm backend disabled. Static delta review of those feature paths, based on the previously accepted release."
+
+[[audits.rusqlite_migration]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "2.6.0 -> 2.9.0"
+notes = "Verified the registry archive against Cargo.lock (SHA-256 7ebdcf690caa87fbe286387def857714dd5582121df5bc1e985cbc8bba3bbb7b). Reviewed the packaged manifests, build script and complete production source delta. The rusqlite requirement advances to 0.43. Migration transactions and user_version handling are identical. The runtime code only drops a redundant borrow in a down-migration debug line. The build script still copies packaged README text to OUT_DIR and now flushes explicitly. Static delta review based on the previously accepted release."
+
+[[audits.rustix]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "1.1.5 -> 1.1.6"
+notes = "Reviewed the complete packaged 1.1.5-to-1.1.6 delta, including every changed production source file, original and normalized manifests, packaged lockfile and provenance metadata. Both extracted source trees match all archive members; fresh official 1.1.6 bytes match Cargo.lock SHA-256 e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa. Reviewed zero-length xattr initialization guards and separate size-query APIs, transparent MaybeUninit-backed padding wrappers, bounded ancillary-message parsing and whole-descriptor truncation, corrected UID/GID syscall selection, socket/inotify/statvfs constants, terminal/PID handling and platform cfg changes. Build script unchanged. No new actionable security or soundness regression identified. Static delta review only: no tests, target builds, Miri or sanitizers were run; the accepted 1.1.5 baseline was not fully re-audited."
+
+[[audits.rustls-pure]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.15.6"
+notes = "Archive SHA-256 64bc844e3aa111b5b9c3dcf8d122dde4faec381ce07ae1f00ee4c3fbacb6dc47 matches Cargo.lock and the extracted source tree matches the archive. No build script. Reviewed the provider and selected X25519MLKEM768 path, OS randomness failure propagation, fixed client and server share lengths, ML-KEM key import, non-contributory X25519 rejection, shared secret construction and temporary zeroization. Unsafe code is forbidden. No host I/O beyond OS randomness. Only this named group is taken from the provider. ring handles records and authentication. Local rustls handshake tests covered classical refusal and fresh exchange on reconnect. Upstream reports no independent audit. Static supply-chain review only. No independent cryptographic or side-channel evaluation."
+
+[[audits.serde]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "1.0.229 -> 1.0.230"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 8437a8b4601ee770ce0c773480d21c760ee62f8fd64acfa662c4ab70a984f7a9. Reviewed the manifest, build script, bundled core sources and private derive helpers. Rust 1.71 replaces obsolete compiler gates. Flattened-key recognition still requires a matching string. Formatting uses captured arguments. No new unsafe operations or build-time I/O. Passkey, import and CLI JSON tests passed with derive enabled."
+
+[[audits.serde_core]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "1.0.229 -> 1.0.230"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 10d1b8f4d9b0d838d1d99669695e4f1624eee663c864b8082bf19e9ee97d9d28. Reviewed the manifest, build script and library changes. Rust 1.71 removes old target guesses. Atomics remain gated by the target width, and C string support uses core and alloc. Integer diagnostics retain their fixed buffers and formatting widths. No new unsafe operations or host access. Tested through the JSON consumers with the matching serde and derive releases."
+
+[[audits.serde_derive]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "1.0.229 -> 1.0.230"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 b0ae7ca74a3d1f19b1f0505dd53c9be96d8f4b54175516764124da7422cfb85e. Reviewed both remote derive expansions, crate root and package manifest. The macro no longer emits automatically_derived on inherent impls for remote types. Generated method bodies and trait implementations are unchanged. No new host access or unsafe code. Exercised derives through passkey, import and CLI tests."
+
+[[audits.serde_json]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "1.0.154 -> 1.0.157"
+notes = "Compared both registry archives and verified extracted files and lockfile checksums. Target SHA-256 debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc. Reviewed the build script, parser, raw-value constructors, number handling and buffered Value display. Generated modules use the Cargo patch number and fixed paths in OUT_DIR. Borrowed and owned visitors check one complete value and reject nested raw markers. Boolean keys check the leading byte before consuming it. The private display writer buffers complete UTF-8 writes from the built-in compact and pretty serializers and flushes before overflow, so unchecked conversion gets complete strings. Existing RawValue layout conversions remain unchanged. Import, passkey and CLI JSON tests passed. No Miri or sanitizer runs."
+
+[[audits.ssh-agent-lib]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.6.0 -> 0.7.0-rc.0"
+notes = "Checked archive SHA-256 7c99271dc0da3fd3237e2062ace9c2fe8529fffa60e9fe0d3b03f230c43bae4e against Cargo.lock and matched extracted sources. Reviewed the release candidate's decoder transition, dispatch and default refusal of unknown messages, raw payload handling, agent listeners and blocking client. Changed fixture reads and loopback TCP setup are confined to tests. Existing length-prefixed frames can buffer large local requests and upstream debug logging can include payloads. Treat the endpoint as private and leave protocol debugging off. The macOS CLI and desktop graphs do not select tracing-log individually. Unix socket tests and Windows agent compilation passed."
+
+[[audits.ssh-cipher]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.2.0 -> 0.4.0"
+notes = "Checked archive SHA-256 42f7ada35b05fb4161cf275217828f28a54a3969e6b9abcac53a7d2c3c2a3e19 against Cargo.lock and matched extracted sources. Reviewed key and IV size validation, supported mode dispatch, fixed block state, checked length arithmetic, tag verification before plaintext release and conditional key wiping. No added unsafe or host access. Old and new SSH readers decrypted the same nine CBC, CTR, GCM and ChaCha20-Poly1305 fixtures. No new cipher was enabled by the adapter."
+
+[[audits.ssh-derive]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+version = "0.4.3"
+notes = "Checked archive SHA-256 36327c949ab43323a999740faa9e2ff723fff285b1e3837d8e3f0d2059d8d02b against Cargo.lock and matched extracted sources. Reviewed both procedural macros, syn input and attribute validation, tag matching and handling of unknown variants, generated field reads and checked encoding length sums. Emitted code delegates to the specified encoding traits. No unsafe, build script, network, filesystem or subprocess access. Exercised by SSH builds and tests."
+
+[[audits.ssh-encoding]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.2.0 -> 0.4.4"
+notes = "Checked archive SHA-256 d1b3e0b0db8b8a641b315b752b6b2578b8e3c2ee0551851054f0148fc2e47b44 against Cargo.lock and matched extracted sources. Reviewed the reader and decoder split, remaining length and failure state, nesting limit, prefixed allocation bounds, mpint limits, checked sums and final consumption checks. No new unsafe or host access. Consumers still need framing and application limits. The CXF adapter calls finish after decoding. Import and SSH tests passed."
+
+[[audits.ssh-key]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.6.7 -> 0.7.1"
+notes = "Checked archive SHA-256 4d3568b7d177c15e3bfe93292648d8178e02069367a4a59721a921e98b993260 against Cargo.lock and matched extracted sources. Reviewed OpenSSH parsing, consistency and padding checks, comment bytes, KDF bounds, signature dispatch, known hosts and the changed filesystem APIs. Home discovery, directory reads and writes require explicit calls and trusted paths. Unix writes narrow permissions before truncation. No added unsafe. The application uses in-memory parsing, retains its stricter work limit and restricts agent algorithms. Import, agent and bidirectional key compatibility tests passed. No independent primitive audit."
+
+[[audits.unicode-general-category]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "1.1.0"
+notes = "SHA-256 0b993bddc193ae5bd0d623b49ec06ac3e9312875fdae725a975c51db1cc1677f matches Cargo.lock. Reviewed the packaged category tables, generator and lookup code. The build script reads compiled-in Unicode category ranges and writes deterministic Rust arrays only to OUT_DIR. Runtime lookup uses the input character and generated data. No unsafe, subprocess or network access. Static review."
+
+[[audits.url]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "2.5.8 -> 2.5.9"
+notes = "Compared registry packages. SHA-256 f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a matches Cargo.lock. Reviewed the blob origin scheme guard, path normalization and path encodings, UTF-8 character slicing, file URL host offsets and the updated URL Standard cases. The blob path transfers origin only for the specified HTTP, HTTPS or file schemes, bounding the call depth. No new unsafe or I/O. Static delta review."
+
+[[audits.voprf]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+version = "0.5.0"
+notes = "Compared all 31 packaged source, manifest and ancillary files against facebook/voprf f0531f0 and verified the crate checksum. No build script or production host I/O. Reviewed the OPRF blind/evaluate/finalize flow, group decoding, batch cardinality and length prefixes, mode-separated hash inputs and proof checks. Ristretto decoding rejects identity points, zero scalars and noncanonical scalar encodings. Production code denies unsafe. Test-only memory-wiping probes explicitly drop then inspect their test values and are unsuitable as a Rust soundness proof. The optional danger API is disabled. Ran all 14 upstream lib tests including protocol vectors."
+
+[[audits.voprf]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "0.5.0 -> 0.6.0-pre.2"
+notes = "Checked archive SHA-256 0bdbec5804fff4ed1fbbf7ca7aaa433b6f105d4622e3b134186fdad2be6e6392 against Cargo.lock and matched extracted sources. Reviewed the prerelease API and feature changes, fixed-length element and scalar reads before slice advancement, serialization, RNG input and zeroization. No introduced production unsafe, process, file or network operations. Only the Ristretto-based OPAQUE path was exercised, including interoperability with the previous version. No cryptographic analysis."
+
+[[audits.zbus]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "5.19.0 -> 5.19.1"
+notes = "Checked archive SHA-256 2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b against Cargo.lock and matched extracted sources. Reviewed field-length and padding checks, bounded nesting and handles in unknown headers, descriptor transfer across handshake, flag handling and iterative object removal. No added unsafe or new host access beyond the existing D-Bus transport. All nine packaged message tests passed on macOS, including unknown and invalid fields. No live Linux bus test."
+
+[[audits.zbus_macros]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "5.19.0 -> 5.19.1"
+notes = "Checked archive SHA-256 6dc816465340e04d4ee24d162b2884cc783a034fa2ab235a7542a6cc6250abdb against Cargo.lock and matched extracted sources. Reviewed the generated signal documentation change, literal fallback and matching zvariant dependency floors. Expansion uses parsed attributes and quoted tokens. No new unsafe code, system access or runtime message handling. Built with the corresponding zbus library tests."
+
+[[audits.zxcvbn]]
+who = "rs-pass dependency review"
+criteria = "safe-to-deploy"
+delta = "3.1.1 -> 3.1.1+rs-pass.1"
+notes = "Compared against the 3.1.1 registry archive, SHA-256 f9eaee90f4a795d1eb4ba6c51e1c1721d4784d550e8efa7b2600f29c867365e0. Only the WASM chrono dependency and the custom WASM clock's reference-year conversion change. The existing host ABI supplies unsigned UTC epoch milliseconds and no new unsafe code was added. Scoring, dictionaries and the browser and native clocks are inherited from 3.1.1. Compared 24 guest guess counts to the release across UTC date boundaries."
+
+[[trusted.libc]]
+criteria = "safe-to-deploy"
+user-id = 55123
+start = "2024-08-15"
+end = "2027-10-20"
+
+[[trusted.rustls-webpki]]
+criteria = "safe-to-deploy"
+user-id = 2751 # Joe Birr-Pixton (ctz)
+start = "2023-01-09"
+end = "2027-10-21"
+
+[[trusted.tokio]]
+criteria = "safe-to-deploy"
+user-id = 6741 # Alice Ryhl (Darksonn)
+start = "2020-12-25"
+end = "2027-10-22"
+
+[[trusted.webpki-root-certs]]
+criteria = "safe-to-deploy"
+user-id = 209038 # Daniel McCarney (cpu)
+start = "2024-08-07"
+end = "2027-10-21"

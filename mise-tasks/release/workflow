@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#USAGE flag "--write" help="Regenerate the guarded GitHub release workflow"
+set -euo pipefail
+root=$PWD
+file=.github/workflows/release.yml
+temp=$(mktemp -d)
+trap 'rm -rf "$temp"' EXIT
+# dist resolves repository paths from the workspace. Never render its unguarded
+# trigger into the real workflows directory, even temporarily.
+mkdir -p "$temp/.github/workflows"
+cp Cargo.toml Cargo.lock "$temp/"
+cp .github/build-setup.yml "$temp/.github/"
+ln -s "$root"/{apps,crates,native,sdk,xtask,vendor} "$temp/"
+sed '/^allow-dirty = \["ci"\]$/d' dist-workspace.toml > "$temp/dist-workspace.toml"
+(
+  cd "$temp"
+  dist generate --mode ci
+  patch -f -s -F 0 "$file" < "$root/mise-tasks/release/guards.patch"
+)
+if [[ ${usage_write:-false} == true ]]; then
+  cp "$temp/$file" "$file"
+else
+  diff -u "$file" "$temp/$file"
+fi

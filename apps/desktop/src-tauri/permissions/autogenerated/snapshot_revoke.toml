@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-snapshot-revoke"
+description = "Enables the snapshot_revoke command without any pre-configured scope."
+commands.allow = ["snapshot_revoke"]
+
+[[permission]]
+identifier = "deny-snapshot-revoke"
+description = "Denies the snapshot_revoke command without any pre-configured scope."
+commands.deny = ["snapshot_revoke"]

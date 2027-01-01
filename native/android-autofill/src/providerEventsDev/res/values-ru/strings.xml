@@ -1,0 +1,14 @@
+<resources>
+    <string name="events_upgrades">Автоматическое создание ключей доступа</string>
+    <string name="events_upgraded">rs-pass сохранил новый ключ доступа</string>
+    <string name="events_notifications">Разрешить уведомления о новых ключах доступа</string>
+    <string name="events_receive">Получить ключи доступа</string>
+    <string name="events_offer">Предложить ключи доступа другому приложению</string>
+    <string name="events_send">Отправить ключи доступа</string>
+    <string name="events_offered">Запустите импорт из rs-pass в другом приложении в течение двух минут.</string>
+    <string name="events_received">Ключи доступа импортированы в личное хранилище.</string>
+    <string name="events_receive_from">Импортировать ключи доступа из %1$s в личное хранилище?</string>
+    <string name="events_send_to">Отправить ключи доступа из личного хранилища в %1$s?</string>
+    <string name="events_failed">Не удалось обменяться ключами доступа. Проверьте пароль и поддержку обмена через сервисы Google Play на этом устройстве.</string>
+    <string name="events_no_passkeys">Нет ключей доступа для передачи.</string>
+</resources>

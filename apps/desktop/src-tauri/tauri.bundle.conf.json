@@ -1,0 +1,22 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "build": {
+    "runner": {
+      "cmd": "cargo",
+      "args": [
+        "--locked",
+        "--config",
+        "build.rustc-workspace-wrapper=\"cargo-auditable\"",
+        "--config",
+        "env.CARGO_AUDITABLE_ORIG_ARGS='{\"offline\":false,\"locked\":true,\"frozen\":false,\"config\":[]}'"
+      ]
+    }
+  },
+  "bundle": {
+    "externalBin": ["binaries/rs-pass-native-host"],
+    "resources": {
+      "../../../extension/.output/chrome-mv3/": "extension/chrome/",
+      "../../../extension/.output/firefox-mv3/": "extension/firefox/"
+    }
+  }
+}

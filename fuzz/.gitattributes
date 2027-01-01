@@ -1,0 +1,3 @@
+# The reviewed source digest covers the exact bytes on every checkout.
+/build.rs text eol=lf
+/vendor/libfuzzer-sys/** text eol=lf

@@ -1,0 +1,140 @@
+name: Preview builds
+on:
+  workflow_dispatch:
+    inputs:
+      binaries:
+        description: CLI and SQLite server (all five release targets)
+        type: boolean
+        default: false
+      android:
+        description: Android debug APKs (four ABIs and standalone Wear OS)
+        type: boolean
+        default: false
+      ios:
+        description: iOS Simulator (Apple silicon)
+        type: boolean
+        default: false
+      safari:
+        description: Safari companion for macOS (Apple silicon and Intel)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  CARGO_INCREMENTAL: "0"
+  CARGO_PROFILE_DEV_DEBUG: "0"
+
+jobs:
+  binaries:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && inputs.binaries
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64-unknown-linux-gnu
+          - os: ubuntu-24.04-arm
+            target: aarch64-unknown-linux-gnu
+          - os: macos-26
+            target: aarch64-apple-darwin
+          - os: macos-26-intel
+            target: x86_64-apple-darwin
+          - os: windows-2025
+            target: x86_64-pc-windows-msvc
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mise-tools: rust
+          tauri-libs: "false"
+          rust-cache: "false"
+          pnpm: "false"
+      - run: mise run preview:binaries ${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-${{ matrix.target }}
+          path: rs-pass-${{ matrix.target }}.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+
+  android:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && inputs.android
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [aarch64, armv7, i686, x86_64, wear]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Make room for the pinned SDK and NDK, as in check-android.
+      - name: Free runner disk
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          rust-cache: "false"
+          cache-task-tools: "false"
+      - run: mise run mobile:android:sdk
+        env:
+          ANDROID_SDK_NO_EMULATOR: "1"
+      - run: mise run preview:android ${{ matrix.target }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-android-${{ matrix.target }}
+          path: rs-pass-${{ matrix.target }}-debug.apk
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+
+  ios:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && inputs.ios
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          rust-cache: "false"
+      - run: mise run mobile:ios:build
+      - run: mise run preview:simulator
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-ios-arm64-sim
+          path: rs-pass-arm64-sim.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0
+
+  safari:
+    if: github.ref == 'refs/heads/main' && github.event.repository.private == false && inputs.safari
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-26, macos-26-intel]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          mise-tools: rust node pnpm cargo-binstall cargo:cargo-auditable
+          rust-cache: "false"
+      - run: mise run extension:safari:build
+      - run: tar -czf rs-pass-safari.tar.gz -C native/safari-extension/build/Build/Products/Release "rs-pass for Safari.app"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: preview-safari-${{ matrix.os }}
+          path: rs-pass-safari.tar.gz
+          retention-days: 3
+          if-no-files-found: error
+          compression-level: 0

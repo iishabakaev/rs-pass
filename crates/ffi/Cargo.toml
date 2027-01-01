@@ -1,0 +1,45 @@
+[package]
+name = "rs-pass-ffi"
+description = "rs-pass UniFFI bindings of the core for mobile autofill providers"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "rs_pass_ffi"
+crate-type = ["lib", "staticlib", "cdylib"]
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+required-features = ["bindgen"]
+
+[features]
+# Bindings generator (`mise run mobile:ffi:bindings`); never part of a library build.
+bindgen = ["uniffi/cli", "uniffi/cargo-metadata"]
+
+[dependencies]
+rs-pass-autofill.workspace = true
+rs-pass-crypto.workspace = true
+rs-pass-diagnostics.workspace = true
+rs-pass-generator = { workspace = true, features = ["site-rules"] }
+rs-pass-import-export.workspace = true
+rs-pass-model.workspace = true
+rs-pass-otp.workspace = true
+rs-pass-passkey.workspace = true
+rs-pass-vault.workspace = true
+secrecy.workspace = true
+thiserror.workspace = true
+uniffi.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+p256 = { workspace = true, features = ["pkcs8"] }
+rs-pass-vault = { workspace = true, features = ["test-util"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

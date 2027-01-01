@@ -1,0 +1,18 @@
+[package]
+name = "libfuzzer-sys"
+version = "0.4.13-rs-pass.1"
+publish = false
+authors = ["The rust-fuzz Project Developers"]
+description = "A wrapper around LLVM's libFuzzer runtime."
+edition = "2018"
+license = "(MIT OR Apache-2.0) AND NCSA AND (Apache-2.0 WITH LLVM-exception)"
+repository = "https://github.com/rust-fuzz/libfuzzer"
+
+[dependencies]
+arbitrary = "1"
+
+[build-dependencies]
+cc = { version = "1.0.83", features = ["parallel"] }
+
+[features]
+arbitrary-derive = ["arbitrary/derive"]

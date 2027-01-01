@@ -1,0 +1,3 @@
+# Retain upstream formatting for the vendored source.
+merge_derives = false
+max_width = 112

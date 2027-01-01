@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MPL-2.0
+
+spec:
+  inputs:
+    source-directory:
+      description: Absolute runner path or $CI_PROJECT_DIR path to the trusted rs-pass checkout matching this revision.
+      regex: '^((/|[A-Za-z]:[\\/]).*|\$CI_PROJECT_DIR([\\/].*)?)$'
+    job-name:
+      description: Name of the generated job.
+      default: rs-pass-connect-exec
+    stage:
+      description: Pipeline stage for the generated job.
+      default: test
+    shell:
+      description: Shell configured on the target runner.
+      options: [posix, windows]
+      default: posix
+---
+include:
+  - local: '/.gitlab/ci/connect-exec.yml'
+
+.rs-pass-connect-exec-posix:
+  extends: .rs-pass-connect-exec
+
+"$[[ inputs.job-name ]]":
+  extends: ".rs-pass-connect-exec-$[[ inputs.shell ]]"
+  stage: $[[ inputs.stage ]]
+  variables:
+    RS_PASS_SOURCE_DIR: $[[ inputs.source-directory ]]

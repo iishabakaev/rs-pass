@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Build the native direct relay reader and its Python bindings into sdk/python/rspass/_native"
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+out=sdk/python/rspass/_native
+name=rs_pass_service_ffi
+case "$(uname -s)" in
+  Darwin) lib="lib$name.dylib" ;;
+  MINGW*|MSYS*|CYGWIN*) lib="$name.dll" ;;
+  *) lib="lib$name.so" ;;
+esac
+cargo auditable build --locked --release -p rs-pass-service-ffi
+lib_path="${CARGO_TARGET_DIR:-target}/release/$lib"
+mkdir -p "$out"
+stage=$(mktemp -d "$out/.build.XXXXXXXX")
+trap 'rm -rf "$stage"' EXIT
+cargo run -q --locked -p rs-pass-ffi --features bindgen --bin uniffi-bindgen -- generate \
+  --library "$lib_path" --language python --no-format --out-dir "$stage"
+cp "$lib_path" "$stage/$lib"
+mv -f "$stage/$lib" "$out/$lib"
+mv -f "$stage/$name.py" "$out/$name.py"

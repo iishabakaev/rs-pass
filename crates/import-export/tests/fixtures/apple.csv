@@ -1,0 +1,2 @@
+Title,URL,Username,Password,Notes,OTPAuth
+Bank,https://bank.example,dave,pw4,,otpauth://totp/Bank:dave?secret=JBSWY3DPEHPK3PXP&issuer=Bank

@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+#MISE description="Standalone Wear OS debug APK (pass Gradle tasks such as bundleRelease for an unsigned release bundle)"
+#MISE tools={java="temurin-21.0.12+8.0.LTS",android-sdk="23.0"}
+#MISE env={JAVA_TOOL_OPTIONS=""}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT"
+version=$(cargo pkgid -p rs-pass-generator | sed 's/.*@//')
+if [[ $# -eq 0 ]]; then set -- assembleDebug; fi
+exec apps/desktop/src-tauri/gen/android/gradlew -p native/wear-os \
+  "-PrsPassWearVersion=$version" "-PrsPassWearVersionCode=${RS_PASS_WEAR_VERSION_CODE:-1}" "$@"

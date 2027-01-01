@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="iOS app for the Simulator (default `--target aarch64-sim --debug`; extra args go to cargo tauri ios build) and its SBOMs (mobile:ios:sbom)"
+#MISE depends=["mobile:ffi:bindings", "mobile:ios:sbom", "mobile:ios:xcodegen"]
+#MISE extends="xcode"
+#MISE tools={"gem:cocoapods"="1.16.2"}
+#MISE dir="{{config_root}}/apps/desktop/src-tauri"
+set -euo pipefail
+# gen/apple/rust-toolchain.toml must match the mise toolchain (docs/tech/tooling.md § Mobile).
+want=$(sed -n 's/^rust = { version = "\([^"]*\)".*/\1/p' "$MISE_PROJECT_ROOT/mise.toml")
+grep -q "channel = \"$want\"" gen/apple/rust-toolchain.toml || { echo "gen/apple/rust-toolchain.toml != rust $want" >&2; exit 1; }
+# Device signing: RS_PASS_TEAM_ID (never committed) as Tauri's own variable.
+[ -n "${RS_PASS_TEAM_ID:-}" ] && export APPLE_DEVELOPMENT_TEAM="$RS_PASS_TEAM_ID"
+read -r -a build_args <<< "${IOS_BUILD_ARGS:---target aarch64-sim --debug}"
+PATH="$MISE_PROJECT_ROOT/mise-tasks/mobile/ios/runner:$DEVELOPER_DIR/usr/bin:$PATH" \
+  cargo tauri ios build "${build_args[@]}" "$@"

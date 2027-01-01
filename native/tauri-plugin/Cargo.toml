@@ -1,0 +1,27 @@
+[package]
+name = "rs-pass-tauri-plugin"
+description = "Tauri plugin `rs-pass`: mobile OS glue (Keystore/Keychain, clipboard, autofill state) for the shell's Rust side"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+links = "rs-pass-tauri-plugin"
+
+[dependencies]
+base64ct.workspace = true
+rs-pass-diagnostics = { workspace = true, features = ["archive"] }
+serde.workspace = true
+tauri.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+
+[build-dependencies]
+tauri-plugin = { workspace = true, features = ["build"] }
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+zip.workspace = true

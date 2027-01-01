@@ -1,0 +1,26 @@
+# Fallback for builds that use the repository root as the context.
+**/.git
+**/.env
+**/.env.*
+**/.envrc
+**/.npmrc
+**/mise.local.toml
+**/node_modules
+**/.appstoreconnect
+**/.fastlane
+**/*.p8
+**/*.p12
+**/*.pfx
+**/*.mobileprovision
+**/*.provisionprofile
+**/*.jks
+**/*.keystore
+**/key.pem
+**/key.properties
+**/keystore.properties
+**/local.properties
+**/*.rspass
+hosted
+mise-tasks/hosted
+.agents/skills/vercel-composition-patterns
+.agents/skills/vercel-react-best-practices

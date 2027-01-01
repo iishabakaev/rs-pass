@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-import-run-new"
+description = "Enables the import_run_new command without any pre-configured scope."
+commands.allow = ["import_run_new"]
+
+[[permission]]
+identifier = "deny-import-run-new"
+description = "Denies the import_run_new command without any pre-configured scope."
+commands.deny = ["import_run_new"]

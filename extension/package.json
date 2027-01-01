@@ -1,0 +1,47 @@
+{
+  "name": "@rs-pass/extension",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MPL-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wxt",
+    "build": "wxt prepare && tsc && wxt build",
+    "build:firefox": "wxt prepare && tsc && wxt build -b firefox",
+    "build:safari": "wxt prepare && tsc && wxt build -b safari",
+    "zip": "wxt zip && wxt zip -b firefox",
+    "test": "wxt prepare && vitest run",
+    "typecheck": "wxt prepare && tsc --noEmit",
+    "i18n:extract": "lingui extract --clean",
+    "licenses": "license-checker-rseidelsohn --production --summary --excludePrivatePackages --excludePackages caniuse-lite --onlyAllow \"MIT;Apache-2.0;BSD-2-Clause;BSD-3-Clause;ISC;Zlib;Unicode-3.0;CC0-1.0;MPL-2.0;BlueOak-1.0.0;BSL-1.0;Unlicense;0BSD;MIT-0\""
+  },
+  "dependencies": {
+    "@base-ui/react": "catalog:",
+    "@lingui/core": "catalog:",
+    "@lingui/react": "catalog:",
+    "@tanstack/react-query": "catalog:",
+    "class-variance-authority": "catalog:",
+    "cn": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "devDependencies": {
+    "@lingui/cli": "catalog:",
+    "@lingui/conf": "catalog:",
+    "@lingui/vite-plugin": "catalog:",
+    "@playwright/test": "1.64.1",
+    "@puppeteer/browsers": "3.2.3",
+    "@tailwindcss/vite": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@wxt-dev/module-react": "1.2.2",
+    "jsdom": "catalog:",
+    "license-checker-rseidelsohn": "catalog:",
+    "puppeteer-core": "25.12.0",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wxt": "0.21.4"
+  }
+}

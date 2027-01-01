@@ -1,0 +1,6 @@
+# Reproducible release builds (docs/tech/tooling.md § Release), loaded with MISE_ENV=release
+# (desktop-release.yml). The cargo-dist jobs install selected tools with mise and use
+# .github/build-setup.yml for these variables without loading the release environment.
+[env]
+SOURCE_DATE_EPOCH = "{{ exec(command='git log -1 --format=%ct') }}"
+RUSTFLAGS = "--remap-path-prefix={{ config_root }}=/rs-pass --remap-path-prefix={{ get_env(name='CARGO_HOME', default=get_env(name='HOME', default='') ~ '/.cargo') }}=/cargo"

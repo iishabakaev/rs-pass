@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+#MISE hide=true
+set -eo pipefail
+
+# The mobile tasks prepend this directory, then the selected Xcode's bin directory.
+runner_dir=$(dirname "$0")
+export PATH="${PATH#"$runner_dir:"}"
+
+original=("$@")
+args=()
+sdk=
+scheme=
+has_destination=false
+while (($#)); do
+  case "$1" in
+    -scheme) scheme=${2-} ;;
+    -destination) has_destination=true ;;
+    -sdk)
+      case "${2-}" in
+        iphoneos*) sdk='generic/platform=iOS' ;;
+        iphonesimulator*) sdk='generic/platform=iOS Simulator' ;;
+      esac
+      if [[ -n "$sdk" ]]; then
+        shift 2
+        continue
+      fi
+      ;;
+  esac
+  args+=("$1")
+  shift
+done
+
+# A destination lets Xcode select a different SDK for the embedded watch target.
+if [[ "$scheme" == rs-pass-desktop_iOS && -n "$sdk" ]]; then
+  if [[ "$has_destination" == false ]]; then
+    args+=(-destination "$sdk")
+  fi
+  exec xcodebuild "${args[@]}"
+fi
+
+exec xcodebuild "${original[@]}"

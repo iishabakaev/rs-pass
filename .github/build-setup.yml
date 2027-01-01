@@ -1,0 +1,19 @@
+# Injected by cargo-dist before each release build (dist-workspace.toml `github-build-setup`).
+- name: Select the project Rust toolchain
+  shell: bash
+  run: bash mise-tasks/release/rust.sh
+- name: Reproducible build settings
+  shell: bash
+  run: |
+    echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+    echo "RUSTFLAGS=--remap-path-prefix=$GITHUB_WORKSPACE=/rs-pass --remap-path-prefix=${CARGO_HOME:-$HOME/.cargo}=/cargo" >> "$GITHUB_ENV"
+# Shell completions and man page for the archives (`[dist] include`): what `mise run
+# release:cli-extras` runs before mise installs the dist tools. Adds a host debug build of the CLI.
+- name: CLI completions and man page
+  shell: bash
+  run: |
+    rustc -Vv
+    cargo run -q --locked -p xtask -- cli-extras
+- name: Compiler for dist
+  shell: bash
+  run: rustc -Vv

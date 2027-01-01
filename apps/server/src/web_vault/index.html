@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rs-pass Web Vault</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./page.js"></script>
+</head>
+<body>
+  <header><h1>rs-pass <span>Web Vault</span></h1><button id="lock" type="button" hidden>Lock vault</button></header>
+  <main>
+    <form id="unlock">
+      <h2>Unlock a vault</h2>
+      <label for="vault-id">Vault ID</label>
+      <input id="vault-id" required autocomplete="off" spellcheck="false" autocapitalize="none">
+      <label for="account-vault">Account vault ID <small>Only for a vault someone shared with you</small></label>
+      <input id="account-vault" autocomplete="off" spellcheck="false" autocapitalize="none">
+      <label for="password">Master password</label>
+      <input id="password" required type="password" autocomplete="off">
+      <label for="secret">Secret Key</label>
+      <input id="secret" required type="password" autocomplete="off">
+      <div class="actions">
+        <button id="unlock-button" type="submit" disabled>Unlock vault</button>
+        <button id="cancel" type="button" hidden>Cancel</button>
+      </div>
+      <p id="status" role="status"></p>
+      <noscript>JavaScript is required to unlock the vault on this device.</noscript>
+    </form>
+    <section id="vault" hidden aria-label="Unlocked vault">
+      <section class="items" aria-labelledby="items-title">
+        <h2 id="items-title">Items</h2>
+        <label for="filter" class="visually-hidden">Search items</label>
+        <input id="filter" type="search" placeholder="Search items" autocomplete="off">
+        <p id="empty" role="status"></p>
+        <ul id="items"></ul>
+      </section>
+      <section class="detail" aria-labelledby="item-title">
+        <h2 id="item-title" tabindex="-1">Select an item</h2>
+        <dl id="fields"></dl>
+        <button id="reveal" type="button" aria-controls="secrets" aria-expanded="false" hidden>Show secret fields</button>
+        <dl id="secrets" hidden></dl>
+        <ul id="attachments" aria-label="Attachments"></ul>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

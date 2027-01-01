@@ -1,0 +1,23 @@
+[package]
+name = "rs-pass-service-ffi"
+description = "Read encrypted relay vaults locally from the rs-pass machine SDK"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "rs_pass_service_ffi"
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+rs-pass-model.workspace = true
+rs-pass-vault.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+uniffi.workspace = true
+zeroize.workspace = true
+
+[lints]
+workspace = true

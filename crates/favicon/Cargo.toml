@@ -1,0 +1,29 @@
+[package]
+name = "rs-pass-favicon"
+description = "rs-pass website icons: fetched only from the item's own site, opt-in"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Network fetcher (HTTPS, public addresses only). Without it: site and image checks only.
+http = ["dep:reqwest", "dep:rs-pass-tls", "dep:tokio", "dep:tracing"]
+
+[dependencies]
+base64ct.workspace = true
+psl.workspace = true
+reqwest = { workspace = true, optional = true }
+rs-pass-tls = { workspace = true, optional = true }
+thiserror.workspace = true
+# `spawn_blocking` for the system resolver inside the HTTP client (`http`).
+tokio = { workspace = true, optional = true }
+tracing = { workspace = true, optional = true }
+url.workspace = true
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

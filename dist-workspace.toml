@@ -1,0 +1,54 @@
+# cargo-dist: CLI and server release artifacts (docs/tech/tooling.md § Release). Desktop: desktop-release.yml.
+[workspace]
+members = ["cargo:."]
+
+[dist]
+cargo-dist-version = "0.33.0"
+ci = "github"
+# The stock announce condition accepts skipped publishers. release:workflow
+# regenerates the CI template in isolation and checks the guarded overlay.
+allow-dirty = ["ci"]
+# Only packages that opt in (`[package.metadata.dist] dist = true`): the CLI and server.
+dist = false
+installers = ["shell", "powershell"]
+include = ["THIRD_PARTY_NOTICES.md"]
+targets = [
+  "aarch64-apple-darwin",
+  "x86_64-apple-darwin",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-unknown-linux-gnu",
+  "x86_64-pc-windows-msvc",
+]
+install-path = "CARGO_HOME"
+# cargo-dist 0.33.0 emits steps.cargo-cyclonedx.output.paths for workspace-wide
+# CycloneDX. The required job supplies package and target-specific XML.
+global-artifacts-jobs = ["./release-sbom"]
+cargo-auditable = true
+github-attestations = true
+precise-builds = true
+pr-run-mode = "skip"
+# Desktop keeps the verified XPI in a draft. Only announce can make it visible,
+# after all platform artifacts and the complete dist inventory have been checked.
+github-release = "announce"
+create-release = false
+publish-jobs = ["./desktop-release"]
+# A prerelease tag (`v0.2.0-rc.1`) ships desktop bundles too.
+publish-prereleases = true
+github-custom-job-permissions = { "desktop-release" = { contents = "write" } }
+# SOURCE_DATE_EPOCH + --remap-path-prefix (docs/tech/tooling.md § Release).
+github-build-setup = "../build-setup.yml"
+
+[dist.github-custom-runners]
+global = "ubuntu-24.04"
+aarch64-apple-darwin = "macos-15"
+x86_64-apple-darwin = "macos-15-intel"
+aarch64-unknown-linux-gnu = "ubuntu-24.04-arm"
+x86_64-unknown-linux-gnu = "ubuntu-24.04"
+x86_64-pc-windows-msvc = "windows-2025"
+
+# Actions pinned by commit (resolved from the tags dist would use).
+[dist.github-action-commits]
+"actions/checkout" = "d23441a48e516b6c34aea4fa41551a30e30af803" # v6
+"actions/upload-artifact" = "cf430e030ddbb5b0abf93d22962f4752f3646cd9" # v7
+"actions/download-artifact" = "9000827ccba6bdab643e8b6fd33ac0654aef8333" # v8
+"actions/attest" = "1e69f48acb82d1966a394da916b4c1698aa569d6" # v4

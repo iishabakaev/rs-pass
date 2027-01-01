@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-account-rekey"
+description = "Enables the account_rekey command without any pre-configured scope."
+commands.allow = ["account_rekey"]
+
+[[permission]]
+identifier = "deny-account-rekey"
+description = "Denies the account_rekey command without any pre-configured scope."
+commands.deny = ["account_rekey"]

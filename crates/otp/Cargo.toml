@@ -1,0 +1,35 @@
+[package]
+name = "rs-pass-otp"
+description = "rs-pass TOTP/HOTP/Steam codes and otpauth URIs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# `uri_from_qr_png`: read an otpauth URI from a QR code screenshot.
+qr = ["dep:png", "dep:rqrr"]
+
+[dependencies]
+png = { workspace = true, optional = true }
+rqrr = { workspace = true, optional = true }
+rs-pass-model.workspace = true
+secrecy.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+totp-rs.workspace = true
+tracing.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+png.workspace = true
+qrcode.workspace = true
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "qr"
+required-features = ["qr"]

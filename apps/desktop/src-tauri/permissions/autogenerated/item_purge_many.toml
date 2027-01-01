@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-item-purge-many"
+description = "Enables the item_purge_many command without any pre-configured scope."
+commands.allow = ["item_purge_many"]
+
+[[permission]]
+identifier = "deny-item-purge-many"
+description = "Denies the item_purge_many command without any pre-configured scope."
+commands.deny = ["item_purge_many"]

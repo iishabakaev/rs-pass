@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Android native tests (trust, passkeys, code requests, import metadata); ANDROID_SERIAL selects a device, extra Gradle args can filter one class"
+#MISE depends=["mobile:ffi:bindings", "check:android"]
+#MISE extends="android"
+set -euo pipefail
+if [[ -z "${ANDROID_SERIAL:-}" ]]; then
+    EMULATOR_HEADLESS=1 mise run mobile:android:emulator
+else
+    adb -s "$ANDROID_SERIAL" get-state
+fi
+cd apps/desktop/src-tauri/gen/android
+./gradlew --console=plain --configure-on-demand :rs-pass-tauri-plugin:connectedDebugAndroidTest "$@"

@@ -1,0 +1,36 @@
+[package]
+name = "rs-pass-bench"
+description = "Benchmarks (criterion): KDF cost, vault scale and hot paths. `mise run bench`; not part of `check`"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# Own crate: vault and crypto dev-dependencies enable `test-util`, which refuses release
+# (bench) builds.
+[dependencies]
+rs-pass-crypto.workspace = true
+rs-pass-model.workspace = true
+rs-pass-vault.workspace = true
+secrecy.workspace = true
+
+[dev-dependencies]
+criterion.workspace = true
+rs-pass-ffi.workspace = true
+tempfile.workspace = true
+
+[lib]
+# Criterion options (`mise run bench -- --noplot`) reach only the criterion benches.
+bench = false
+
+[lints]
+workspace = true
+
+[[bench]]
+name = "kdf"
+harness = false
+
+[[bench]]
+name = "scale"
+harness = false

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>rs-pass snapshot share</title>
+  <script type="module" src="./page.js"></script>
+  <main>
+    <h1>rs-pass snapshot share</h1>
+    <p id="status" role="status">To open a link in rs-pass, copy the full address and choose Snapshot shares in Settings → Vaults.</p>
+    <form id="open" hidden>
+      <label id="password-label" hidden>
+        Share passphrase
+        <input id="passphrase" type="password" autocomplete="off" maxlength="1024">
+      </label>
+      <button id="open-button" type="submit">Open item</button>
+    </form>
+    <section id="item" aria-label="Shared item" hidden>
+      <dl id="fields"></dl>
+      <button id="hide" type="button">Clear item</button>
+    </section>
+  </main>
+</html>

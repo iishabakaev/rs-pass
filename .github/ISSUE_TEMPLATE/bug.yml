@@ -1,0 +1,35 @@
+name: Bug report
+description: Describe a reproducible problem with the open-source project.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a possible vulnerability, stop and follow the [security policy](https://github.com/iishabakaev/rs-pass/blob/main/SECURITY.md).
+        Use fictional data only, including in the title. Omit personal details, credentials, keys, Emergency Kits, vaults, exports, screenshots and diagnostic dumps.
+  - type: input
+    id: environment
+    attributes:
+      label: Component, version or commit, and platform
+      description: Include the browser version for extension issues.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Give numbered steps starting with a fresh test profile or sample data.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Describe the outcome in your own words. Include just the error code if available.
+    validations:
+      required: true

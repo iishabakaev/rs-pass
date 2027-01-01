@@ -1,0 +1,273 @@
+# Apple signing (docs/tech/apple-signing.md): App IDs, devices, certificates and profiles through
+# the App Store Connect API key; App Groups and iCloud containers, which that API lacks, through
+# an Apple ID session. Certificates and profiles live match-encrypted in the configured private repository.
+# Run through `mise run apple:setup` / `apple:sync`, which set the environment read here.
+require "json"
+require "fileutils"
+require "tmpdir"
+require "match"
+
+opt_out_usage
+skip_docs
+
+ROOT = File.expand_path("..", __dir__)
+TEAM = ENV.fetch("RS_PASS_TEAM_ID")
+APP_GROUP = "group.dev.rs-pass"
+# iCloud Drive sync of the iOS app (gen/apple/project.yml).
+ICLOUD_CONTAINER = "iCloud.dev.rs-pass"
+
+# Every bundle ID of the project (tauri.conf.json, gen/apple/project.yml,
+# native/safari-extension/project.yml) with its capabilities (API key), App Groups and iCloud
+# containers (Apple ID session, `assign_groups_and_containers`).
+BUNDLE_IDS = {
+  "dev.rs-pass.desktop" => {
+    platform: "UNIVERSAL", capabilities: %w[APP_GROUPS AUTOFILL_CREDENTIAL_PROVIDER],
+    groups: [APP_GROUP], icloud: [ICLOUD_CONTAINER]
+  },
+  "dev.rs-pass.desktop.autofill" => {
+    platform: "IOS", capabilities: %w[APP_GROUPS AUTOFILL_CREDENTIAL_PROVIDER], groups: [APP_GROUP]
+  },
+  "dev.rs-pass.desktop.safari" => {
+    platform: "IOS", capabilities: %w[APP_GROUPS], groups: [APP_GROUP]
+  },
+  "dev.rs-pass.desktop.widget" => { platform: "IOS", capabilities: [] },
+  "dev.rs-pass.desktop.watchkitapp" => { platform: "IOS", capabilities: [] },
+  "dev.rs-pass.safari" => { platform: "MAC_OS", capabilities: [] },
+  "dev.rs-pass.safari.extension" => { platform: "MAC_OS", capabilities: [] }
+}.freeze
+
+IOS_APPS = %w[
+  dev.rs-pass.desktop dev.rs-pass.desktop.autofill dev.rs-pass.desktop.safari
+  dev.rs-pass.desktop.widget dev.rs-pass.desktop.watchkitapp
+].freeze
+# App Store Connect record of the iOS app (TestFlight, App Store).
+APP_RECORD = { bundle_id: "dev.rs-pass.desktop", name: "rs-pass", sku: "rs-pass", primary_locale: "en-US" }.freeze
+# match type => profiles. The Safari app needs only the Developer ID certificate.
+PROFILES = {
+  "development" => { platform: "ios", app_identifier: IOS_APPS },
+  "appstore" => { platform: "ios", app_identifier: IOS_APPS },
+  "developer_id" => { platform: "macos", app_identifier: %w[dev.rs-pass.desktop] }
+}.freeze
+
+def api_key
+  app_store_connect_api_key(
+    key_id: ENV.fetch("ASC_KEY_ID"),
+    issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+    key_filepath: ENV.fetch("ASC_KEY_PATH")
+  )
+end
+
+def match_git_url
+  repo = ENV["RS_PASS_MATCH_REPO"].to_s
+  unless repo.match?(%r{\A[a-zA-Z0-9]+(?:-[a-zA-Z0-9]+)*/[a-zA-Z0-9_][a-zA-Z0-9_.-]*\z}) && !repo.end_with?(".git")
+    UI.user_error!("Set RS_PASS_MATCH_REPO to owner/repo")
+  end
+  "git@github.com:#{repo}.git"
+end
+
+def match_params(type, readonly:)
+  profile = PROFILES.fetch(type)
+  {
+    type: type,
+    platform: profile[:platform],
+    app_identifier: profile[:app_identifier],
+    team_id: TEAM,
+    storage_mode: "git",
+    git_url: match_git_url,
+    git_branch: "main",
+    readonly: readonly,
+    force_for_new_devices: !readonly && type == "development",
+    api_key: lane_context[SharedValues::APP_STORE_CONNECT_API_KEY]
+  }
+end
+
+def sync_type(type, readonly:)
+  match(**match_params(type, readonly: readonly))
+end
+
+def register_bundle_ids
+  BUNDLE_IDS.each do |identifier, spec|
+    bundle_id = Spaceship::ConnectAPI::BundleId.find(identifier)
+    if bundle_id.nil?
+      # Portal names: letters, digits and spaces only.
+      bundle_id = Spaceship::ConnectAPI::BundleId.create(
+        name: identifier.tr(".-", "  "), platform: spec[:platform], identifier: identifier
+      )
+      UI.success("#{identifier}: registered (#{spec[:platform]})")
+    end
+    enabled = bundle_id.get_capabilities.map(&:capability_type)
+    (spec[:capabilities] - enabled).each do |capability|
+      bundle_id.create_capability(capability)
+      UI.success("#{identifier}: #{capability} enabled")
+    end
+  end
+end
+
+# App Groups and iCloud containers: created if missing and assigned to their App IDs. The App
+# Store Connect API has neither, so this logs in with the Apple ID RS_PASS_APPLE_ID (Account
+# Holder or Admin): password from the login keychain (asked once), two-factor code in the
+# terminal; spaceship keeps the session in ~/.fastlane/spaceship for about a month.
+def assign_groups_and_containers
+  apple_id = ENV["RS_PASS_APPLE_ID"].to_s
+  if apple_id.empty?
+    UI.important("RS_PASS_APPLE_ID not set: App Groups and iCloud containers not assigned")
+    return
+  end
+  portal = Spaceship::Portal
+  portal.login(apple_id)
+  portal.select_team(team_id: TEAM)
+  BUNDLE_IDS.each do |identifier, spec|
+    groups = Array(spec[:groups]).map do |id|
+      portal.app_group.find(id) || portal.app_group.create!(group_id: id, name: id.tr(".-", "  "))
+    end
+    containers = Array(spec[:icloud]).map do |id|
+      portal.cloud_container.find(id) || portal.cloud_container.create!(identifier: id, name: id.tr(".-", "  "))
+    end
+    next if groups.empty? && containers.empty?
+
+    # Every change invalidates the App ID's profiles: only what is missing.
+    app = portal.app.find(identifier).details
+    groups = [] if (Array(spec[:groups]) - Array(app.associated_groups).map(&:group_id)).empty?
+    have = Array(app.associated_cloud_containers).map { |c| c.is_a?(Hash) ? c["identifier"] : c.identifier }
+    containers = [] if (Array(spec[:icloud]) - have).empty?
+    next if groups.empty? && containers.empty?
+
+    unless groups.empty?
+      app = app.update_service(portal.app_service.app_group.on)
+      app = app.associate_groups(groups)
+    end
+    unless containers.empty?
+      app = app.update_service(portal.app_service.cloud.on)
+      app = app.update_service(portal.app_service.cloud_kit.cloud_kit)
+      app.associate_cloud_containers(containers)
+    end
+    UI.success("#{identifier}: #{(Array(spec[:groups]) + Array(spec[:icloud])).join(', ')} assigned")
+  end
+end
+
+# The App Store Connect API cannot create apps: Apple ID session as for App Groups.
+def create_app_record
+  return if Spaceship::ConnectAPI::App.find(APP_RECORD[:bundle_id])
+
+  apple_id = ENV["RS_PASS_APPLE_ID"].to_s
+  if apple_id.empty?
+    UI.important("RS_PASS_APPLE_ID not set: no App Store Connect app #{APP_RECORD[:bundle_id]}")
+    return
+  end
+  create_app_online(
+    username: apple_id, team_id: TEAM, app_identifier: APP_RECORD[:bundle_id], app_name: APP_RECORD[:name],
+    sku: APP_RECORD[:sku], language: APP_RECORD[:primary_locale], platform: "ios", skip_devcenter: true
+  )
+end
+
+# iPhones and iPads paired with this Mac (devicectl also lists Simulators), so development
+# profiles cover them.
+def register_devices
+  json = File.join(Dir.mktmpdir, "devices.json")
+  sh("xcrun", "devicectl", "list", "devices", "--quiet", "--json-output", json, log: false)
+  JSON.parse(File.read(json)).dig("result", "devices").to_a.each do |device|
+    hardware = device["hardwareProperties"] || {}
+    next unless hardware["platform"] == "iOS" && hardware["reality"] != "simulated" && hardware["udid"]
+
+    name = device.dig("deviceProperties", "name") || hardware["udid"]
+    Spaceship::ConnectAPI::Device.find_or_create(hardware["udid"], name: name, platform: "IOS")
+    UI.success("device #{name} registered")
+  end
+end
+
+def profile_env(identifier, type, suffix)
+  platform = PROFILES.fetch(type)[:platform]
+  name = ["sigh", identifier, type]
+  name << platform unless platform == "ios"
+  ENV.fetch((name << suffix).join("_"))
+end
+
+# What the iOS profiles must carry: the App Group (both apps), the iCloud container (the app).
+def profile_lacks(identifier, type)
+  path = profile_env(identifier, type, "profile-path")
+  entitlements = Plist.parse_xml(`security cms -D -i #{path.shellescape} 2>/dev/null`)["Entitlements"]
+  spec = BUNDLE_IDS.fetch(identifier)
+  Array(spec[:groups]) - Array(entitlements["com.apple.security.application-groups"]) +
+    (Array(spec[:icloud]) - Array(entitlements["com.apple.developer.ubiquity-container-identifiers"]))
+end
+
+# A profile made before its group or container was assigned stays in match: regenerate once,
+# then check again.
+def check_profiles(type)
+  return if IOS_APPS.all? { |id| profile_lacks(id, type).empty? }
+
+  match(**match_params(type, readonly: false), force: true)
+  IOS_APPS.each do |identifier|
+    missing = profile_lacks(identifier, type)
+    next if missing.empty?
+
+    UI.user_error!(
+      "#{identifier}: #{type} profile lacks #{missing.join(', ')}. Set RS_PASS_APPLE_ID (Apple ID of an " \
+      "Account Holder or Admin) and rerun `mise run apple:setup`, which assigns them."
+    )
+  end
+end
+
+# Tauri config of signed macOS builds: Developer ID identity, keychain entitlements with the team,
+# provisioning profile (docs/tech/apple-signing.md § macOS).
+def write_macos_config
+  out = File.join(ROOT, "target", "apple")
+  FileUtils.mkdir_p(out)
+  entitlements = File.join(out, "signed.entitlements")
+  template = File.read(File.join(ROOT, "apps/desktop/src-tauri/macos/signed.entitlements"))
+  File.write(entitlements, template.gsub("TEAM_ID", TEAM))
+  config = {
+    bundle: {
+      macOS: {
+        signingIdentity: profile_env("dev.rs-pass.desktop", "developer_id", "certificate-name"),
+        entitlements: entitlements,
+        files: { "embedded.provisionprofile" => profile_env("dev.rs-pass.desktop", "developer_id", "profile-path") }
+      }
+    }
+  }
+  File.write(File.join(out, "tauri.signed.conf.json"), JSON.pretty_generate(config))
+  UI.success("target/apple/tauri.signed.conf.json")
+end
+
+desc "App IDs with their capabilities, App Groups and iCloud containers, app record, paired devices"
+lane :register do
+  api_key
+  register_bundle_ids
+  assign_groups_and_containers
+  create_app_record
+  register_devices
+end
+
+desc "One-time and after changes: register, then certificates and profiles"
+lane :setup do
+  register
+  PROFILES.each_key { |type| sync_type(type, readonly: false) }
+  %w[development appstore].each { |type| check_profiles(type) }
+  write_macos_config
+end
+
+# Only the Account Holder may create Developer ID certificates (not an API key): the portal signs
+# the CSR of `apple:developer-id`, this stores certificate and key in match. Like match's own
+# certificates, the ".p12" in the repo is the PEM private key (`security import` reads it).
+desc "Imports a Developer ID certificate: cert:<.cer> key:<PEM private key of the CSR>"
+lane :import_developer_id do |options|
+  api_key
+  params = FastlaneCore::Configuration.create(Match::Options.available_options, match_params("developer_id", readonly: false))
+  Match::Importer.new.import_cert(params, cert_path: options.fetch(:cert), p12_path: options.fetch(:key), profile_path: "")
+end
+
+desc "Installs certificates and profiles (read-only); types: comma-separated match types"
+lane :sync do |options|
+  # CI: temporary keychain that does not lock during long builds.
+  setup_ci(timeout: 0)
+  api_key
+  types = (options[:types] || PROFILES.keys.join(",")).split(",")
+  types.each { |type| sync_type(type, readonly: true) }
+  write_macos_config if types.include?("developer_id")
+end
+
+desc "Uploads an App Store .ipa to TestFlight: ipa:<path>; processing goes on in App Store Connect"
+lane :testflight do |options|
+  api_key
+  upload_to_testflight(ipa: options.fetch(:ipa), skip_waiting_for_build_processing: true)
+end

@@ -1,0 +1,33 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: rs-pass-csi
+  namespace: kube-system
+spec:
+  selector:
+    matchLabels: { app: rs-pass-csi }
+  template:
+    metadata:
+      labels: { app: rs-pass-csi }
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector: { kubernetes.io/os: linux }
+      securityContext:
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: provider
+          image: rs-pass-csi:local
+          args: ["-endpoint=https://connect.internal.example"]
+          securityContext:
+            runAsUser: 0
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - name: host-provider-socket
+              mountPath: /etc/kubernetes/secrets-store-csi-providers
+      volumes:
+        - name: host-provider-socket
+          hostPath:
+            path: /etc/kubernetes/secrets-store-csi-providers
+            type: DirectoryOrCreate

@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="One-time Apple signing setup via the App Store Connect API key: App IDs and capabilities, paired iPhones, match certificates and profiles; rerun after adding a device or bundle ID"
+#MISE tools={ruby="4.0.7"}
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/apple/env.sh"
+if ! security find-generic-password -s rs-pass-match -a match >/dev/null 2>&1 && [ -z "${MATCH_PASSWORD:-}" ]; then
+  security add-generic-password -s rs-pass-match -a match -l "rs-pass match password" \
+    -w "$(openssl rand -base64 32)"
+fi
+match_password
+fastlane setup

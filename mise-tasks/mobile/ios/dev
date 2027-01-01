@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+#MISE description="iOS app with hot reload in the Simulator (cargo tauri ios dev)"
+#MISE depends=["mobile:ffi:bindings", "mobile:ios:xcodegen"]
+#MISE extends="xcode"
+#MISE tools={"gem:cocoapods"="1.16.2"}
+#MISE dir="{{config_root}}/apps/desktop/src-tauri"
+# Tauri's xcodebuild call drops DEVELOPER_DIR, so Xcode's bin dir also goes first on PATH.
+set -euo pipefail
+# Device signing: RS_PASS_TEAM_ID (never committed) as Tauri's own variable.
+[ -n "${RS_PASS_TEAM_ID:-}" ] && export APPLE_DEVELOPMENT_TEAM="$RS_PASS_TEAM_ID"
+PATH="$MISE_PROJECT_ROOT/mise-tasks/mobile/ios/runner:$DEVELOPER_DIR/usr/bin:$PATH" cargo tauri ios dev "$@"

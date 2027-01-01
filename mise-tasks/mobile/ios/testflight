@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+#MISE description="iOS App Store build signed with the match appstore profiles, uploaded to TestFlight (--no-upload: .ipa only, target/ios/testflight); build number: UTC date.time"
+#MISE tools={ruby="4.0.7"}
+#USAGE flag "--no-upload" help="Export the .ipa without uploading"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/apple/env.sh"
+source "$MISE_PROJECT_ROOT/mise-tasks/mobile/archives.sh"
+gen="$MISE_PROJECT_ROOT/apps/desktop/src-tauri/gen/apple"
+out="$MISE_PROJECT_ROOT/target/ios/testflight"
+# XcodeGen and Tauri rewrite these inputs, including files outside the Git index.
+generated=(
+  apps/desktop/src-tauri/gen/apple/rs-pass-desktop.xcodeproj
+  apps/desktop/src-tauri/gen/apple/rs-pass-desktop_iOS/Info.plist
+  apps/desktop/src-tauri/gen/apple/rs-pass-desktop_iOS/rs-pass-desktop_iOS.entitlements
+  apps/desktop/src-tauri/gen/apple/build/Plists/rs-pass-widget.plist
+  apps/desktop/src-tauri/gen/apple/build/Plists/rs-pass-watch.plist
+  native/ios-autofill/Info.plist
+  native/ios-autofill/rs-pass-autofill.entitlements
+  native/safari-extension/iOS/Info.plist
+  native/safari-extension/iOS/Safari.entitlements
+)
+snapshot=$(mktemp -d "${TMPDIR:-/tmp}/rs-pass-ios-inputs.XXXXXXXX")
+for file in "${generated[@]}"; do
+  source_path="$MISE_PROJECT_ROOT/$file"
+  if [[ -e "$source_path" || -L "$source_path" ]]; then
+    mkdir -p "$snapshot/$(dirname "$file")"
+    cp -pR "$source_path" "$snapshot/$file"
+  fi
+done
+restore_generated() {
+  local file source_path
+  for file in "${generated[@]}"; do
+    source_path="$MISE_PROJECT_ROOT/$file"
+    if ! rm -rf -- "$source_path"; then
+      echo "Could not restore $file. Backup kept in $snapshot." >&2
+      return 1
+    fi
+    if [[ -e "$snapshot/$file" || -L "$snapshot/$file" ]]; then
+      if ! { mkdir -p "$(dirname "$source_path")" && cp -pR "$snapshot/$file" "$source_path"; }; then
+        echo "Could not restore $file. Backup kept in $snapshot." >&2
+        return 1
+      fi
+    fi
+  done
+  rm -rf -- "$snapshot"
+}
+finish() {
+  restore_generated || exit 1
+  exit "$1"
+}
+trap 'finish "$?"' EXIT
+# Local profiles may have been obtained independently from the Apple Developer portal.
+if [[ "${RS_PASS_IOS_USE_INSTALLED_PROFILES:-0}" != 1 ]]; then
+  mise run apple:sync appstore
+fi
+rm -rf "$out" && mkdir -p "$out"
+# CFBundleVersion: one to three integers; `--build-number` would append a fourth to the version.
+export RS_PASS_IOS_BUILD_NUMBER="${RS_PASS_IOS_BUILD_NUMBER:-$(date -u +%Y%m%d.%H%M)}"
+jq -n --arg build "$RS_PASS_IOS_BUILD_NUMBER" '{bundle: {iOS: {bundleVersion: $build}}}' > "$out/build.conf.json"
+RS_PASS_IOS_CERT="Apple Distribution" RS_PASS_IOS_PROFILES="match AppStore" \
+  IOS_BUILD_ARGS="--target aarch64 --archive-only" mise run mobile:ios:build --config "$out/build.conf.json"
+xcodebuild -exportArchive -archivePath "$gen/build/rs-pass-desktop_iOS.xcarchive" \
+  -exportOptionsPlist "$gen/ExportOptions.appstore.plist" -exportPath "$out"
+ipa="$out/rs-pass.ipa"
+check_ipa "$ipa"
+[ "${usage_no_upload:-false}" = true ] && exit
+fastlane testflight "ipa:$ipa"

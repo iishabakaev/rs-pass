@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+#MISE description="Build the Linux amd64 or arm64 rs-pass CSI provider"
+#MISE tools={go="1.27.5"}
+set -euo pipefail
+cd "$MISE_PROJECT_ROOT/integrations/csi"
+export GOWORK=off GOTOOLCHAIN=local GOFLAGS=-mod=readonly CGO_ENABLED=0 GOOS=linux
+mkdir -p "$MISE_PROJECT_ROOT/target/csi"
+go build -trimpath -o "$MISE_PROJECT_ROOT/target/csi/rs-pass-csi" .
+cp THIRD_PARTY_NOTICES.txt "$MISE_PROJECT_ROOT/target/csi/"

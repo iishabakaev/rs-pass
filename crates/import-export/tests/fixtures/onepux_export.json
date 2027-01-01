@@ -1,0 +1,28 @@
+{"accounts":[{"attrs":{"name":"Me"},"vaults":[{"attrs":{"name":"Personal"},"items":[
+      {"uuid":"a","favIndex":1,"createdAt":1700000000,"updatedAt":1700000100,"state":"active","categoryUuid":"001",
+       "overview":{"title":"Mail","urls":[{"label":"","url":"https://mail.example"}],"tags":["work"]},
+       "details":{"loginFields":[{"value":"alice","name":"username","fieldType":"T","designation":"username"},
+                                 {"value":"hunter2","name":"password","fieldType":"P","designation":"password"},
+                                 {"value":"remember","name":"pin","fieldType":"P"}],
+                  "notesPlain":"login note",
+                  "sections":[{"title":"Security","fields":[{"title":"one-time","id":"otp","value":{"totp":"JBSWY3DPEHPK3PXP"}},
+                                                            {"title":"Recovery","id":"rec","value":{"concealed":"r3c"}}]}],
+                  "passwordHistory":[{"value":"old","time":1600000000}]}},
+      {"uuid":"b","categoryUuid":"002","overview":{"title":"Visa"},
+       "details":{"sections":[{"title":"","fields":[{"id":"cardholder","value":{"string":"Alice"}},
+         {"id":"type","value":{"creditCardType":"visa"}},{"id":"ccnum","value":{"creditCardNumber":"4111111111111111"}},
+         {"id":"cvv","value":{"concealed":"123"}},{"id":"expiry","value":{"monthYear":202512}},
+         {"id":"bank","title":"Bank","value":{"string":"ACME"}}]}]}},
+      {"uuid":"c","categoryUuid":"004","overview":{"title":"Me"},
+       "details":{"sections":[{"title":"Identification","fields":[{"id":"firstname","value":{"string":"Alice"}},
+         {"id":"lastname","value":{"string":"Doe"}},{"id":"birthdate","value":{"date":946728000}},
+         {"id":"email","value":{"email":{"email_address":"a@example.com","provider":null}}},
+         {"id":"address","value":{"address":{"street":"1 Main","city":"Town","country":"us","zip":"12345","state":"CA"}}}]}]}},
+      {"uuid":"d","categoryUuid":"003","state":"archived","overview":{"title":"Diary"},"details":{"notesPlain":"dear diary"}},
+      {"uuid":"e","categoryUuid":"112","overview":{"title":"API"},"details":{"sections":[{"title":"","fields":[
+         {"id":"credential","title":"credential","value":{"concealed":"k3y"}},{"id":"x","value":{"menu":"opt"}}]}]}},
+      {"uuid":"f","categoryUuid":"006","overview":{"title":"Passport scan"}},
+      {"uuid":"g","categoryUuid":"114","overview":{"title":"Server"},"details":{"sections":[{"title":"","fields":[
+         {"id":"private_key","value":{"sshKey":{"privateKey":"-----BEGIN OPENSSH PRIVATE KEY-----","metadata":
+           {"publicKey":"ssh-ed25519 AAAA","fingerprint":"SHA256:abc","keyType":"ed25519"}}}}]}]}}
+    ]}]}]}

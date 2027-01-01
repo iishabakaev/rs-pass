@@ -1,0 +1,72 @@
+[package]
+name = "rs-pass-vault"
+description = "rs-pass local vault: SQLite store, unlock, index, history"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# P2P sync over iroh (`docs/tech/sync.md` § P2P transport). Optional so embedders that do
+# not sync peer-to-peer skip iroh; CLI, desktop and the mobile FFI enable it.
+p2p = ["dep:rs-pass-sync-p2p"]
+# Fast KDF params, in-memory Secret Key store, short P2P peer timeout; never enable in
+# release builds.
+test-util = ["rs-pass-crypto/test-util", "rs-pass-sync-p2p?/test-util"]
+# Secret Key in the OS credential store (docs/tech/security.md).
+os-keyring = [
+  "dep:keyring-core",
+  "dep:apple-native-keyring-store",
+  "dep:windows-native-keyring-store",
+]
+
+[dependencies]
+base32ct.workspace = true
+jiff.workspace = true
+keyring-core = { workspace = true, optional = true }
+minicbor.workspace = true
+nucleo-matcher.workspace = true
+rs-pass-autofill.workspace = true
+rs-pass-crypto.workspace = true
+rs-pass-location.workspace = true
+rs-pass-model.workspace = true
+rs-pass-otp.workspace = true
+rs-pass-sync-client.workspace = true
+rs-pass-sync-p2p = { workspace = true, optional = true }
+rs-pass-sync-proto.workspace = true
+rusqlite.workspace = true
+rusqlite_migration.workspace = true
+secrecy.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+apple-native-keyring-store = { workspace = true, optional = true }
+
+# iOS has only the data-protection keychain (`protected`).
+[target.'cfg(target_os = "ios")'.dependencies]
+apple-native-keyring-store = { workspace = true, optional = true, features = ["protected"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows-native-keyring-store = { workspace = true, optional = true }
+
+[dev-dependencies]
+rs-pass-health.workspace = true
+rs-pass-heap-probe.workspace = true
+proptest.workspace = true
+rs-pass-server.workspace = true
+rs-pass-vault = { path = ".", features = ["test-util", "p2p"] }
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true
+
+[[test]]
+name = "p2p"
+required-features = ["p2p"]

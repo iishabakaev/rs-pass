@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+# rs-pass-connect: `rs-pass connect` for Kubernetes (docs/product/machine-secrets.md § Kubernetes).
+# Build from the repository root: docker build -f apps/cli/Dockerfile.connect .
+# Mount the service account token at /run/secrets/rs-pass/token and the client tokens at
+# /run/secrets/rs-pass/clients. Mount a TLS Secret at /run/secrets/tls.
+# No HEALTHCHECK (no shell or curl in distroless): use an HTTPS probe on GET /healthz.
+
+# Toolchain pinned in mise.toml.
+FROM rust:1.99.1-bookworm AS build
+WORKDIR /src
+COPY . .
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/target \
+    cargo build --release --locked -p rs-pass-cli \
+    && install -D target/release/rs-pass /out/rs-pass
+
+FROM gcr.io/distroless/cc-debian12:nonroot
+COPY --from=build /out/rs-pass /usr/local/bin/rs-pass
+COPY LICENSE /usr/local/share/rs-pass/LICENSE
+COPY THIRD_PARTY_NOTICES.md /usr/local/share/rs-pass/THIRD_PARTY_NOTICES.md
+USER nonroot
+EXPOSE 8181
+ENTRYPOINT ["rs-pass", "connect", "--listen", "0.0.0.0:8181"]
+CMD ["--token-file", "/run/secrets/rs-pass/token", "--client-tokens", "/run/secrets/rs-pass/clients", "--tls-cert", "/run/secrets/tls/tls.crt", "--tls-key", "/run/secrets/tls/tls.key"]

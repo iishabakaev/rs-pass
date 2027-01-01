@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+#MISE description="Boots the rs-pass AVD (headless with EMULATOR_HEADLESS=1) and waits until Android is up"
+#MISE extends="android"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/e2e/android-avd.sh"
+unset ANDROID_SERIAL
+serial=$(rs_pass_avd)
+if [[ -z $serial ]]; then
+  flags=(-avd rs-pass -no-audio -no-boot-anim -no-snapshot-save)
+  [ -n "${EMULATOR_HEADLESS:-}" ] && flags+=(-no-window)
+  nohup emulator "${flags[@]}" >"${TMPDIR:-/tmp}/rs-pass-emulator.log" 2>&1 &
+fi
+for ((attempt = 0; attempt < 150; attempt++)); do
+  if [[ -n $serial ]] && booted=$(adb -s "$serial" shell getprop sys.boot_completed); then
+    if [[ ${booted%$'\r'} == 1 ]]; then exit 0; fi
+  fi
+  sleep 2
+  serial=$(rs_pass_avd booting)
+done
+echo "Timed out waiting for the rs-pass AVD" >&2
+exit 1

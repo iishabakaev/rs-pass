@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+#MISE hide=true
+#MISE tools={"cargo:cargo-cyclonedx"="0.5.9"}
+set -euo pipefail
+targets=$(node "$(dirname "${BASH_SOURCE[0]}")/inventory.mjs" targets "$RELEASE_TAG")
+mkdir -p target/distrib
+files=()
+for triple in all $targets; do
+  suffix="-$triple"
+  if [ "$triple" = all ]; then suffix=; fi
+  name="rs-pass-release-sbom-$$-$triple"
+  cargo cyclonedx -q --format xml --target "$triple" --override-filename "$name"
+  for package in cli server; do
+    file="target/distrib/rs-pass-$package$suffix.cdx.xml"
+    test -s "apps/$package/$name.xml"
+    mv "apps/$package/$name.xml" "$file"
+    files+=("$file")
+  done
+  case "$triple" in
+    *-apple-darwin) grep -Fq '<name>apple-native-keyring-store</name>' "target/distrib/rs-pass-cli$suffix.cdx.xml" ;;
+    *-windows-*) grep -Fq '<name>windows-native-keyring-store</name>' "target/distrib/rs-pass-cli$suffix.cdx.xml" ;;
+  esac
+  find . \( -name target -o -name node_modules -o -name .git -o -name hosted \) -prune -o \
+    -name "$name.xml" -exec rm -f {} +
+done
+if [ -n "${GITHUB_OUTPUT:-}" ]; then
+  printf '%s\n' 'paths<<EOF' "${files[@]}" EOF >> "$GITHUB_OUTPUT"
+fi

@@ -1,0 +1,40 @@
+[package]
+name = "rs-pass-crypto"
+description = "rs-pass key hierarchy and primitives (docs/tech/crypto.md)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Reduced Argon2 params for tests; never enable in release builds.
+test-util = []
+pake = ["dep:opaque-ke", "dep:rand"]
+
+[dependencies]
+argon2.workspace = true
+base32ct.workspace = true
+chacha20poly1305.workspace = true
+curve25519-dalek.workspace = true
+ed25519-dalek.workspace = true
+getrandom = { workspace = true, features = ["sys_rng"] }
+hkdf.workspace = true
+ml-dsa.workspace = true
+opaque-ke = { workspace = true, optional = true }
+rand = { workspace = true, optional = true }
+hpke.workspace = true
+secrecy.workspace = true
+sha2 = { workspace = true, features = ["zeroize"] }
+subtle.workspace = true
+thiserror.workspace = true
+unicode-normalization.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+rs-pass-heap-probe.workspace = true
+proptest.workspace = true
+rs-pass-crypto = { path = ".", features = ["test-util"] }
+
+[lints]
+workspace = true

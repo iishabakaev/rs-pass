@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+#MISE description="Archive the built arm64 Simulator app with its extensions and watch app"
+set -euo pipefail
+
+dir=apps/desktop/src-tauri/gen/apple/build/arm64-sim
+app="$dir/rs-pass.app"
+test -x "$app/rs-pass"
+for name in rs-pass-autofill rs-pass-safari rs-pass-widget; do
+  test -x "$app/PlugIns/$name.appex/$name"
+done
+test -x "$app/Watch/rs-pass-watch.app/rs-pass-watch"
+tar -czf rs-pass-arm64-sim.tar.gz -C "$dir" rs-pass.app

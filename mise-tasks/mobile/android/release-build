@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+#MISE description="Build the unsigned universal and Wear OS release APKs on the tag runner"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/mobile/android/release.sh"
+release_version
+
+latest=$(git tag --list 'v*' --sort=-version:refname |
+  awk '/^v[0-9]+\.[0-9]+\.[0-9]+$/ && !latest {latest=$0} END {print latest}')
+tag_commit=$(git rev-parse --verify "refs/tags/$RELEASE_TAG^{commit}")
+head_commit=$(git rev-parse --verify HEAD)
+[[ $latest == "$RELEASE_TAG" && $tag_commit == "$head_commit" ]] ||
+  fail_release 'Expected the newest stable release tag at HEAD'
+workspace=$(cargo pkgid --locked -p rs-pass-generator)
+[[ ${workspace##*@} == "$version_name" ]] || fail_release 'Android tag and Cargo version differ'
+tauri=apps/desktop/src-tauri
+jq -e --arg version "$version_name" '.version == $version' "$tauri/tauri.conf.json" >/dev/null ||
+  fail_release 'Android tag and Tauri version differ'
+
+stage_apk() {
+  local dir=$1 variant=$2 package=$3 output=$4 apk
+  apk=$(jq -esr --arg variant "$variant" --arg package "$package" \
+    --arg name "$version_name" --argjson code "$version_code" '
+      select(length == 1) | .[0] |
+      select(.artifactType.type == "APK" and .applicationId == $package and
+             .variantName == $variant and (.elements | length) == 1)
+      | .elements[0] | select(.filters == [] and .versionName == $name and .versionCode == $code)
+      | .outputFile | select(test("^[a-zA-Z0-9_-]+-release-unsigned[.]apk$"))
+    ' "$dir/output-metadata.json") || fail_release "Invalid $variant APK metadata"
+  [[ -f "$dir/$apk" && ! -L "$dir/$apk" ]] || fail_release "Expected one $variant APK"
+  cp "$dir/$apk" "$output"
+}
+
+out="${RUNNER_TEMP:?}/android-input"
+mkdir "$out"
+phone="$tauri/gen/android/app/build/outputs/apk/universal/release"
+wear=native/wear-os/build/outputs/apk/release
+export ORG_GRADLE_PROJECT_rsPassProviderEventsDev=false
+ANDROID_TARGET=all mise run mobile:android:build
+stage_apk "$phone" universalRelease dev.rs_pass.desktop "$out/phone-unsigned.apk"
+# mobile:android:build already invalidates the phone index for incremental builds.
+rm -f "$wear/output-metadata.json"
+RS_PASS_WEAR_VERSION_CODE="$version_code" mise run mobile:wear:build -- assembleRelease
+stage_apk "$wear" release dev.rs_pass.watch "$out/wear-unsigned.apk"
+record_apks "$out/phone-unsigned.apk" "$out/wear-unsigned.apk"

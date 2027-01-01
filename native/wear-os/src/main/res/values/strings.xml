@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name" translatable="false">rs-pass</string>
+    <string name="passphrase">Passphrase</string>
+    <string name="word_count">Words: %1$d</string>
+    <string name="fewer_words">Fewer words</string>
+    <string name="more_words">More words</string>
+    <string name="generate_passphrase">Generate passphrase</string>
+    <string name="hide">Hide</string>
+    <string name="word_list_unavailable">Word list unavailable</string>
+    <string name="numbered_word" translatable="false">%1$d. %2$s</string>
+    <string name="about">About</string>
+    <string name="eff_credit" translatable="false">EFF Large Wordlist\nElectronic Frontier Foundation\neff.org/dice\nCC BY 3.0 US\ncreativecommons.org/licenses/by/3.0/us/</string>
+</resources>

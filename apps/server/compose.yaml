@@ -1,0 +1,64 @@
+# Example deployment. From the repository root:
+#   docker compose -f apps/server/compose.yaml up -d               # SQLite in a volume
+#   docker compose -f apps/server/compose.yaml --profile postgres up -d server-postgres postgres
+# Put a TLS reverse proxy in front (or set RS_PASS_SERVER_TLS_CERT / _KEY).
+services:
+  server:
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    image: rs-pass-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${RS_PASS_HOST_PORT:-8080}:8080"
+    volumes:
+      - data:/data
+    environment:
+      # RS_PASS_SERVER_REGISTRATION_TOKEN: change-me
+      RS_PASS_SERVER_ALLOW_PROXY_HTTP: "true"
+      RS_PASS_SERVER_LOG_FORMAT: json
+      RS_PASS_SERVER_MODE: ${RS_PASS_SERVER_MODE:-relay}
+
+  server-postgres:
+    profiles: [postgres]
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+      args:
+        FEATURES: postgres
+    image: rs-pass-server:postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${RS_PASS_HOST_PORT:-8080}:8080"
+    volumes:
+      - pgsocket:/var/run/postgresql:ro
+    environment:
+      RS_PASS_SERVER_ALLOW_PROXY_HTTP: "true"
+      RS_PASS_SERVER_DATABASE_URL: postgres://rs_pass:rs_pass@%2Fvar%2Frun%2Fpostgresql/rs_pass?sslmode=disable
+      RS_PASS_SERVER_MODE: ${RS_PASS_SERVER_MODE:-relay}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    profiles: [postgres]
+    image: postgres:17-alpine
+    command: ["postgres", "-c", "listen_addresses="]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rs_pass
+      POSTGRES_PASSWORD: rs_pass
+      POSTGRES_DB: rs_pass
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - pgsocket:/var/run/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "rs_pass"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  data:
+  pgdata:
+  pgsocket:

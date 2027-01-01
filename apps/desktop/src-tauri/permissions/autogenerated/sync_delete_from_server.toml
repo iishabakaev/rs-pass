@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-sync-delete-from-server"
+description = "Enables the sync_delete_from_server command without any pre-configured scope."
+commands.allow = ["sync_delete_from_server"]
+
+[[permission]]
+identifier = "deny-sync-delete-from-server"
+description = "Denies the sync_delete_from_server command without any pre-configured scope."
+commands.deny = ["sync_delete_from_server"]

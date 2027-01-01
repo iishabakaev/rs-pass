@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+#MISE description="Developer ID certificate, which only the Account Holder can create: without args a CSR to upload at developer.apple.com, then with the downloaded .cer the import into match"
+#MISE tools={ruby="4.0.7"}
+#USAGE arg "[cer]" help="Certificate downloaded from the portal (.cer)"
+set -euo pipefail
+source "$MISE_PROJECT_ROOT/mise-tasks/apple/env.sh"
+match_password
+dir="$MISE_PROJECT_ROOT/target/apple/developer-id"
+# Private key outside the repo (survives cargo clean) until the import.
+key="${APPLE_DEVELOPER_ID_KEY:-$HOME/.appstoreconnect/developer-id/key.pem}"
+if [ -z "${usage_cer:-}" ]; then
+  [ ! -e "$key" ] || { echo "$key exists: a CSR from it may be uploaded already" >&2; exit 1; }
+  mkdir -p "$dir" && (umask 077 && mkdir -p "$(dirname "$key")")
+  (umask 077 && openssl genrsa -out "$key" 2048 2>/dev/null)
+  openssl req -new -key "$key" -subj "/CN=rs-pass Developer ID" -out "$dir/request.csr"
+  cat <<MSG
+Account Holder: developer.apple.com → Certificates → + → Developer ID Application (G2 Sub-CA)
+→ upload $dir/request.csr → download, then: mise run apple:developer-id <downloaded .cer>
+MSG
+  exit 0
+fi
+[ -f "$key" ] || { echo "no $key: run mise run apple:developer-id first" >&2; exit 1; }
+fastlane import_developer_id "cert:$(cd "$(dirname "$usage_cer")" && pwd)/$(basename "$usage_cer")" "key:$key"
+rm -rf "$dir" "$key"
+mise run apple:setup

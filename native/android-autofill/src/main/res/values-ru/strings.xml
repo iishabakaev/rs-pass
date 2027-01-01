@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="managed_sync_server">Адрес сервера синхронизации организации</string>
+    <string name="biometric_store_title">Включить вход по биометрии</string>
+    <string name="unlock_to_fill">Разблокировать rs-pass</string>
+    <string name="unlock_title">Разблокируйте rs-pass для заполнения</string>
+    <string name="master_password">Мастер-пароль</string>
+    <string name="unlock">Разблокировать</string>
+    <string name="use_biometrics">Биометрия</string>
+    <string name="biometric_failed">Не удалось разблокировать по биометрии</string>
+    <string name="master_required">Введите мастер-пароль для разблокировки</string>
+    <string name="unlock_failed">Неверный мастер-пароль</string>
+    <string name="fill_failed">Не удалось заполнить эту запись</string>
+    <string name="biometric_unlock_title">Разблокировать rs-pass</string>
+    <string name="unlock_to_code">Одноразовый код — разблокировать rs-pass</string>
+    <string name="choose_login">Выберите логин</string>
+    <string name="other_counter_codes">Другие коды HOTP</string>
+    <string name="no_other_counter_codes">Нет доступных отдельных кодов HOTP или пользовательских полей с кодом.</string>
+    <string name="no_matching_codes">Нет подходящих записей для входа с одноразовым кодом.</string>
+    <string name="unnamed_counter_field">Поле HOTP без названия</string>
+    <string name="hotp_destination">Заполнить код из %1$s в %2$s?</string>
+    <string name="one_time_codes">Одноразовые коды</string>
+    <string name="hotp_generate_next">HOTP · Создать следующий код</string>
+    <string name="hotp_confirm_title">Создать и заполнить следующий код?</string>
+    <string name="hotp_confirm_message">Счётчик HOTP увеличится, даже если заполнить поле не удастся. Не повторяйте попытку автоматически. Синхронизируйте хранилище перед использованием другого устройства.</string>
+    <string name="hotp_generate_fill">Создать и заполнить</string>
+    <string name="not_now">Не сейчас</string>
+    <string name="unlock_title_save">Разблокируйте rs-pass для сохранения</string>
+    <string name="confirm_login_web">Сохранить данные для входа на %1$s в приложении %2$s?</string>
+    <string name="confirm_login_app">Сохранить эти данные для входа в %1$s?</string>
+    <string name="confirm_login_save">Сохранить</string>
+    <string name="save_to_vault">Сохранить в хранилище</string>
+    <string name="personal_vault">Личное</string>
+    <string name="unnamed_vault">Хранилище без имени</string>
+    <string name="login_saved">Сохранено в rs-pass</string>
+    <string name="login_updated">Пароль обновлён в rs-pass</string>
+    <string name="save_failed">Не удалось сохранить этот логин</string>
+    <string name="unlock_title_passkey">Разблокируйте rs-pass для сохранения ключа доступа</string>
+    <string name="passkey_add_to_login">Сохранить ключ доступа для %1$s в «%2$s»?</string>
+    <string name="passkey_save">Сохранить</string>
+    <string name="passkey_new_login">Сохранить как новый логин</string>
+</resources>

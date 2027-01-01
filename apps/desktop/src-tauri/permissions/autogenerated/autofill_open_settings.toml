@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-autofill-open-settings"
+description = "Enables the autofill_open_settings command without any pre-configured scope."
+commands.allow = ["autofill_open_settings"]
+
+[[permission]]
+identifier = "deny-autofill-open-settings"
+description = "Denies the autofill_open_settings command without any pre-configured scope."
+commands.deny = ["autofill_open_settings"]

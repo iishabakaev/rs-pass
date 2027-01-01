@@ -1,0 +1,35 @@
+[package]
+name = "rs-pass-health"
+description = "rs-pass health report: weak, reused, old, missing 2FA, breached (HIBP)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# Online breach check via HIBP Pwned Passwords range API. Opt-in.
+hibp = ["dep:reqwest", "dep:rs-pass-tls"]
+
+[dependencies]
+jiff.workspace = true
+getrandom.workspace = true
+hmac.workspace = true
+reqwest = { workspace = true, optional = true }
+rs-pass-tls = { workspace = true, optional = true }
+rs-pass-autofill.workspace = true
+rs-pass-generator.workspace = true
+rs-pass-model.workspace = true
+secrecy.workspace = true
+sha1.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+url.workspace = true
+zeroize.workspace = true
+
+[dev-dependencies]
+tracing-subscriber.workspace = true
+
+[lints]
+workspace = true

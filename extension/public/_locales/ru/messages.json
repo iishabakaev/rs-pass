@@ -1,0 +1,5 @@
+{
+  "extName": { "message": "rs-pass" },
+  "extDescription": { "message": "Заполняет логины из приложения rs-pass на компьютере." },
+  "commandFillLogin": { "message": "Заполнить логин на этой странице" }
+}

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>method</key>
+    <string>debugging</string>
+    <!-- match profiles (project.yml, docs/tech/apple-signing.md). -->
+    <key>signingCertificate</key>
+    <string>Apple Development</string>
+    <key>provisioningProfiles</key>
+    <dict>
+        <key>dev.rs-pass.desktop</key>
+        <string>match Development dev.rs-pass.desktop</string>
+        <key>dev.rs-pass.desktop.autofill</key>
+        <string>match Development dev.rs-pass.desktop.autofill</string>
+        <key>dev.rs-pass.desktop.safari</key>
+        <string>match Development dev.rs-pass.desktop.safari</string>
+        <key>dev.rs-pass.desktop.widget</key>
+        <string>match Development dev.rs-pass.desktop.widget</string>
+        <key>dev.rs-pass.desktop.watchkitapp</key>
+        <string>match Development dev.rs-pass.desktop.watchkitapp</string>
+    </dict>
+</dict>
+</plist>

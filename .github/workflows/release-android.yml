@@ -1,0 +1,119 @@
+name: Android release packages
+
+on:
+  workflow_call:
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        required: true
+      ANDROID_KEYSTORE_PASSWORD:
+        required: true
+    outputs:
+      android-sha256:
+        description: Signed universal APK digest for the release inventory
+        value: ${{ jobs.sign.outputs.android-sha256 }}
+      wear-sha256:
+        description: Signed Wear OS APK digest for the release inventory
+        value: ${{ jobs.sign.outputs.wear-sha256 }}
+
+permissions:
+  contents: read
+
+cache-mode: none
+
+env:
+  RELEASE_TAG: ${{ github.ref_name }}
+
+jobs:
+  build:
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && !github.event.deleted && github.event.repository.visibility == 'public'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    env:
+      MISE_ENV: release
+      CARGO_INCREMENTAL: "0"
+    outputs:
+      input-id: ${{ steps.input.outputs.artifact-id }}
+      android-sha256: ${{ steps.build.outputs.android-sha256 }}
+      wear-sha256: ${{ steps.build.outputs.wear-sha256 }}
+    steps:
+      - name: Require a protected release tag
+        run: test "$GITHUB_REF_PROTECTED" = true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Free runner disk for the pinned SDK, NDK and four Rust targets
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+      - uses: ./.github/actions/setup
+        with:
+          tauri-libs: "false"
+          rust-cache: "false"
+          cache-task-tools: "false"
+      - run: mise run mobile:android:sdk
+        env:
+          ANDROID_SDK_NO_EMULATOR: "1"
+      - id: build
+        run: mise run mobile:android:release-build
+      # Keep the unsigned inputs outside the artifacts-* set collected by dist.
+      - id: input
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-signing-input
+          path: |
+            ${{ runner.temp }}/android-input/phone-unsigned.apk
+            ${{ runner.temp }}/android-input/wear-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+          overwrite: true
+
+  sign:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: android-release
+    outputs:
+      android-sha256: ${{ steps.sign.outputs.android-sha256 }}
+      wear-sha256: ${{ steps.sign.outputs.wear-sha256 }}
+    env:
+      ANDROID_INPUT_SHA256: ${{ needs.build.outputs.android-sha256 }}
+      WEAR_INPUT_SHA256: ${{ needs.build.outputs.wear-sha256 }}
+      MISE_TASK_RUN_AUTO_INSTALL: "false"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: mise-tasks/mobile
+      # No build, dependency install hooks or restored caches on the signing runner.
+      - uses: jdx/mise-action@08ae2a091c038e1e05ec6f5115dc5c69d5a2a6b8 # v5.1.2
+        with:
+          cache: false
+          install_args: node java@temurin-21.0.12+8.0.LTS android-sdk@23.0
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libxml2-utils
+      - name: Require one build artifact ID
+        env:
+          INPUT_ID: ${{ needs.build.outputs.input-id }}
+        run: '[[ $INPUT_ID =~ ^[1-9][0-9]*$ ]]'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.build.outputs.input-id }}
+          digest-mismatch: error
+          path: ${{ runner.temp }}/android-input
+      - name: Install Android Build Tools and inspect both unsigned APKs
+        run: mise run mobile:android:release-sign -- --prepare
+      - name: Sign and verify both APKs
+        id: sign
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: mise run mobile:android:release-sign
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: artifacts-mobile-android
+          path: |
+            ${{ runner.temp }}/android-signed/rs-pass-android-universal.apk
+            ${{ runner.temp }}/android-signed/rs-pass-wear-os.apk
+          if-no-files-found: error
+          compression-level: 0
+          overwrite: true

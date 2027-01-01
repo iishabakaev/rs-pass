@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-totp-hotp-authority"
+description = "Enables the totp_hotp_authority command without any pre-configured scope."
+commands.allow = ["totp_hotp_authority"]
+
+[[permission]]
+identifier = "deny-totp-hotp-authority"
+description = "Denies the totp_hotp_authority command without any pre-configured scope."
+commands.deny = ["totp_hotp_authority"]

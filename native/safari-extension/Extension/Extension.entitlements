@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>com.apple.security.app-sandbox</key>
+	<true/>
+	<!-- The desktop bridge (bridge.key, bridge.sock) in the rs-pass data dir. Allowed outside
+	     the Mac App Store; an App Store build needs an app group shared with the desktop
+	     (docs/tech/browser-extension.md § Safari). -->
+	<key>com.apple.security.temporary-exception.files.home-relative-path.read-write</key>
+	<array>
+		<string>/Library/Application Support/rs-pass/</string>
+	</array>
+</dict>
+</plist>

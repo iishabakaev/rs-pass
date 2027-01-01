@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Signed macOS builds only: keychain access group for the data-protection keychain
+     (biometric unlock) and the iCloud container (iCloud Drive sync, crates/sync-client icloud.rs;
+     Developer ID: Production environment). `apple:sync` writes it with TEAM_ID replaced into the generated
+     target/apple/tauri.signed.conf.json, next to the matching provisioning profile; without
+     the profile macOS kills the app at launch. -->
+<plist version="1.0">
+<dict>
+	<key>com.apple.application-identifier</key>
+	<string>TEAM_ID.dev.rs-pass.desktop</string>
+	<key>com.apple.developer.team-identifier</key>
+	<string>TEAM_ID</string>
+	<key>com.apple.developer.icloud-container-environment</key>
+	<string>Production</string>
+	<key>com.apple.developer.icloud-container-identifiers</key>
+	<array>
+		<string>iCloud.dev.rs-pass</string>
+	</array>
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudDocuments</string>
+	</array>
+	<key>com.apple.developer.ubiquity-container-identifiers</key>
+	<array>
+		<string>iCloud.dev.rs-pass</string>
+	</array>
+	<key>keychain-access-groups</key>
+	<array>
+		<string>TEAM_ID.dev.rs-pass.desktop</string>
+	</array>
+</dict>
+</plist>
