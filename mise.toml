@@ -58,6 +58,10 @@ env.RS_PASS_IOS_CERT = "{{ get_env(name='RS_PASS_IOS_CERT', default='Apple Devel
 env.RS_PASS_IOS_PROFILES = "{{ get_env(name='RS_PASS_IOS_PROFILES', default='match Development') }}"
 env.CARGO_BUILD_RUSTC_WRAPPER = "sccache"
 
+# Windows discovers scripts with a shebang even without Git's executable bit.
+[task_config]
+excludes = ["mise-tasks/**/*.sh"]
+
 # Declarative only: command lists, `depends`, `env`, `tools`. Shell beyond one line is a file
 # task in mise-tasks/ (path = task name, `:` → `/`; docs/tech/tooling.md § mise).
 
