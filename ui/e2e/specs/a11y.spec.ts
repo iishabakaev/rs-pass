@@ -75,10 +75,14 @@ test("history, unsaved changes, trash, toast", async ({ page, context }) => {
   await createVault(page);
   await itemRow(page, "GitHub").click();
   await page.getByRole("button", { name: "Copy Username", exact: true }).click();
-  await expect(page.getByText("Copied")).toBeVisible();
+  // Hover pauses Sonner's dismissal timer through both scans, including on slow runners.
+  const copied = page.getByText("Copied", { exact: true });
+  await copied.hover();
   await expectAccessible(page, "toast");
+  await expect(copied).toBeVisible();
+  await page.mouse.move(0, 0);
   // A toast left under a later dialog's backdrop would fail contrast there.
-  await expect(page.getByText("Copied")).toBeHidden({ timeout: 10_000 });
+  await expect(copied).toBeHidden({ timeout: 10_000 });
   await page.getByRole("button", { name: "History" }).click();
   await expect(page.getByRole("dialog", { name: "Version history" })).toBeVisible();
   await expectAccessible(page, "history dialog");
