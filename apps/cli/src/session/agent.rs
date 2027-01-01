@@ -26,6 +26,7 @@ pub(crate) const MCP: u8 = b'M';
 
 pub(crate) const OK: u8 = 0;
 /// Refused: wrong peer, or a limit was hit and the session ended.
+#[cfg(unix)]
 pub(crate) const REFUSED: u8 = 1;
 
 const KEK_LEN: usize = 32;
@@ -152,6 +153,7 @@ pub(crate) fn lock_all() -> bool {
 }
 
 /// KEK, then the Secret Key text with a one-byte length (parent → agent, agent → client).
+#[cfg(unix)]
 pub(crate) fn write_keys(
     out: &mut impl Write,
     kek: &Kek,
@@ -166,7 +168,7 @@ pub(crate) fn write_keys(
     out.flush()
 }
 
-/// Inverse of [`write_keys`], as raw KEK bytes and Secret Key text (the agent keeps them so).
+/// Read the raw KEK bytes and Secret Key text in the agent's wire format.
 pub(crate) fn read_raw_keys(
     input: &mut impl Read,
 ) -> anyhow::Result<(Zeroizing<[u8; KEK_LEN]>, SecretString)> {

@@ -41,10 +41,12 @@ fn count(vault: &Vault) -> usize {
 }
 
 fn assert_private(path: &Path) {
+    let file = std::fs::symlink_metadata(path).expect("exported file");
+    assert!(file.is_file());
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let mode = std::fs::metadata(path).expect("file").permissions().mode();
+        let mode = file.permissions().mode();
         assert_eq!(mode & 0o777, 0o600);
     }
 }

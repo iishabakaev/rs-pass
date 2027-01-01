@@ -94,6 +94,10 @@ const PIPE: &str = r"\\.\pipe\openssh-ssh-agent";
 pub(crate) struct Endpoint;
 
 #[cfg(windows)]
+#[expect(
+    clippy::unused_self,
+    reason = "The shared endpoint interface uses a per-instance socket path on Unix"
+)]
 impl Endpoint {
     pub(crate) fn new(_data: &Path) -> Self {
         Self
@@ -109,6 +113,10 @@ impl Endpoint {
     }
 
     /// Pipe errors (e.g. the Windows OpenSSH agent service holds it) are logged.
+    #[expect(
+        clippy::unnecessary_wraps,
+        reason = "The Unix endpoint can fail before it spawns the listener"
+    )]
     pub(crate) fn serve<K: Keys, A: Approver, H: HostLookup>(
         &self,
         agent: SshAgent<K, A, H>,

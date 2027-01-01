@@ -337,16 +337,15 @@ fn failed_kit_output_prevents_publication() {
     let dir = tempfile::tempdir().expect("private directory");
     let root = dir.path();
     let vault = root.join("new");
-    for stdout in [
-        Stdio::piped(),
-        #[cfg(unix)]
-        super::flow::read_only_stdout(),
-    ] {
+    let check = |stdout| {
         let output = invoke(local(root, &vault).arg("init"), &[PASSWORD], stdout, true);
         assert_eq!(output.status.code(), Some(1));
         assert!(String::from_utf8_lossy(&output.stderr).contains("deliver kit"));
         assert_eq!(fs::read_dir(root).expect("entries").count(), 0);
-    }
+    };
+    check(Stdio::piped());
+    #[cfg(unix)]
+    check(super::flow::read_only_stdout());
 }
 
 #[test]
