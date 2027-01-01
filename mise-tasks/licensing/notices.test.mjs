@@ -148,7 +148,7 @@ test("the shared Rust MIT notice retains all reviewed copyrights and locked vers
   const section = read(notices).split("### Rust dependencies under the MIT license\n")[1]?.split("\n### ")[0];
   assert.ok(section, "missing Rust MIT notices");
   const blocks = Array.from(section.matchAll(verbatim), match => match[1]);
-  assert.deepEqual(blocks.map(sha256), ["80c5fb9e45b9ea5b6d447a9d895e811eaa660a69d23914de68e72cba35147063"]);
+  assert.deepEqual(blocks.map(sha256), ["1b588c446128a30997b2cb1c701f01f24e37a9a621dade1c833502d10767bf90"]);
   const locks = [read("Cargo.lock"), read("fuzz/Cargo.lock")];
   for (const paragraph of blocks[0].split("\n\nPermission is hereby granted")[0].split("\n\n")) {
     for (const pair of paragraph.split("\n")[0].split(", ")) {

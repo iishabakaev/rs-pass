@@ -430,11 +430,35 @@ criteria = "safe-to-deploy"
 delta = "5.19.0 -> 5.19.1"
 notes = "Checked archive SHA-256 2da099b19fd41254aef284ef9072100ec53f8f456bad64bd819155c333253b0b against Cargo.lock and matched extracted sources. Reviewed field-length and padding checks, bounded nesting and handles in unknown headers, descriptor transfer across handshake, flag handling and iterative object removal. No added unsafe or new host access beyond the existing D-Bus transport. All nine packaged message tests passed on macOS, including unknown and invalid fields. No live Linux bus test."
 
+[[audits.zbus]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "5.19.1 -> 5.19.3"
+notes = "Checked archive SHA-256 02fe17943936ef422f1e867126531aff27e0380c0d7e4485deb083601536085b and matched the extracted sources. Reviewed handshake limits, message length checks and descriptor ownership, reader shutdown, pending calls and object-server locking. Interface reads now revalidate the instance and bound retries while the tree can change. Added unsafe blocks are in tests. All 14 packaged message tests passed on macOS. No live Linux bus test."
+
 [[audits.zbus_macros]]
 who = "rs-pass dependency review (automated)"
 criteria = "safe-to-deploy"
 delta = "5.19.0 -> 5.19.1"
 notes = "Checked archive SHA-256 6dc816465340e04d4ee24d162b2884cc783a034fa2ab235a7542a6cc6250abdb against Cargo.lock and matched extracted sources. Reviewed the generated signal documentation change, literal fallback and matching zvariant dependency floors. Expansion uses parsed attributes and quoted tokens. No new unsafe code, system access or runtime message handling. Built with the corresponding zbus library tests."
+
+[[audits.zbus_macros]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "5.19.1 -> 5.19.3"
+notes = "Checked archive SHA-256 3d49a8f2c32a21402df58d0ac294716baf057c957baddef07664074211a2c7cf and matched the extracted sources. Only documentation for property change notifications changed in the macro source. Built with the corresponding zbus tests."
+
+[[audits.zvariant]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "5.15.1 -> 5.15.3"
+notes = "Checked archive SHA-256 89693053b5268f840c5acca0a1308d41ada7e0ff3cfe51b32848f94543dc2a7a and matched the extracted sources. Reviewed conversion and framing bounds and SharedSignature ownership. Its private pointer refers to a static value or an immutable part of an Arc allocation. Descendants retain the same owner, dereference borrows self, and Send and Sync rely on the immutable Signature being Send and Sync. Passed 121 packaged tests with gvariant on macOS."
+
+[[audits.zvariant_utils]]
+who = "rs-pass dependency review (automated)"
+criteria = "safe-to-deploy"
+delta = "4.2.0 -> 4.2.2"
+notes = "Checked archive SHA-256 dce5c3075f91f12275475657f548c88e9eae55d43a9ea00de470c17b9b8a847b and matched the extracted sources. Reviewed checked field iteration in generated conversions and the combined nesting bound for GVariant signatures. No new unsafe or host access. Passed 17 library tests with gvariant on macOS."
 
 [[audits.zxcvbn]]
 who = "rs-pass dependency review"

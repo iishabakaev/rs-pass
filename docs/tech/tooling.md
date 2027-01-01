@@ -101,7 +101,7 @@ The workspace pins `ssh-agent-lib` 0.7.0-rc.0 and `opaque-ke` 5.0.0-pre.0 until 
 
 The TLS crate pins `rustls-pure` 0.15.6 for the [hybrid group](post-quantum.md#transport-policy). Keep a single locked `noq-proto` version shared by iroh and Direct. The handshake hook rejects an unknown concrete handshake type. Repeat the TLS and QUIC tests when either dependency changes. Local automated package reviews cover the recorded versions and paths. They do not establish an independent audit of the cryptography.
 
-The Linux desktop keeps the 5.x line shared by `tauri-plugin-opener`, `tauri-plugin-single-instance` and Wayland support in `system-idle-time`. [RUSTSEC-2026-0724](https://github.com/RustSec/advisory-db/blob/main/crates/zbus/RUSTSEC-2026-0724.md) accepts `zbus` 5.19.1. GTK uses `field-offset` 0.3.8 after the withdrawal of 0.3.6.
+The Linux desktop keeps the 5.x line shared by `tauri-plugin-opener`, `tauri-plugin-single-instance` and Wayland support in `system-idle-time`. The lockfile uses `zbus` 5.19.3 for [RUSTSEC-2026-0740](https://rustsec.org/advisories/RUSTSEC-2026-0740.html) and [RUSTSEC-2026-0752](https://rustsec.org/advisories/RUSTSEC-2026-0752.html), and `zvariant` 5.15.3 for [RUSTSEC-2026-0741](https://rustsec.org/advisories/RUSTSEC-2026-0741.html). GTK uses `field-offset` 0.3.8 after the withdrawal of 0.3.6.
 
 Run `cargo deny --locked check` at the root and `cargo deny --manifest-path fuzz/Cargo.toml --config deny.toml --locked check` for the separate harness. The shared policy can report unmatched entries for packages outside the selected graph. See the [libFuzzer terms](licensing.md#dependencies).
 

@@ -362,11 +362,13 @@ Copyright (c) 2024-2026 The RustCrypto Project Developers
 ssh-encoding 0.4.4, ssh-key 0.7.1
 Copyright (c) 2021-2026 The RustCrypto Project Developers
 
-zbus 5.19.1, zbus_macros 5.19.1
+zbus 5.19.3, zbus_macros 5.19.3, zvariant 5.15.3
 Copyright (c) 2024 Zeeshan Ali Khan & zbus contributors
 
 zeroize 1.9.1
 Copyright (c) 2018-2026 The RustCrypto Project Developers
+
+zvariant_utils 4.2.2
 
 Permission is hereby granted, free of charge, to any
 person obtaining a copy of this software and associated
