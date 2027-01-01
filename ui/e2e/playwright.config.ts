@@ -33,7 +33,8 @@ if (!DEV && !process.env.TEST_WORKER_INDEX && portBusy()) {
  * `mise run e2e:ui`. `E2E_DEV=1`: the Vite dev server instead, reused if already running. */
 export default defineConfig({
   testDir: "specs",
-  timeout: 30_000,
+  // Several screens per flow, each scanned in both themes on shared CI runners.
+  timeout: process.env.CI ? 60_000 : 30_000,
   fullyParallel: true,
   workers: "75%",
   forbidOnly: !!process.env.CI,

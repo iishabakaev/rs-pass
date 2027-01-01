@@ -12,6 +12,9 @@ test("existing device: direct sync and pairing offer with QR code", async ({ pag
   await expect(page.getByText("Direct (P2P)")).toBeVisible();
   await expectAccessible(page, "direct sync attached");
 
+  await page.evaluate(() => {
+    (globalThis as { rsPassMockManualPairing?: boolean }).rsPassMockManualPairing = true;
+  });
   await page.getByRole("button", { name: "Add a device…" }).click();
   const add = page.getByRole("dialog", { name: "Add a device" });
   await expectAccessible(page, "add a device");
@@ -22,11 +25,13 @@ test("existing device: direct sync and pairing offer with QR code", async ({ pag
   await expect(dialog.getByRole("timer")).toHaveText(/Valid for 4:5\d|Valid for 5:00/);
   await expectAccessible(page, "pairing offer");
 
+  await page.evaluate(() => window.dispatchEvent(new Event("rs-pass:mock-connect")));
   await expect(dialog.getByText("482 917")).toBeVisible();
   await expect(dialog.getByText(/Confirm in the system dialog/)).toBeVisible();
   await expectAccessible(page, "pairing code");
   // No approve button in the webview: the mock stands in for the native dialog.
   await expect(dialog.getByRole("button", { name: "Same code" })).toHaveCount(0);
+  await page.evaluate(() => window.dispatchEvent(new Event("rs-pass:mock-approve")));
   await expect(dialog.getByText(/^Paired\./)).toBeVisible();
 });
 

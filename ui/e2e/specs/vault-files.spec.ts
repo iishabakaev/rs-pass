@@ -17,8 +17,9 @@ test("backup and restore a vault, delete a vault from the server", async ({ page
   await expectAccessible(page, "restore warning");
   await restore.getByLabel("Master password").fill(PASSWORD);
   await restore.getByRole("button", { name: "Choose backup…" }).click();
-  await expect(page.getByText(/^Restored Personal\./)).toBeVisible();
-  await expect(page.getByText(/vault\.rspass\.before-restore/)).toBeVisible();
+  const result = page.getByRole("status").filter({ hasText: "Local file restored for Personal." });
+  await expect(result).toContainText("vault.rspass.before-restore");
+  await expect(result).toContainText("only copy of unsent edits");
 
   await page.getByLabel("New vault name").fill("Team");
   await page.getByRole("button", { name: "Create vault" }).click();

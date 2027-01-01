@@ -231,9 +231,14 @@ test("settings on Android: biometric unlock, Autofill, suggest while locked, no 
 
   // Several vaults at phone width: the sync list stacks, nothing scrolls sideways.
   await openSettings(page, "Sync");
-  await expect(page.getByRole("tablist").getByRole("tab")).toHaveText(["Server", "Direct"]);
-  await expect(page.getByRole("button", { name: "Choose sync folder…" })).toHaveCount(0);
+  await expect(page.getByRole("tablist").getByRole("tab")).toHaveText([
+    "Folder",
+    "Server",
+    "Direct",
+  ]);
+  await expect(page.getByRole("button", { name: "Choose sync folder…" })).toBeVisible();
   await page.getByRole("button", { name: "Set up sync for Work" }).click();
+  await page.getByRole("tab", { name: "Server" }).click();
   await page.locator("#sync-server").fill("https://sync.test");
   await page.getByRole("button", { name: "Connect to server" }).click();
   await expect(page.getByRole("button", { name: "Sync details of Work" })).toBeVisible();

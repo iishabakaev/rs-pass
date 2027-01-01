@@ -47,8 +47,16 @@ export function p2pCommands(state: MockState, onJoin: (secretKey: string) => voi
     if (!state.unlocked) throw new BackendError("locked");
     if (!syncOf(state, vault).p2p) throw new BackendError("not_attached");
     const offer_id = crypto.randomUUID();
-    setTimeout(() => emit({ state: "code", code: MOCK_PAIRING_CODE, offer_id }), 800);
-    setTimeout(() => emit({ state: "paired", offer_id }), 3000);
+    const showCode = () => emit({ state: "code", code: MOCK_PAIRING_CODE, offer_id });
+    const approve = () => emit({ state: "paired", offer_id });
+    // Let browser tests finish inspecting each screen before the mock peer advances.
+    if ((globalThis as { rsPassMockManualPairing?: boolean }).rsPassMockManualPairing) {
+      globalThis.addEventListener("rs-pass:mock-connect", showCode, { once: true });
+      globalThis.addEventListener("rs-pass:mock-approve", approve, { once: true });
+    } else {
+      setTimeout(showCode, 800);
+      setTimeout(approve, 3000);
+    }
     return {
       offer_id,
       text: `rspair1-${"q".repeat(60)}`,

@@ -25,17 +25,25 @@ test("member key and changing the Secret Key", async ({ page }) => {
   expect(await safetyNumberLines(safetyNumber(page))).toBe(2);
   await page.getByRole("button", { name: "Change Secret Key…" }).click();
   const dialog = page.getByRole("dialog");
-  await expect(
-    dialog.getByText("Your old Secret Key and Emergency Kit stop working."),
-  ).toBeVisible();
-  await expect(dialog.getByText(/Change it on one device only/)).toBeVisible();
+  await expect(dialog).toContainText(
+    "Keep both Emergency Kits. Old files and backups still need the old key.",
+  );
+  await expect(dialog).toContainText("Change the key on one device only.");
   await expectAccessible(page, "rekey warning");
   await dialog.getByLabel("Master password").fill(PASSWORD);
-  await dialog.getByRole("button", { name: "Change Secret Key" }).click();
+  await dialog.getByRole("button", { name: "Prepare Emergency Kit" }).click();
+  await expect(dialog).toContainText("No key has changed yet.");
   await expect(dialog.getByText("Emergency Kit", { exact: true })).toBeVisible();
   await expectAccessible(page, "new emergency kit");
+  const saved = await dialog.locator("dt", { hasText: "Secret Key" }).locator("+ dd").innerText();
   await dialog.getByRole("checkbox", { name: "I saved my Secret Key" }).click();
   await dialog.getByRole("button", { name: "Continue" }).click();
+  await dialog.getByLabel("Master password").fill(PASSWORD);
+  await dialog.getByLabel("New Secret Key from the saved kit").fill(saved);
+  await dialog.getByRole("button", { name: "Confirm key change" }).click();
+  await expect(dialog).toContainText("Use the new Emergency Kit for these files");
+  await expect(dialog).toContainText("Personal");
+  await dialog.getByRole("button", { name: "Done" }).click();
   await expect(dialog).toBeHidden();
 });
 
